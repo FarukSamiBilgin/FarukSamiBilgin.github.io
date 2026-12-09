@@ -18,6 +18,13 @@ export function fmtTick(v, step) {
   return lang() === 'tr' ? s.replace('.', ',').replace('-', '−') : s.replace('-', '−');
 }
 
+/** Plot magnification on a slide: tied to the slide's type size, a little less when plots are stacked. */
+export function slideScale(cv) {
+  const s = cv.closest && cv.closest('.slide'); if (!s) return 1;
+  const f = parseFloat(getComputedStyle(s).fontSize) || 16, np = parseFloat(getComputedStyle(cv).getPropertyValue('--np')) || 1;
+  return Math.max(1, Math.min(2.6, f / 16 * (np >= 3 ? 0.78 : np === 2 ? 0.88 : 1)));
+}
+
 export class Plot {
   constructor(canvas, cfg = {}) {
     this.cv = canvas; this.cfg = cfg; this.last = null; this.hx = null;
@@ -25,7 +32,7 @@ export class Plot {
     new ResizeObserver(() => this.redraw()).observe(canvas);
     onLang(() => this.redraw());
     if (cfg.hover !== false) {
-      canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); this.hx = e.clientX - r.left; this.redraw(); });
+      canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); this.hx = (e.clientX - r.left) * (this.lw || r.width) / r.width; this.redraw(); });
       canvas.addEventListener('pointerleave', () => { this.hx = null; this.redraw(); });
     }
   }
@@ -45,9 +52,11 @@ export class Plot {
   }
   draw(spec) {
     this.last = spec;
-    const cv = this.cv, dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const c = this.ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    // on a slide the whole plot (type, margins, strokes) is drawn larger: k logical px per CSS px
+    const cv = this.cv, dpr = Math.min(devicePixelRatio || 1, 2), CW = cv.clientWidth, CH = cv.clientHeight; if (!CW || !CH) return;
+    const k = slideScale(cv), W = CW / k, H = CH / k; this.lw = W;
+    if (cv.width !== Math.round(CW * dpr) || cv.height !== Math.round(CH * dpr)) { cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); }
+    const c = this.ctx; c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H);
     const cfg = this.cfg, xa = cfg.x || {}, ya = cfg.y || {}, y2a = cfg.y2;
     const series = (spec.series || []).filter(s => s && s.data && s.data.length);
     const xs = [], ys = [], y2s = [];
@@ -59,7 +68,7 @@ export class Plot {
     const X = xa.log ? v => L + (lx(v) - lx(x0)) / (lx(x1) - lx(x0)) * pw : v => L + (v - x0) / (x1 - x0) * pw;
     const Y = ya.log ? v => T + ph - (lx(v) - lx(y0)) / (lx(y1) - lx(y0)) * ph : v => T + ph - (v - y0) / (y1 - y0) * ph;
     const Y2 = v => T + ph - (v - z0) / (z1 - z0) * ph;
-    this.map = { X, Y, Y2, L, T, pw, ph, x0, x1, y0, y1 };
+    this.map = { X, Y, Y2, L, T, pw, ph, x0, x1, y0, y1, W, H };
     c.font = `400 11.5px ${FONT}`; c.textBaseline = 'middle';
     // grid and ticks
     const ticks = (a, b, log, n) => {

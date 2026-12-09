@@ -1,6 +1,6 @@
 // S14 — plant layout with Jensen wakes (drag the turbines, turn the wind) and the reactive-power balance of the plant.
 // Physics: lib/physics/wake.js and lib/physics/plantq.js. Wind direction is the direction the wind comes FROM (° from north).
-import { Plot } from '../plot.js';
+import { Plot, slideScale } from '../plot.js';
 import { controls, readout, figure, h, throttle } from '../ui.js';
 import { t, onLang, num } from '../i18n.js';
 import { DESIGN } from '../design.js';
@@ -41,15 +41,15 @@ export function mount(el, opts = {}) {
   let view = null;
   const fit = () => {
     const xs = pos.map(p => p[0]), ys = pos.map(p => p[1]), m = 7 * D, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
-    const W = cv.clientWidth, H = cv.clientHeight, sc = Math.min(W / (x1 - x0), H / (y1 - y0));
+    const k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k, sc = Math.min(W / (x1 - x0), H / (y1 - y0));
     view = { sc, ox: W / 2 - (x0 + x1) / 2 * sc, oy: H / 2 + (y0 + y1) / 2 * sc, W, H };
   };
   const scr = p => [view.ox + p[0] * view.sc, view.oy - p[1] * view.sc];
   function drawMap(res) {
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k; if (!W || !H) return;
+    if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(H * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
     if (dragging < 0 || !view) fit();
-    const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const c = ctx; c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H);
     c.fillStyle = '#fafaf7'; c.fillRect(0, 0, W, H);
     const th = st.dir * Math.PI / 180, fx = -Math.sin(th), fy = -Math.cos(th), sc = view.sc;
     // wake cones
@@ -80,7 +80,7 @@ export function mount(el, opts = {}) {
     c.fillStyle = MUTED; c.fillText('10 D = ' + num(10 * D, 0) + ' m', 20 + bar, H - 14);
   }
   let dragging = -1;
-  const toWorld = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.ox) / view.sc, -(e.clientY - r.top - view.oy) / view.sc]; };
+  const toWorld = e => { const r = cv.getBoundingClientRect(), q = view.W / r.width; return [((e.clientX - r.left) * q - view.ox) / view.sc, -((e.clientY - r.top) * q - view.oy) / view.sc]; };
   cv.style.touchAction = 'none';
   cv.addEventListener('pointerdown', e => { if (!view) return; const w = toWorld(e); let best = -1, bd = (22 / view.sc) ** 2; pos.forEach((p, i) => { const d = (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) { dragging = best; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; } });
   cv.addEventListener('pointermove', e => { if (dragging < 0) { if (view) { const w = toWorld(e); cv.style.cursor = pos.some(p => (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2 < (22 / view.sc) ** 2) ? 'grab' : 'default'; } return; } pos[dragging] = toWorld(e); cache = null; draw(); });

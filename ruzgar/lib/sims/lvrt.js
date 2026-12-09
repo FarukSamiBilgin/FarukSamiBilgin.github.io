@@ -11,7 +11,7 @@ export function mount(el, opts = {}) {
     tr: '<b>Şebeke arızasında sürme (LVRT).</b> Tam yükte (3 MW) dengeli gerilim çukuru; çukur, türbin trafosunun şebeke tarafındaki kaynağa uygulanır. Şebeke tarafı dönüştürücü akım sınırında (1 pu = 3,9 kA tepe) reaktif akım enjekte eder, aradaki güç DA bara kıyıcısında harcanır. Sıfır bileşenli ve dengesiz arızalar bu modelde yoktur.',
     en: '<b>Fault ride-through (LVRT).</b> Balanced voltage dip at full load (3 MW), applied to the source behind the turbine transformer. The grid-side converter injects reactive current at its current limit (1 pu = 3.9 kA peak) and the surplus power is burnt in the DC chopper. Unbalanced and zero-sequence faults are not in this model.'
   });
-  const st = controls(F.box, [
+  const all = [
     { key: 'depth', label: { tr: 'Çukur derinliği (kalan gerilim = 1 − d)', en: 'Dip depth (residual = 1 − d)' }, min: 0.1, max: 0.95, step: 0.01, value: 0.8, fmt: v => num(v, 2) + ' pu' },
     { key: 'dur', label: { tr: 'Süre', en: 'Duration' }, min: 0.1, max: 1.0, step: 0.05, value: 0.5, fmt: v => num(v * 1000, 0) + ' ms' },
     { key: 'K', label: { tr: 'K katsayısı: i_q* = K·ΔV (tipik 2)', en: 'K factor: i_q* = K·ΔV (typical 2)' }, min: 0, max: 4, step: 0.1, value: 2, fmt: v => num(v, 1) },
@@ -21,7 +21,10 @@ export function mount(el, opts = {}) {
       { key: 'wind', label: { tr: 'Rüzgâr (yük düzeyi)', en: 'Wind (load level)' }, min: 6, max: 14, step: 0.5, value: 12, unit: 'm/s', fmt: v => num(v, 1) },
       { key: 'zs', label: { tr: 'Şebeke empedansı çarpanı (zayıf şebeke)', en: 'Grid impedance multiplier (weak grid)' }, min: 1, max: 6, step: 0.25, value: 1, fmt: v => num(v, 2) + ' ×' },
       { key: 'jump', label: { tr: 'Faz sıçraması', en: 'Phase jump' }, min: 0, max: 40, step: 1, value: 0, unit: '°', fmt: v => num(v, 0) }])
-  ], () => run());
+  ];
+  // on a slide only the dip depth and the priority switch; the rest stays at its default
+  const st = controls(F.box, compact ? all.filter(d => d.key === 'depth' || d.key === 'qprio') : all, () => run());
+  if (compact) Object.assign(st, { dur: 0.5, K: 2, chop: true });
   const grid = h('div', { class: compact ? '' : 'figrow' }); F.box.append(grid);
   const cv = () => { const c = h('canvas', { class: 'plot ' + (compact ? 'tall' : 'short') }); grid.append(c); return c; };
   const X = { min: 0, max: 2.0, label: { tr: 'Zaman (s)', en: 'Time (s)' } };

@@ -80,7 +80,7 @@ function fit(s) {
     for (let k = 0; k < 4; k++) {          // vh-sized plots do not shrink linearly with zoom: iterate on the measured height
       const h = Math.max(col.scrollHeight * z, col.getBoundingClientRect().height);
       if (h <= avail + 2) break;
-      z = Math.max(0.4, z * avail / h); col.style.zoom = z.toFixed(3);
+      z = Math.max(0.8, z * avail / h); col.style.zoom = z.toFixed(3);   // below 0.8 the slide has too much on it: cut, do not shrink
     }
   }
 }

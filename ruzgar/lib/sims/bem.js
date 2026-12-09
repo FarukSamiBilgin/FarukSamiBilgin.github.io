@@ -1,6 +1,6 @@
 // S2 — BEM rotor of the 3 MW HAWT: Cp–λ and Ct–λ, span-wise α, a, a′, and the aerofoil section with its velocity triangle.
 // Physics: lib/physics/bem.js (blade planform from lib/physics/blade-planform.js, NACA 4412-like polar approximation).
-import { Plot, COLORS } from '../plot.js';
+import { Plot, COLORS, slideScale } from '../plot.js';
 import { controls, readout, figure, h } from '../ui.js';
 import { t, lang, onLang, num } from '../i18n.js';
 import * as B from '../physics/bem.js';
@@ -69,9 +69,9 @@ export function mount(el, opts = {}) {
   // ---- aerofoil section with the velocity triangle ----
   // Frame: x to the right is the rotor plane (the blade moves to the right), y up is against the wind, so the relative wind runs left and down.
   function sketch() {
-    const cv = c3, dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, Hh = cv.clientHeight; if (!W || !Hh || !last) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const cv = c3, dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, Hh = cv.clientHeight / k; if (!W || !Hh || !last) return;
+    if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(Hh * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(Hh * k * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, Hh);
     const e = pick(), phi = e.phiDeg * DEG, theta = (e.twistDeg + st.beta) * DEG;
     const lamR = st.lam * e.mu, ax = 1 - e.a, tg = lamR * (1 + e.ap), Wm = Math.hypot(ax, tg);
     const S = Math.min(W * 0.34, Hh * 0.5), ch = Math.min(W * 0.30, 260), ox = W * 0.5, oy = Hh * 0.6;     // leading edge at (ox, oy)

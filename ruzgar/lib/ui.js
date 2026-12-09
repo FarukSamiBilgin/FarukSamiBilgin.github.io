@@ -59,7 +59,14 @@ export function controls(parent, defs, onChange) {
 /** readout(parent) → { set([{ k: {tr,en}, v: string, hi?: bool }]) } */
 export function readout(parent) {
   const box = h('div', { class: 'readout' }); parent.append(box); let last = [];
-  const draw = () => { box.innerHTML = ''; for (const r of last) box.append(h('div', { class: r.hi ? 'hi' : '' }, t(r.k), h('b', {}, t(r.v)))); };
+  // on a slide at most six values fit at projector size: keep the highlighted ones, fill up in order
+  const pick = items => {
+    if (!box.closest('.slide') || items.length <= 6) return items;
+    const keep = new Set(items.filter(r => r.hi).slice(0, 6));
+    for (const r of items) { if (keep.size >= 6) break; keep.add(r); }
+    return items.filter(r => keep.has(r));
+  };
+  const draw = () => { box.innerHTML = ''; for (const r of pick(last)) box.append(h('div', { class: r.hi ? 'hi' : '' }, t(r.k), h('b', {}, t(r.v)))); };
   onLang(draw);
   return { set(items) { last = items; draw(); }, el: box };
 }

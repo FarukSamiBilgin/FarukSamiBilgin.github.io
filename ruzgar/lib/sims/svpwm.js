@@ -1,7 +1,7 @@
 // S8 — space-vector modulation of the two-level converter: hexagon with the reference vector, dwell times, seven-segment
 // switching pattern over one period, phase and line voltage waveforms, comparison with sine-triangle PWM.
 // Physics: lib/physics/svpwm.js. Converter data from DESIGN.conv (V_dc = 1100 V, f_sw = 2.5 kHz, L_f1 = 0.1 mH).
-import { Plot } from '../plot.js';
+import { Plot, slideScale } from '../plot.js';
 import { h, controls, readout, figure, throttle } from '../ui.js';
 import { num, t, onLang } from '../i18n.js';
 import { DESIGN } from '../design.js';
@@ -11,9 +11,9 @@ const FG = '#121212', MUTED = '#5c5c57', FAINT = '#93938d', AXIS = '#c4c4bd', RE
 const FONT = '"Archivo",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif';
 
 function fit(cv) {
-  const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
+  const dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k;
+  if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(H * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
 }
 
 export function mount(el, opts = {}) {

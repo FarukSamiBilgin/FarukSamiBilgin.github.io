@@ -68,7 +68,8 @@ export function mount(el, opts = {}) {
   let drag = false;
   const move = e => {
     const r = cv.getBoundingClientRect(), m = plot.map; if (!m) return;
-    const q = m.x0 + (e.clientX - r.left - m.L) / m.pw * (m.x1 - m.x0), pp = m.y0 + (m.T + m.ph - (e.clientY - r.top)) / m.ph * (m.y1 - m.y0);
+    const sx = m.W / r.width, sy = m.H / r.height;   // CSS px → plot px (plots are magnified on slides)
+    const q = m.x0 + ((e.clientX - r.left) * sx - m.L) / m.pw * (m.x1 - m.x0), pp = m.y0 + (m.T + m.ph - (e.clientY - r.top) * sy) / m.ph * (m.y1 - m.y0);
     st.$set({ Q: Math.max(-1, Math.min(0.5, q)), P: Math.max(0, Math.min(1, pp)) });
   };
   cv.style.touchAction = 'none'; cv.style.cursor = 'crosshair';

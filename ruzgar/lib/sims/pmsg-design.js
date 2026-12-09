@@ -1,5 +1,6 @@
 // S5 — the PMSG designer: sizing of the 3 MW direct-drive machine (lib/physics/pmsg.js), live.
 // Plots: efficiency map (speed x torque), phasor diagram, winding layout (star of slots). Emits 'pmsg-params' for the 3-D model.
+import { slideScale } from '../plot.js';
 import { onLang, t, num } from '../i18n.js';
 import { h, tx, controls, readout, figure, throttle } from '../ui.js';
 import { bus } from '../bus.js';
@@ -10,10 +11,10 @@ const FG = '#121212', MUTED = '#5c5c57', FAINT = '#93938d', GRID = '#e8e8e2', AX
 const PH = { A: RED, B: BLUE, C: GOLD };
 
 function fit(cv) {
-  const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+  const dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k;
   if (!W || !H) return null;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
+  if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(H * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
 }
 const lerp = (a, b, f) => a + (b - a) * f;
 const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
@@ -62,10 +63,11 @@ export function mount(el, opts = {}) {
   const st = controls(F.box, defs, () => schedule());
   const row = h('div', { class: 'figrow' }); F.box.append(row);
   const cvMap = h('canvas', { class: 'plot' + (compact ? ' tall' : '') }), cvPh = h('canvas', { class: 'plot' + (compact ? ' tall' : '') });
-  row.append(h('div', {}, h('div', { class: 'cap-s', style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx({ tr: 'Verim haritası', en: 'Efficiency map' })), cvMap),
-    h('div', {}, h('div', { style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx({ tr: 'Anma noktasında fazör diyagramı', en: 'Phasor diagram at rated point' })), cvPh));
+  row.append(h('div', {}, h('div', { class: 'cap-s plab', style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx({ tr: 'Verim haritası', en: 'Efficiency map' })), cvMap),
+    h('div', {}, h('div', { class: 'plab', style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx({ tr: 'Anma noktasında fazör diyagramı', en: 'Phasor diagram at rated point' })), cvPh));
+  if (compact) row.lastChild.remove();   // on a slide the efficiency map alone; the phasor diagram has its own slide
   const cvWd = compact ? null : h('canvas', { class: 'plot short', style: 'height:150px;margin-top:10px' });
-  if (cvWd) F.box.append(h('div', { style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px' }, tx({ tr: 'Sargı yerleşimi: yıldız oluk (üst ve alt katman) ve rotor kutupları', en: 'Winding layout: star of slots (top and bottom layer) and rotor poles' })), cvWd);
+  if (cvWd) F.box.append(h('div', { class: 'plab', style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px' }, tx({ tr: 'Sargı yerleşimi: yıldız oluk (üst ve alt katman) ve rotor kutupları', en: 'Winding layout: star of slots (top and bottom layer) and rotor poles' })), cvWd);
   const ro = readout(F.box);
   let D = null, map = null, hov = null;
 
@@ -137,7 +139,7 @@ export function mount(el, opts = {}) {
       if (n >= x0 && n <= x1 && q >= y0 && q <= y1) { const i = Math.round((n - x0) / (x1 - x0) * nx), j = Math.round((q - y0) / (y1 - y0) * ny), z = map.z[j][i];
         const s = `${num(n, 1)} rpm · ${num(q * 100, 0)} % · η = ${isFinite(z) ? num(z * 100, 1) : '–'} %`; c.font = `500 11.5px ${FONT}`; const w = c.measureText(s).width + 12; c.fillStyle = 'rgba(255,255,255,.94)'; c.fillRect(L + pw - w - 6, T + 6, w, 20); c.strokeStyle = AXIS; c.strokeRect(L + pw - w - 5.5, T + 6.5, w - 1, 19); c.fillStyle = FG; c.textAlign = 'left'; c.fillText(s, L + pw - w, T + 17); } }
   }
-  cvMap.addEventListener('pointermove', e => { const r = cvMap.getBoundingClientRect(); hov = { x: e.clientX - r.left, y: e.clientY - r.top }; drawMap(); });
+  cvMap.addEventListener('pointermove', e => { const r = cvMap.getBoundingClientRect(), k = slideScale(cvMap); hov = { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; drawMap(); });
   cvMap.addEventListener('pointerleave', () => { hov = null; drawMap(); });
 
   /* ---------- phasor diagram (generator convention: V = E - R I - jX I, I flows out of the machine) ---------- */

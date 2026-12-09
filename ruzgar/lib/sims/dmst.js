@@ -1,6 +1,6 @@
 // S3 — the 50 kW H-Darrieus rotor by the double-multiple-streamtube model: Cp–λ for several solidities, torque against azimuth,
 // local angle of attack in polar form, and the standstill torque. Physics: lib/physics/dmst.js (NACA 0018-like polar approximation).
-import { Plot, COLORS } from '../plot.js';
+import { Plot, COLORS, slideScale } from '../plot.js';
 import { controls, readout, figure, h } from '../ui.js';
 import { t, onLang, num } from '../i18n.js';
 import { DESIGN } from '../design.js';
@@ -64,9 +64,9 @@ export function mount(el, opts = {}) {
 
   // local angle of attack on the rotor circle: radius = ring at 0° offset by α, so the excursion beyond the stall rings is visible
   function polar() {
-    const cv = c3, dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, Hh = cv.clientHeight; if (!W || !Hh || !sol) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Hh);
+    const cv = c3, dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, Hh = cv.clientHeight / k; if (!W || !Hh || !sol) return;
+    if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(Hh * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(Hh * k * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, Hh);
     const cx = W / 2, cy = Hh / 2 + 22, r0 = Math.min(W, Hh) * 0.27, kpx = r0 / 26;       // 26° of α per r0
     c.lineWidth = 1; c.font = `400 11px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
     // wind arrow

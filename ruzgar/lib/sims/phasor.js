@@ -1,6 +1,6 @@
 // S10 — phasor diagram of a two-bus line and the P–V (nose) curve.  Source Vs behind Z = R + jX, load (P, Q) at the receiving bus.
 // Base: 100 MVA, 154 kV (Zb = 237 Ω); overhead line x' = 0.40 Ω/km (typical).
-import { Plot } from '../plot.js';
+import { Plot, slideScale } from '../plot.js';
 import { controls, readout, figure, h } from '../ui.js';
 import { t, onLang, num, sig } from '../i18n.js';
 import { twoBus, pvCurve, cabs, noseP } from '../physics/grid.js';
@@ -53,9 +53,9 @@ export function mount(el, opts = {}) {
     ] : [{ k: { tr: 'Durum', en: 'State' }, v: { tr: 'çözüm yok (burun aşıldı)', en: 'no solution (beyond the nose)' }, hi: true }]);
   }
   function drawPhasor() {
-    const cv = cv1, dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H || !last) return;
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cv = cv1, dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k; if (!W || !H || !last) return;
+    if (cv.width !== Math.round(W * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H);
     c.font = '500 12px "Archivo",sans-serif'; c.textBaseline = 'middle';
     const { r, R, X } = last;
     if (!r) { c.fillStyle = MUTED; c.textAlign = 'center'; c.fillText(t({ tr: 'Çözüm yok', en: 'No solution' }), W / 2, H / 2); return; }

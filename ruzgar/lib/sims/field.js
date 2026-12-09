@@ -2,7 +2,7 @@
 // Cross-section (finite-difference flux lines and |B|), air-gap flux density with its fundamental, cogging torque, peak cogging against magnet arc.
 import { onLang, t, num } from '../i18n.js';
 import { h, tx, controls, readout, figure, throttle } from '../ui.js';
-import { Plot } from '../plot.js';
+import { Plot, slideScale } from '../plot.js';
 import { FIELD, geom, buildSection, airgapProfile, coggingCurve, coggingVsArc } from '../physics/field.js';
 import { designRadial } from '../physics/pmsg.js';
 
@@ -36,7 +36,7 @@ export function mount(el, opts = {}) {
   const cvS = h('canvas', { class: 'plot', style: 'height:280px;width:100%' }); F.box.append(cvS);
   const row = h('div', { class: 'figrow', style: 'margin-top:10px' }); F.box.append(row);
   const c1 = h('canvas', { class: 'plot' }), c2 = h('canvas', { class: 'plot' }), c3 = h('canvas', { class: 'plot' });
-  const lab = s => h('div', { style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx(s));
+  const lab = s => h('div', { class: 'plab', style: 'font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px' }, tx(s));
   row.append(h('div', {}, lab({ tr: 'Hava aralığı akı yoğunluğu B_r', en: 'Air-gap flux density B_r' }), c1), h('div', {}, lab({ tr: 'Vuruntu torku (makinenin tamamı)', en: 'Cogging torque (whole machine)' }), c2));
   if (!compact) row.append(h('div', {}, lab({ tr: 'Tepe vuruntu torku – mıknatıs yayı', en: 'Peak cogging torque vs magnet arc' }), c3));
   const ro = readout(F.box);
@@ -84,9 +84,9 @@ export function mount(el, opts = {}) {
   function drawSection() {
     const cv = cvS; if (!S || !R) return;
     const aspect = (G.hys + G.hs + G.g + G.hm + G.hyr) / G.W, wpx = cv.parentElement.clientWidth - 32 || 700; cv.style.height = Math.max(150, Math.round((wpx - 32) * aspect + 36)) + 'px';
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), W = cv.clientWidth / k, H = cv.clientHeight / k; if (!W || !H) return;
+    if (cv.width !== Math.round(W * k * dpr) || cv.height !== Math.round(H * k * dpr)) { cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, W, H);
     const { nx, ny } = S, pad = 18, sc = (W - 2 * pad) / G.W, hTot = (G.hys + G.hs + G.g + G.hm + G.hyr), oy = (H + hTot * sc) / 2;
     const X = x => pad + x * sc, Y = y => oy - y * sc;
     // |B| image

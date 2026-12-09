@@ -1,6 +1,6 @@
 // S1 — the wind resource: Weibull density and its power-weighted counterpart, cumulative shares, wind rose, shear profile.
 // Physics: lib/physics/weibull.js. Example values only; nothing here is a measurement.
-import { Plot, sample, COLORS } from '../plot.js';
+import { Plot, sample, COLORS, slideScale } from '../plot.js';
 import { controls, readout, figure, h } from '../ui.js';
 import { t, lang, onLang, num, sig } from '../i18n.js';
 import { DESIGN } from '../design.js';
@@ -79,9 +79,9 @@ export function mount(el, opts = {}) {
   }
 
   function drawRose(cv) {
-    const dpr = Math.min(devicePixelRatio || 1, 2), Wd = cv.clientWidth, Ht = cv.clientHeight; if (!Wd || !Ht) return;
-    if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(Ht * dpr)) { cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr); }
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, Ht);
+    const dpr = Math.min(devicePixelRatio || 1, 2), k = slideScale(cv), Wd = cv.clientWidth / k, Ht = cv.clientHeight / k; if (!Wd || !Ht) return;
+    if (cv.width !== Math.round(Wd * k * dpr) || cv.height !== Math.round(Ht * k * dpr)) { cv.width = Math.round(Wd * k * dpr); cv.height = Math.round(Ht * k * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); c.clearRect(0, 0, Wd, Ht);
     const rose = DESIGN.site.rose, tot = rose.reduce((a, b) => a + b, 0), fr = rose.map(r => 100 * r / tot), n = fr.length, fmax = Math.max(...fr);
     const cx = Wd / 2, cy = Ht / 2 + 12, Rm = Math.min(Wd, Ht) / 2 - 36, top = Math.ceil(fmax / 5) * 5, rs = W.roseStats(rose), dw = 2 * Math.PI / n;
     c.font = `400 11px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
