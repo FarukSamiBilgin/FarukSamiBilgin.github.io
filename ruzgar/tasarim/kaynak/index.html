@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rüzgâr kaynağı — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="kaynak">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 0 · Tasarım dosyası</span><span lang="en">Chapter 0 · Design dossier</span></div>
+  <h1><span lang="tr">Rüzgâr kaynağı</span><span lang="en">The wind resource</span></h1>
+  <p class="dek" lang="tr">Bir rüzgâr santralinin üreteceği enerji, türbinin kendisinden önce rüzgârın istatistiğiyle belirlenir. Bu bölüm tasarımın girdisini kurar: hız dağılımı, hava yoğunluğu, yükseklikle değişim ve yön.</p>
+  <p class="dek" lang="en">The energy a wind plant can produce is fixed by the statistics of the wind before it is fixed by the turbine. This chapter sets up the input of the whole design: the speed distribution, air density, variation with height and direction.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary">
+    <div class="kicker"><span lang="tr">Bu bölümde sabitlenen tasarım sayıları</span><span lang="en">Design numbers fixed in this chapter</span></div>
+    <dl>
+      <div><dt><span lang="tr">Weibull biçim k</span><span lang="en">Weibull shape k</span></dt><dd>2,0</dd></div>
+      <div><dt><span lang="tr">Weibull ölçek c</span><span lang="en">Weibull scale c</span></dt><dd>8,0 m/s</dd></div>
+      <div><dt><span lang="tr">Ortalama hız, 100 m</span><span lang="en">Mean speed, 100 m</span></dt><dd>7,09 m/s</dd></div>
+      <div><dt><span lang="tr">Güç yoğunluğu</span><span lang="en">Power density</span></dt><dd>417 W/m²</dd></div>
+      <div><dt><span lang="tr">Enerji yoğunluğu</span><span lang="en">Energy density</span></dt><dd>3,65 MWh/m²·<span lang="tr">yıl</span><span lang="en">yr</span></dd></div>
+      <div><dt><span lang="tr">Hava yoğunluğu</span><span lang="en">Air density</span></dt><dd>1,225 kg/m³</dd></div>
+      <div><dt><span lang="tr">Kayma üssü α</span><span lang="en">Shear exponent α</span></dt><dd>0,14</dd></div>
+      <div><dt><span lang="tr">Göbek yüksekliği</span><span lang="en">Hub height</span></dt><dd>100 m</dd></div>
+      <div><dt><span lang="tr">Hâkim yön</span><span lang="en">Dominant direction</span></dt><dd><span lang="tr">B (%13,4)</span><span lang="en">W (13.4 %)</span></dd></div>
+    </dl>
+  </div>
+  <p class="note" lang="tr">Bu sahanın değerleri <b>örnektir</b>, bir ölçüm değildir. Tasarım zincirinin her halkasına aynı girdiyi vermek için seçilmiştir; gerçek bir sahada bu bölümün hesapları ölçüm direği verisiyle yeniden yapılır.</p>
+  <p class="note" lang="en">The values of this site are an <b>example</b>, not a measurement. They are chosen so that every link of the design chain gets the same input; at a real site the calculations of this chapter are repeated with met-mast data.</p>
+
+  <h2><span lang="tr">0.1 Neden rüzgârla başlıyoruz</span><span lang="en">0.1 Why we start with the wind</span></h2>
+  <p lang="tr">Bir türbin rüzgârın kinetik enerji akısından pay alır. Birim alandan geçen güç ½ρv³ olduğu için enerji hıza küpüyle bağlıdır: hız %10 artarsa güç %33 artar. Dolayısıyla yıllık enerji, ortalama hızdan çok hızın <em>dağılımına</em> bağlıdır, ve aynı ortalama hızda iki saha çok farklı enerji verebilir. Rotor çapı, anma hızı, göbek yüksekliği ve santral yerleşimi bu bölümde kurulan dağılımdan türetilecektir.</p>
+  <p lang="en">A turbine takes a share of the kinetic-energy flux of the wind. The power through a unit area is ½ρv³, so energy scales with the cube of speed: a 10 % increase in speed gives 33 % more power. The annual energy therefore depends on the <em>distribution</em> of speed far more than on its mean, and two sites with the same mean speed can yield very different energy. Rotor diameter, rated speed, hub height and plant layout will all be derived from the distribution set up here.</p>
+
+  <h2><span lang="tr">0.2 Weibull dağılımı</span><span lang="en">0.2 The Weibull distribution</span></h2>
+  <p lang="tr">Uzun süreli (genellikle on dakikalık ortalamalardan oluşan) rüzgâr hızı kayıtları, iki parametreli Weibull dağılımıyla iyi bir yaklaşıklıkla tanımlanır. Olasılık yoğunluğu ve birikimli dağılım</p>
+  <p lang="en">Long records of wind speed (usually built from ten-minute averages) are described well by the two-parameter Weibull distribution. Its probability density and cumulative distribution are</p>
+  <div class="eq">$$f(v)=\frac{k}{c}\left(\frac{v}{c}\right)^{k-1}\exp\!\left[-\left(\frac{v}{c}\right)^{k}\right],\qquad F(v)=1-\exp\!\left[-\left(\frac{v}{c}\right)^{k}\right]$$</div>
+  <p lang="tr">\(c\) ölçek parametresidir (m/s, ortalama hızla orantılı), \(k\) biçim parametresidir (boyutsuz; küçük \(k\) geniş, dağınık bir dağılım, büyük \(k\) dar bir dağılım demektir). \(k=2\) özel hâli Rayleigh dağılımıdır ve ortalama hızdan \(c = 2\bar v/\sqrt\pi\) ile bulunur: \(\bar v = 7{,}09\) m/s için \(c = 8{,}0\) m/s.</p>
+  <p lang="en">\(c\) is the scale parameter (m/s, proportional to the mean speed) and \(k\) the shape parameter (dimensionless; a small \(k\) is a broad, scattered distribution, a large \(k\) a narrow one). The special case \(k=2\) is the Rayleigh distribution and follows from the mean speed as \(c = 2\bar v/\sqrt\pi\): \(\bar v = 7.09\) m/s gives \(c = 8.0\) m/s.</p>
+  <p lang="tr"><b>Momentler.</b> \(t=(v/c)^k\) değişkenine geçerek \(n\). moment kapalı biçimde bulunur:</p>
+  <p lang="en"><b>Moments.</b> Substituting \(t=(v/c)^k\) gives the \(n\)-th moment in closed form:</p>
+  <div class="eq">$$\langle v^n\rangle=\int_0^\infty v^n f(v)\,dv=c^n\,\Gamma\!\left(1+\frac nk\right)$$</div>
+  <p lang="tr">Buradan ortalama hız \(\bar v=c\,\Gamma(1+1/k)\) ve standart sapma \(\sigma=c\sqrt{\Gamma(1+2/k)-\Gamma^2(1+1/k)}\) olur. Örnek sahada \(k=2,\ c=8\) için \(\bar v=7{,}09\) m/s, \(\sigma=3{,}71\) m/s; en sık görülen hız \(c\,((k-1)/k)^{1/k}=5{,}66\) m/s'dir. Rüzgârın %13,1'i 3 m/s'nin, %84,9'u 11 m/s'nin altında esiyor; 25 m/s üstü, yılda yaklaşık yarım saat.</p>
+  <p lang="en">From this the mean is \(\bar v=c\,\Gamma(1+1/k)\) and the standard deviation \(\sigma=c\sqrt{\Gamma(1+2/k)-\Gamma^2(1+1/k)}\). For the example site \(k=2,\ c=8\) they are \(\bar v=7.09\) m/s and \(\sigma=3.71\) m/s; the most frequent speed is \(c\,((k-1)/k)^{1/k}=5.66\) m/s. The wind is below 3 m/s for 13.1 % of the time and below 11 m/s for 84.9 %; above 25 m/s it blows for about half an hour a year.</p>
+
+  <h2><span lang="tr">0.3 Güç ve enerji yoğunluğu</span><span lang="en">0.3 Power and energy density</span></h2>
+  <p lang="tr">Hızı \(v\) olan hava, \(A\) alanından \(\dot m=\rho A v\) kütle debisiyle geçer ve birim zamanda \(\tfrac12\dot m v^2\) kinetik enerji taşır; yani \(P/A=\tfrac12\rho v^3\). Weibull dağılımı üzerinden ortalama alınırsa</p>
+  <p lang="en">Air at speed \(v\) crosses an area \(A\) with mass flow \(\dot m=\rho A v\) and carries \(\tfrac12\dot m v^2\) of kinetic energy per unit time, so \(P/A=\tfrac12\rho v^3\). Averaging over the Weibull distribution gives</p>
+  <div class="eq">$$\frac{\bar P}{A}=\tfrac12\rho\,\langle v^3\rangle=\tfrac12\rho\,c^3\,\Gamma\!\left(1+\frac3k\right),\qquad \frac{E}{A}=8760\ \mathrm{h}\cdot\frac{\bar P}{A}$$</div>
+  <p lang="tr">Örnek sahada \(\bar P/A = 417\) W/m² ve \(E/A = 3\,652\) kWh/m²·yıl bulunur. Ortalama hızdan hesaplanan \(\tfrac12\rho\bar v^3 = 218\) W/m² yanlış olurdu; fark enerji örüntü çarpanı \(\langle v^3\rangle/\bar v^3=\Gamma(1+3/k)/\Gamma^3(1+1/k)\)'dir ve \(k=2\) için 1,91'dir. Aşağıdaki tablo aynı ortalama hızın (7,09 m/s) farklı \(k\) ile ne kadar farklı güç yoğunluğu verdiğini gösterir.</p>
+  <p lang="en">The example site gives \(\bar P/A = 417\) W/m² and \(E/A = 3\,652\) kWh/m²·yr. The value \(\tfrac12\rho\bar v^3 = 218\) W/m² computed from the mean speed would be wrong; the discrepancy is the energy pattern factor \(\langle v^3\rangle/\bar v^3=\Gamma(1+3/k)/\Gamma^3(1+1/k)\), which is 1.91 for \(k=2\). The table shows how much the power density changes with \(k\) at the same mean speed (7.09 m/s).</p>
+  <table class="t">
+    <tr><th>k</th><th>c (m/s)</th><th><span lang="tr">Güç yoğunluğu (W/m²)</span><span lang="en">Power density (W/m²)</span></th><th><span lang="tr">En çok enerji taşıyan hız (m/s)</span><span lang="en">Speed carrying most energy (m/s)</span></th></tr>
+    <tr><td class="n">1,5</td><td class="n">7,85</td><td class="n">593</td><td class="n">13,8</td></tr>
+    <tr><td class="n">2,0</td><td class="n">8,00</td><td class="n">417</td><td class="n">11,3</td></tr>
+    <tr><td class="n">2,5</td><td class="n">7,99</td><td class="n">344</td><td class="n">10,1</td></tr>
+    <tr><td class="n">3,0</td><td class="n">7,94</td><td class="n">307</td><td class="n">9,4</td></tr>
+  </table>
+  <p lang="tr">Son sütun önemlidir: \(\tfrac12\rho v^3 f(v)\) eğrisinin tepesi, enerjinin <em>en çok hangi hızda</em> toplandığını söyler, \(v_E=c\,((k+2)/k)^{1/k}\). Örnek sahada \(v_E=11{,}3\) m/s'dir, ortalama hızın ve en sık hızın hayli üstünde. Türbinin anma hızı bu bölgeye yakın seçilmelidir (Bölüm 2).</p>
+  <p lang="en">The last column matters: the peak of the curve \(\tfrac12\rho v^3 f(v)\) tells at <em>which speed</em> the energy accumulates, \(v_E=c\,((k+2)/k)^{1/k}\). At the example site \(v_E=11.3\) m/s, well above the mean and the most frequent speed. The rated wind speed of the turbine should be chosen near this region (Chapter 2).</p>
+
+  <h2><span lang="tr">0.4 Hava yoğunluğu</span><span lang="en">0.4 Air density</span></h2>
+  <p lang="tr">Güç yoğunluğu \(\rho\) ile doğru orantılıdır. Kuru havada \(\rho=p/(R T)\), \(R=287{,}05\) J/(kg·K). Standart atmosferde (ISA) deniz seviyesi 15 °C ve 101 325 Pa'dır; \(\rho_0=1{,}225\) kg/m³. Rakımla basınç ve sıcaklık</p>
+  <p lang="en">Power density is proportional to \(\rho\). For dry air \(\rho=p/(RT)\) with \(R=287.05\) J/(kg·K). The standard atmosphere (ISA) has 15 °C and 101 325 Pa at sea level, \(\rho_0=1.225\) kg/m³. With altitude \(h\) the pressure and temperature are</p>
+  <div class="eq">$$T=T_0-L\,h,\qquad p=p_0\left(1-\frac{L\,h}{T_0}\right)^{g/(RL)},\qquad L=6{,}5\ \mathrm{K/km},\ T_0=288{,}15\ \mathrm K$$</div>
+  <p lang="tr">bağıntılarıyla düşer. Tablo, rakımın tek başına güç yoğunluğunu ne kadar azalttığını gösterir; bin metrede yaklaşık %9'dur. Bölüm 2'deki rotor çapı bu etkiyi doğrudan taşır.</p>
+  <p lang="en">The table shows how much altitude alone lowers the power density: about 9 % at one thousand metres. The rotor diameter in Chapter 2 carries this effect directly.</p>
+  <table class="t">
+    <tr><th><span lang="tr">Rakım (m)</span><span lang="en">Altitude (m)</span></th><th>p (kPa)</th><th>ρ (kg/m³)</th><th><span lang="tr">Deniz seviyesine göre</span><span lang="en">Relative to sea level</span></th></tr>
+    <tr><td class="n">0</td><td class="n">101,3</td><td class="n">1,225</td><td class="n">0 %</td></tr>
+    <tr><td class="n">500</td><td class="n">95,5</td><td class="n">1,167</td><td class="n">−4,7 %</td></tr>
+    <tr><td class="n">1 000</td><td class="n">89,9</td><td class="n">1,112</td><td class="n">−9,3 %</td></tr>
+    <tr><td class="n">1 500</td><td class="n">84,6</td><td class="n">1,058</td><td class="n">−13,6 %</td></tr>
+    <tr><td class="n">2 000</td><td class="n">79,5</td><td class="n">1,007</td><td class="n">−17,8 %</td></tr>
+  </table>
+
+  <h2><span lang="tr">0.5 Yükseklikle hız: kayma</span><span lang="en">0.5 Speed with height: shear</span></h2>
+  <p lang="tr">Yer sürtünmesi nedeniyle hız yükseklikle artar. İki yaygın model vardır. Üstel (güç) yasası, ölçüm yüksekliği \(z_{ref}\) ile kayma üssü \(\alpha\)'dan</p>
+  <p lang="en">Ground friction makes the speed grow with height. Two common models exist. The power law, from the measurement height \(z_{ref}\) and the shear exponent \(\alpha\), is</p>
+  <div class="eq">$$\bar v(z)=\bar v_{ref}\left(\frac{z}{z_{ref}}\right)^{\alpha},\qquad\text{log law:}\quad \bar v(z)=\bar v_{ref}\,\frac{\ln(z/z_0)}{\ln(z_{ref}/z_0)}$$</div>
+  <p lang="tr">ikincisi yüzey pürüzlülük uzunluğu \(z_0\)'a dayanır ve nötr atmosferde fiziksel gerekçesi vardır. İki yasa 10–100 m arasında birbirine \(\alpha=\ln(v_{100}/v_{10})/\ln 10\) ile bağlanır: \(z_0=0{,}03\) m için \(\alpha=0{,}145\) (tipik açık arazi), \(z_0=0{,}0002\) m için \(0{,}084\) (açık deniz, tipik), \(z_0=0{,}1\) m için \(0{,}176\). Örnek sahamızın \(\alpha=0{,}14\)'ü açık araziye karşılık gelir.</p>
+  <p lang="en">the second rests on the surface roughness length \(z_0\) and has a physical basis in a neutral atmosphere. Between 10 and 100 m the two are linked through \(\alpha=\ln(v_{100}/v_{10})/\ln 10\): \(z_0=0.03\) m gives \(\alpha=0.145\) (typical open terrain), \(z_0=0.0002\) m gives \(0.084\) (open sea, typical), \(z_0=0.1\) m gives \(0.176\). The \(\alpha=0.14\) of our example site corresponds to open terrain.</p>
+  <p lang="tr">Enerji hızın küpüyle değiştiğinden yükseklik çok değerlidir: 10 m yerine 100 m'de ortalama hız \(10^{0{,}14}=1{,}38\) kat, güç \(10^{3\cdot0{,}14}=2{,}63\) kat fazladır. Weibull ölçeği de aynı çarpanla büyür, \(c(z)=c_{ref}(z/z_{ref})^\alpha\); biçim \(k\) yükseklikle sabit alınır (bir yaklaşıklık). Tasarımdaki \(k,c\) 100 m göbek yüksekliği içindir; 10 m'de aynı saha \(c=5{,}8\) m/s ve \(\bar v=5{,}14\) m/s verir. Kule yüksekliğini sınırlayan şeyler maliyet ve taşımadır; bu bölüm yalnızca kazancı hesaplar.</p>
+  <p lang="en">Since energy scales with the cube of speed, height is valuable: at 100 m instead of 10 m the mean speed is \(10^{0.14}=1.38\) times larger and the power \(10^{3\cdot0.14}=2.63\) times. The Weibull scale grows by the same factor, \(c(z)=c_{ref}(z/z_{ref})^\alpha\); the shape \(k\) is held constant with height (an approximation). The \(k,c\) of the design refer to a hub height of 100 m; at 10 m the same site gives \(c=5.8\) m/s and \(\bar v=5.14\) m/s. Cost and transport limit the tower height; this chapter only computes the gain.</p>
+
+  <h2><span lang="tr">0.6 Rüzgâr gülü</span><span lang="en">0.6 The wind rose</span></h2>
+  <p lang="tr">Rüzgâr gülü, rüzgârın <em>geldiği</em> yönün 16 sektördeki (22,5°) zaman payıdır. Örnek sahada hâkim sektör B (batı, %13,4); komşuları BGB ve BKB ile birlikte zamanın %36,2'sidir. Yönün düzensizliğini tek sayıyla ifade etmek için sektör frekansları \(f_i\) ile bileşke vektör alınır:</p>
+  <p lang="en">The wind rose is the share of time that the wind <em>comes from</em> each of 16 sectors (22.5° each). At the example site the dominant sector is W (13.4 %); together with its neighbours (WSW, W, WNW) it accounts for 36.2 % of the time. To express the scatter of direction by a single number, the resultant of the sector frequencies \(f_i\) is taken:</p>
+  <div class="eq">$$R=\sqrt{\Big(\sum_i f_i\sin\theta_i\Big)^2+\Big(\sum_i f_i\cos\theta_i\Big)^2},\qquad \bar\theta=\operatorname{atan2}\!\Big(\sum_i f_i\sin\theta_i,\ \sum_i f_i\cos\theta_i\Big)$$</div>
+  <p lang="tr">\(R=0\) tamamen düzgün yön, \(R=1\) tek yön demektir. Örnek sahada \(R=0{,}35\) ve bileşke yön 258,5° (BGB'ye yakın). Yön dağılımı orta derecede yoğunlaşmıştır: yatay eksenli bir türbin her yöne dönebildiği için bunu yalnızca santral yerleşimi (Bölüm 6) kullanır; sıraları hâkim yöne dik, sıra içi aralığı hâkim rüzgâr doğrultusunda büyük tutmak iz kayıplarını azaltır.</p>
+  <p lang="en">\(R=0\) is a perfectly uniform direction, \(R=1\) a single direction. At the example site \(R=0.35\) and the resultant direction is 258.5° (close to WSW). The direction is moderately concentrated: a horizontal-axis turbine can yaw to any direction, so only the plant layout (Chapter 6) makes use of it; rows perpendicular to the prevailing wind with a large spacing along it reduce wake losses.</p>
+  <p lang="tr">Not: rüzgâr gülü yalnızca zaman payıdır. Gerçek bir sahada her sektör kendi Weibull \((k_i,c_i)\) çiftine sahiptir ve enerji gülü ayrıca çıkarılır; kodumuzdaki <code>roseFromObservations</code> bu hesabı ölçüm çiftlerinden yapar (sektör başına MLE uydurma, güç yoğunluğu payı), ancak örnek sahada yön-hız eşleşmeli bir ölçümümüz yoktur ve enerji gülü çizmiyoruz.</p>
+  <p lang="en">Note: the rose above is only a share of time. At a real site each sector has its own Weibull pair \((k_i,c_i)\) and an energy rose is derived separately; the function <code>roseFromObservations</code> in our code does that from measured pairs (an MLE fit per sector, share of power density), but the example site has no paired direction–speed measurement and we draw no energy rose.</p>
+
+  <h2><span lang="tr">0.7 Ölçümden k ve c: uydurma</span><span lang="en">0.7 From measurements to k and c: fitting</span></h2>
+  <p lang="tr">Bir ölçüm direğinden gelen \(n\) hız örneği \(v_i\) için iki yöntem kullanıyoruz. <b>Momentler yöntemi</b> (Justus ve ark. 1978 yaklaşıklığı): \(k\simeq(\sigma/\bar v)^{-1,086}\), \(c=\bar v/\Gamma(1+1/k)\). <b>En çok olabilirlik</b> (MLE): \(k\), tek değişkenli</p>
+  <p lang="en">For \(n\) speed samples \(v_i\) from a met mast we use two methods. The <b>method of moments</b> (Justus et al. 1978 approximation): \(k\simeq(\sigma/\bar v)^{-1.086}\), \(c=\bar v/\Gamma(1+1/k)\). <b>Maximum likelihood</b> (MLE): \(k\) solves the single equation</p>
+  <div class="eq">$$\frac{\sum v_i^{k}\ln v_i}{\sum v_i^{k}}-\frac1k-\frac1n\sum\ln v_i=0$$</div>
+  <p lang="tr">denkleminin çözümüdür (Newton yinelemesi, momentler yöntemiyle başlatılır), ardından \(c=\big(\tfrac1n\sum v_i^k\big)^{1/k}\). Sıfır hızlar (sessiz saatler) logaritma nedeniyle çıkarılır. Aşağıdaki kod, sayfadaki hesabın gerçek kodudur; <code>dogrulama/weibull.py</code> sonuçları <code>scipy.stats.weibull_min.fit</code> ile 4 anlamlı basamağa kadar doğrular.</p>
+  <p lang="en">(Newton iteration started from the moment estimate), followed by \(c=\big(\tfrac1n\sum v_i^k\big)^{1/k}\). Zero speeds (calms) are dropped because of the logarithm. The code below is the real code behind the page; <code>dogrulama/weibull.py</code> checks the results against <code>scipy.stats.weibull_min.fit</code> to four significant digits.</p>
+  <details class="code"><summary><span lang="tr">Kod: Weibull uydurma ve güç yoğunluğu</span><span lang="en">Code: Weibull fit and power density</span></summary>
+<pre><code>// ---- fitting ------------------------------------------------------------------------------
+/** Method of moments (Justus approximation): k = (σ/μ)^−1.086, c = μ/Γ(1 + 1/k). */
+export function fitMoments(sample) {
+  const n = sample.length, mu = sample.reduce((a, b) =&gt; a + b, 0) / n;
+  const sd = Math.sqrt(sample.reduce((a, b) =&gt; a + (b - mu) ** 2, 0) / (n - 1));
+  const k = (sd / mu) ** -1.086;
+  return { k, c: mu / gamma(1 + 1 / k) };
+}
+
+/** Maximum likelihood: solve 1/k = Σ v^k ln v / Σ v^k − mean(ln v) by Newton iteration; c = (Σ v^k / n)^(1/k). Zeros are dropped. */
+export function fitMLE(sample) {
+  const x = sample.filter(v =&gt; v &gt; 0), n = x.length, lx = x.map(Math.log), ml = lx.reduce((a, b) =&gt; a + b, 0) / n;
+  let k = fitMoments(x).k;
+  for (let it = 0; it &lt; 60; it++) {
+    let s0 = 0, s1 = 0, s2 = 0;
+    for (let i = 0; i &lt; n; i++) { const p = Math.exp(k * lx[i]); s0 += p; s1 += p * lx[i]; s2 += p * lx[i] * lx[i]; }
+    const g = s1 / s0 - ml - 1 / k, dg = (s2 * s0 - s1 * s1) / (s0 * s0) + 1 / (k * k);
+    const dk = g / dg; k -= dk; if (!(k &gt; 0.2)) k = 0.2;
+    if (Math.abs(dk) &lt; 1e-10) break;
+  }
+  let s = 0; for (const v of x) s += v ** k;
+  return { k, c: (s / n) ** (1 / k) };
+}
+
+/** Mean of v³, c³ Γ(1 + 3/k). */
+export function meanCube(k, c) { return c ** 3 * gamma(1 + 3 / k); }
+
+/** Mean power density ½ρ c³ Γ(1 + 3/k), W/m². */
+export function powerDensity(rho, k, c) { return 0.5 * rho * meanCube(k, c); }
+
+/** Air density at altitude h (m) in the standard atmosphere (T = 15 °C − 6.5 K/km, ISA pressure). Optional temperature offset dT (K). */
+export function airDensityAlt(h, dT = 0) { return airDensity(15 - LAPSE * h + dT, pressureISA(h)); }
+
+// ---- vertical profile ---------------------------------------------------------------------------
+/** Power law v(z) = v_ref (z/z_ref)^α. */
+export function shearPower(vref, zref, z, alpha) { return vref * (z / zref) ** alpha; }</code></pre>
+  </details>
+
+  <h2><span lang="tr">0.8 Etkileşimli: rüzgâr kaynağı</span><span lang="en">0.8 Interactive: the wind resource</span></h2>
+  <p lang="tr">Kaydırıcılarla \(k\), \(c\), kayma, rakım ve göbek yüksekliğini değiştirin; üç örnek saha (hepsi <em>örnek</em>) hazırdır. Güç yoğunluğunun \(k\)'ya ve yüksekliğe ne kadar duyarlı olduğuna dikkat edin.</p>
+  <p lang="en">Change \(k\), \(c\), shear, altitude and hub height with the sliders; three example sites (all <em>examples</em>) are preloaded. Note how sensitive the power density is to \(k\) and to height.</p>
+  <div data-sim="wind"></div>
+
+  <h2><span lang="tr">0.9 Varsayımlar ve sınırlar</span><span lang="en">0.9 Assumptions and limits</span></h2>
+  <p lang="tr">Weibull iki parametreli bir yaklaşıklıktır; çift tepeli (iki iklim rejimi) dağılımları temsil edemez ve yüksek hızlı kuyruk, kesme hızı ve ekstrem yüklerde önemli olduğu hâlde ayrıca ele alınmalıdır. Kayma üssü gece/gündüz ve atmosfer kararlılığı ile değişir, tek bir α yıllık ortalama içindir. Hava yoğunluğu sıcaklıkla mevsimsel değişir (±%5 mertebesi, tipik); yıllık ortalama ρ kullanıyoruz. Türbülans şiddeti, rüzgâr burulması ve arazi etkisi (engebe) bu dosyada modellenmez. Hiçbiri örnek sahanın değerlerini değiştirmez; hepsi gerçek bir saha için ek çalışma gerektirir.</p>
+  <p lang="en">The Weibull distribution is a two-parameter approximation; it cannot represent bimodal distributions (two climatic regimes), and the high-speed tail, important for the cut-out speed and for extreme loads, must be treated separately. The shear exponent varies with day/night and atmospheric stability, one α stands for the annual average. Air density varies seasonally with temperature (of the order of ±5 %, typical); we use the annual mean ρ. Turbulence intensity, veer and terrain effects (complex terrain) are not modelled in this dossier. None of this changes the values of the example site; all of it requires additional work for a real site.</p>
+
+  <h3><span lang="tr">Kaynaklar</span><span lang="en">References</span></h3>
+  <p lang="tr" style="font-size:15px">T. Burton, N. Jenkins, D. Sharpe, E. Bossanyi, <em>Wind Energy Handbook</em>, 2. baskı, Wiley, 2011 (rüzgâr kaynağı bölümü). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2. baskı, Wiley, 2009 (Weibull, kayma, güç yoğunluğu). C. G. Justus, W. R. Hargraves, A. Mikhail, D. Graber, "Methods for estimating wind speed frequency distributions", <em>Journal of Applied Meteorology</em>, 1978. Standart atmosfer: ISO 2533 / ICAO ISA.</p>
+  <p lang="en" style="font-size:15px">T. Burton, N. Jenkins, D. Sharpe, E. Bossanyi, <em>Wind Energy Handbook</em>, 2nd ed., Wiley, 2011 (the wind-resource chapter). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2nd ed., Wiley, 2009 (Weibull, shear, power density). C. G. Justus, W. R. Hargraves, A. Mikhail, D. Graber, "Methods for estimating wind speed frequency distributions", <em>Journal of Applied Meteorology</em>, 1978. Standard atmosphere: ISO 2533 / ICAO ISA.</p>
+
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

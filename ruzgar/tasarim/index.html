@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasarım dosyası — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../lib/style.css">
+</head>
+<body data-page="tasarim">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Tasarım dosyası · İçindekiler</span><span lang="en">Design dossier · Contents</span></div>
+  <h1><span lang="tr">Rüzgârdan şebekeye</span><span lang="en">From the wind to the grid</span></h1>
+  <p class="dek" lang="tr">Her bölüm bir öncekinin çıktısını girdi alır: rüzgâr verisi rotoru, rotor generatörü, generatör dönüştürücüyü, dönüştürücü ve santral de reaktif güç dengesini belirler.</p>
+  <p class="dek" lang="en">Each chapter takes the previous one's output as its input: the wind sets the rotor, the rotor the generator, the generator the converter, and the converter and the plant set the reactive-power balance.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+<div class="col">
+  <div class="summary" id="sum"><div class="kicker"><span lang="tr">Tasarım noktası</span><span lang="en">Design point</span></div><dl></dl></div>
+  <ol data-chapters></ol>
+</div>
+</article>
+<script type="module">
+import { DESIGN as D } from '../lib/design.js';
+import { t, onLang } from '../lib/i18n.js';
+const rows = [
+  [{ tr: 'Yatay eksenli türbin', en: 'Horizontal-axis turbine' }, `3 MW · D ${D.hawt.D} m`],
+  [{ tr: 'Göbek yüksekliği', en: 'Hub height' }, `${D.hawt.hub} m`],
+  [{ tr: 'Radyal KMSG', en: 'Radial PMSG' }, { tr: `${D.pmsgR.poles} kutup · ${D.hawt.nRated} d/dk`, en: `${D.pmsgR.poles} poles · ${D.hawt.nRated} rpm` }],
+  [{ tr: 'Dikey eksenli türbin', en: 'Vertical-axis turbine' }, `50 kW · R ${String(D.vawt.R).replace('.', ',')} m`],
+  [{ tr: 'Dönüştürücü', en: 'Converter' }, `${D.conv.Smax / 1e6} MVA · ${D.conv.Vdc} V DC`],
+  [{ tr: 'Santral', en: 'Plant' }, `${D.farm.N} × 3 MW · ${D.farm.Vhv / 1e3} kV`]
+];
+const dl = document.querySelector('#sum dl');
+const draw = () => { dl.innerHTML = rows.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join(''); };
+draw(); onLang(draw);
+</script>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../lib/page.js"></script>
+</body>
+</html>

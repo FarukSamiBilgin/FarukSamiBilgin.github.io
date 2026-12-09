@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İki türbin: tasarım ve sökme — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="turbin">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 2 · Tasarım dosyası</span><span lang="en">Chapter 2 · Design dossier</span></div>
+  <h1><span lang="tr">İki türbin: tasarım ve sökme</span><span lang="en">Two turbines: design and teardown</span></h1>
+  <p class="dek" lang="tr">Anma gücünden rotor boyutu, rotor katsayısından güç eğrisi, güç eğrisi ile rüzgâr dağılımından yıllık enerji: 3 MW yatay eksenli ve 50 kW dikey eksenli türbin aynı sahada yan yana hesaplanır, sonra parça parça açılır.</p>
+  <p class="dek" lang="en">From rated power to rotor size, from the rotor coefficient to the power curve, from the power curve and the wind distribution to the annual energy: the 3 MW horizontal-axis and the 50 kW vertical-axis turbine are calculated side by side on the same site, then taken apart.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary">
+    <div class="kicker"><span lang="tr">Bu bölümde sabitlenen tasarım sayıları: 3 MW yatay eksenli (HAWT)</span><span lang="en">Design numbers fixed in this chapter: the 3 MW horizontal-axis turbine (HAWT)</span></div>
+    <dl>
+      <div><dt><span lang="tr">Rotor çapı</span><span lang="en">Rotor diameter</span></dt><dd>110 m</dd></div>
+      <div><dt><span lang="tr">Göbek yüksekliği</span><span lang="en">Hub height</span></dt><dd>100 m</dd></div>
+      <div><dt><span lang="tr">Süpürme alanı</span><span lang="en">Swept area</span></dt><dd>9 503 m²</dd></div>
+      <div><dt><span lang="tr">Anma gücü</span><span lang="en">Rated power</span></dt><dd>3 MW</dd></div>
+      <div><dt><span lang="tr">Anma hızı (hesap)</span><span lang="en">Rated speed (computed)</span></dt><dd>10,5 m/s</dd></div>
+      <div><dt><span lang="tr">Kalkış / kesme</span><span lang="en">Cut-in / cut-out</span></dt><dd>3 / 25 m/s</dd></div>
+      <div><dt><span lang="tr">Anma dönme hızı</span><span lang="en">Rated rotor speed</span></dt><dd>15 rpm</dd></div>
+      <div><dt><span lang="tr">Uç hızı</span><span lang="en">Tip speed</span></dt><dd>86,4 m/s</dd></div>
+      <div><dt>λ<sub>opt</sub></dt><dd>7,66</dd></div>
+      <div><dt><span lang="tr">Yıllık enerji (örnek saha)</span><span lang="en">Annual energy (example site)</span></dt><dd>10,34 GWh</dd></div>
+      <div><dt><span lang="tr">Kapasite faktörü</span><span lang="en">Capacity factor</span></dt><dd>%39,4</dd></div>
+    </dl>
+  </div>
+  <div class="summary" style="margin-top:-8px">
+    <div class="kicker"><span lang="tr">50 kW dikey eksenli (VAWT, H-Darrieus)</span><span lang="en">50 kW vertical-axis (VAWT, H-Darrieus)</span></div>
+    <dl>
+      <div><dt><span lang="tr">Yarıçap / yükseklik</span><span lang="en">Radius / height</span></dt><dd>6,5 m / 13 m</dd></div>
+      <div><dt><span lang="tr">Süpürme alanı</span><span lang="en">Swept area</span></dt><dd>169 m²</dd></div>
+      <div><dt><span lang="tr">Anma gücü / hızı</span><span lang="en">Rated power / speed</span></dt><dd>50 kW / 11,8 m/s</dd></div>
+      <div><dt><span lang="tr">Dönme hızı / uç hızı</span><span lang="en">Rotor speed / tip speed</span></dt><dd>67 rpm / 45,6 m/s</dd></div>
+      <div><dt><span lang="tr">Yıllık enerji, 20 m (örnek)</span><span lang="en">Annual energy, 20 m (example)</span></dt><dd>85 MWh</dd></div>
+      <div><dt><span lang="tr">Kapasite faktörü</span><span lang="en">Capacity factor</span></dt><dd>%19,4</dd></div>
+    </dl>
+  </div>
+
+  <h2><span lang="tr">2.1 Anma gücünden rotor çapı</span><span lang="en">2.1 From rated power to rotor diameter</span></h2>
+  <p lang="tr">Bir rotorun elektriksel gücü, süpürdüğü alana, hıza ve iki verime bağlıdır: rotorun \(C_p\)'si ve sürücü hattının (generatör, dönüştürücü) verimi \(\eta\). Anma gücü \(P_r\) bir <em>anma hızı</em> \(v_r\)'de elde edilmek istenirse</p>
+  <p lang="en">The electrical power of a rotor depends on the area it sweeps, on the speed and on two efficiencies: the rotor's \(C_p\) and the efficiency \(\eta\) of the drive train (generator, converter). If the rated power \(P_r\) is to be reached at a <em>rated wind speed</em> \(v_r\),</p>
+  <div class="eq">$$P_r=\tfrac12\rho\,A\,C_p\,\eta\,v_r^3\quad\Longrightarrow\quad A=\frac{2P_r}{\rho\,C_p\,\eta\,v_r^3},\qquad D=\sqrt{\frac{8P_r}{\pi\,\rho\,C_p\,\eta\,v_r^3}}$$</div>
+  <p lang="tr">olur. 3 MW, \(\rho=1{,}225\) kg/m³, \(C_p=0{,}47\) (Bölüm 1), \(\eta=0{,}94\) ve \(v_r=11\) m/s için \(D=103{,}0\) m çıkar. Tasarım 110 m alır: bu, anma gücüne <em>10,5 m/s</em>'de ulaşan bir rotordur (aynı denklem \(v_r=10{,}5\) için 110,4 m verir). Başka bir deyişle seçilen çap, 11 m/s için gerekli ideal çaptan (103 m) yaklaşık %7 büyüktür; bu marj üç şeyi karşılar: anma noktasında \(C_p\)'nin tepe değerden küçük olması, \(\eta\)'nın kısmi yükte düşmesi ve sahanın deniz seviyesinden yukarıda olması. Aşağıdaki tablo bu etkileri ayrı ayrı gösterir.</p>
+  <p lang="en">follows. For 3 MW, \(\rho=1.225\) kg/m³, \(C_p=0.47\) (Chapter 1), \(\eta=0.94\) and \(v_r=11\) m/s, \(D=103.0\) m. The design takes 110 m: that is a rotor which reaches rated power at <em>10.5 m/s</em> (the same equation gives 110.4 m for \(v_r=10.5\)). In other words the chosen diameter is about 7 % larger than the ideal diameter needed for 11 m/s (103 m); the margin covers three things: \(C_p\) at the rated point being below the peak value, \(\eta\) dropping at part load, and the site lying above sea level. The table shows these effects separately.</p>
+  <table class="t">
+    <tr><th><span lang="tr">Koşul</span><span lang="en">Condition</span></th><th>ρ (kg/m³)</th><th>v<sub>r</sub> (m/s)</th><th>C<sub>p</sub> · η</th><th>D (m)</th></tr>
+    <tr><td><span lang="tr">İdeal, belirtilen anma hızı</span><span lang="en">Ideal, specified rated speed</span></td><td class="n">1,225</td><td class="n">11,0</td><td class="n">0,47 · 0,94</td><td class="n">103,0</td></tr>
+    <tr><td><span lang="tr">Tasarım çapının anma hızı</span><span lang="en">Rated speed of the design diameter</span></td><td class="n">1,225</td><td class="n">10,5</td><td class="n">0,47 · 0,94</td><td class="n">110,4</td></tr>
+    <tr><td><span lang="tr">1 000 m rakım (Bölüm 0)</span><span lang="en">1 000 m altitude (Chapter 0)</span></td><td class="n">1,112</td><td class="n">11,0</td><td class="n">0,47 · 0,94</td><td class="n">108,1</td></tr>
+    <tr><td><span lang="tr">Anma noktasında düşük C<sub>p</sub></span><span lang="en">Low C<sub>p</sub> at the rated point</span></td><td class="n">1,225</td><td class="n">11,0</td><td class="n">0,42 · 0,94</td><td class="n">108,9</td></tr>
+    <tr><td><span lang="tr">Düşük C<sub>p</sub> ve verim</span><span lang="en">Lower C<sub>p</sub> and efficiency</span></td><td class="n">1,225</td><td class="n">11,0</td><td class="n">0,45 · 0,92</td><td class="n">106,4</td></tr>
+  </table>
+  <p lang="tr">Bu nedenle 110 m'yi tek bir hesabın sonucu olarak değil, yuvarlatılmış bir tasarım kararı olarak sunuyoruz. \(D\) = 110 m için süpürme alanı 9 503 m², özgül güç \(P_r/A=316\) W/m²'dir. Daha büyük rotor aynı anma gücü için daha çok enerji toplar (kapasite faktörü artar) ama daha pahalıdır; bu çalışmada maliyet modeli yoktur, bu yüzden optimum çap aranmaz. Güç eğrisi simülasyonu \(D\)'yi kaydırıcıyla verir: 100, 110, 120 m için yıllık enerji örnek sahada 9,27, 10,34, 11,33 GWh, kapasite faktörü %35,3, %39,4, %43,1'dir.</p>
+  <p lang="en">We therefore present 110 m not as the result of a single calculation but as a rounded design decision. For \(D\) = 110 m the swept area is 9 503 m² and the specific power \(P_r/A=316\) W/m². A larger rotor collects more energy for the same rated power (the capacity factor rises) but costs more; there is no cost model in this work, so no optimum diameter is searched for. The power-curve simulation lets you vary \(D\) with a slider: for 100, 110, 120 m the annual energy at the example site is 9.27, 10.34, 11.33 GWh and the capacity factor 35.3 %, 39.4 %, 43.1 %.</p>
+  <p lang="tr"><b>Dönme hızı.</b> Uç hızı \(\Omega R\) gürültü ve yük nedeniyle sınırlandırılır. Tasarım 15 rpm'de, yani \(\Omega R = 86{,}4\) m/s uç hızında anma dönme hızına ulaşır (kara türbinleri için bu mertebe tipiktir). \(\lambda_{opt}=7{,}66\) ile bu, \(v=\Omega R/\lambda_{opt}=11{,}3\) m/s'de gerçekleşir; yani rotor anma hızına yaklaşırken dönme hızı sınırı ile güç sınırı üst üste biner, aşağıda göreceğimiz üzere güç sınırı 10,5 m/s'de daha önce devreye girer.</p>
+  <p lang="en"><b>Rotor speed.</b> The tip speed \(\Omega R\) is limited by noise and loads. The design reaches its rated rotor speed at 15 rpm, a tip speed \(\Omega R = 86.4\) m/s (this order is typical for onshore turbines). With \(\lambda_{opt}=7.66\) this occurs at \(v=\Omega R/\lambda_{opt}=11.3\) m/s; so the speed limit and the power limit nearly coincide near rated speed, and, as we shall see below, the power limit comes into play earlier, at 10.5 m/s.</p>
+
+  <div data-model="hawt" class="bleed"></div>
+
+  <p lang="tr"><b>Kanat.</b> Bölüm 1'deki BEM tasarımı kanadı belirler; kanat modeli kord, burulma ve kalınlık dağılımını aynı <code>blade-planform.js</code> fonksiyonundan çizer. Kanat uzunluğu \(R-r_{hub}=53{,}2\) m, en büyük kord 4,2 m, uç kordu 0,6 m, kök silindiri 3,0 m çaplıdır (hepsi tipik değerlerdir).</p>
+  <p lang="en"><b>The blade.</b> The BEM design of Chapter 1 fixes the blade; the blade model draws the chord, twist and thickness distribution from the same <code>blade-planform.js</code> function. The blade length is \(R-r_{hub}=53.2\) m, the largest chord 4.2 m, the tip chord 0.6 m and the root cylinder 3.0 m in diameter (all typical values).</p>
+
+  <div data-model="blade" class="bleed"></div>
+
+  <h2><span lang="tr">2.2 Dikey eksenli türbinin boyutu</span><span lang="en">2.2 Sizing the vertical-axis turbine</span></h2>
+  <p lang="tr">H-rotorun süpürme alanı dikdörtgendir: \(A=2RH\). Yükseklik \(H=h_r R\) ile ifade edilirse \(A=2h_rR^2\) ve</p>
+  <p lang="en">The swept area of an H-rotor is a rectangle: \(A=2RH\). With the height written as \(H=h_rR\), \(A=2h_rR^2\) and</p>
+  <div class="eq">$$R=\sqrt{\frac{P_r}{\tfrac12\rho\,C_p\,\eta\,v_r^3\cdot 2h_r}}$$</div>
+  <p lang="tr">olur. 50 kW, \(v_r=12\) m/s, \(C_p=0{,}34\) (kalibre edilmiş, Bölüm 1.7), \(\eta=0{,}88\) ve \(h_r=2\) için \(R=6{,}28\) m çıkar. Tasarım \(R=6{,}5\) m, \(H=13\) m alır (\(H=D\)): süpürme alanı 169 m²'dir ve 12 m/s'de \(\tfrac12\rho A C_p\eta v^3=53{,}5\) kW verir, yani %7 marj. Uç hızı oranı \(\lambda=3{,}8\) ile \(\Omega R=45{,}6\) m/s ve \(\Omega=7{,}0\) rad/s = 67 rpm'dir. Üç kanat, \(c=0{,}55\) m kord ile \(\sigma=0{,}254\) katılığı verir.</p>
+  <p lang="en">follows. For 50 kW, \(v_r=12\) m/s, \(C_p=0.34\) (calibrated, Section 1.7), \(\eta=0.88\) and \(h_r=2\), \(R=6.28\) m. The design takes \(R=6.5\) m, \(H=13\) m (\(H=D\)): the swept area is 169 m² and at 12 m/s \(\tfrac12\rho A C_p\eta v^3=53.5\) kW, a margin of 7 %. With a tip-speed ratio \(\lambda=3.8\), \(\Omega R=45.6\) m/s and \(\Omega=7.0\) rad/s = 67 rpm. Three blades with chord \(c=0.55\) m give the solidity \(\sigma=0.254\).</p>
+
+  <div data-model="vawt" class="bleed"></div>
+
+  <h2><span lang="tr">2.3 Güç eğrisi</span><span lang="en">2.3 The power curve</span></h2>
+  <p lang="tr">Güç eğrisi \(P(v)\) bölgelere ayrılır. Her bölgede rotor, \(C_p(\lambda,\beta)\) yüzeyinde farklı bir işletme noktasını izler; HAWT için bu yüzey Bölüm 1'deki BEM'den (21 × 17 nokta, \(\lambda=2\ldots12\), \(\beta=-2\ldots30°\), çift doğrusal enterpolasyon), VAWT için DMST'den (\(\lambda=1\ldots8\), 0,81 kalibrasyon çarpanıyla) gelir.</p>
+  <p lang="en">The power curve \(P(v)\) is divided into regions. In each region the rotor follows a different operating point on the \(C_p(\lambda,\beta)\) surface; for the HAWT this surface comes from the BEM of Chapter 1 (21 × 17 points, \(\lambda=2\ldots12\), \(\beta=-2\ldots30°\), bilinear interpolation), for the VAWT from the DMST (\(\lambda=1\ldots8\), with the 0.81 calibration factor).</p>
+  <p lang="tr"><b>Bölge 1</b>, \(v<v_{in}\): türbin durur (kalkış hızı 3 m/s, VAWT için 3,5 m/s). <b>Bölge 2</b>, değişken hız: \(\Omega=\lambda_{opt}v/R\), \(\beta=0\), böylece rotor hep \(C_{p,maks}\)'ta çalışır ve güç küpe orantılıdır:</p>
+  <p lang="en"><b>Region 1</b>, \(v<v_{in}\): the turbine is parked (cut-in 3 m/s, 3.5 m/s for the VAWT). <b>Region 2</b>, variable speed: \(\Omega=\lambda_{opt}v/R\), \(\beta=0\), so the rotor always works at \(C_{p,max}\) and the power is proportional to the cube:</p>
+  <div class="eq">$$P=\tfrac12\rho A\,C_{p,max}\,\eta\,v^3,\qquad T_{aero}=k_{opt}\,\Omega^2,\quad k_{opt}=\tfrac12\rho\pi R^5\frac{C_{p,max}}{\lambda_{opt}^3}$$</div>
+  <p lang="tr">HAWT için \(k_{opt}=1{,}02\) MN·m/(rad/s)² (Bölüm 4'te MPPT'nin tork yasası olarak kullanılacak). <b>Bölge 2,5</b>: dönme hızı sınırına varıldıysa, rüzgâr arttıkça \(\lambda\) \(\lambda_{opt}\)'in altına düşer ve \(C_p\) azalır. <b>Bölge 3</b>, anma üstü: HAWT'de kanat pitch açısı \(\beta\), \(\eta P_{aero}(\lambda,\beta)=P_r\) olacak biçimde yönlendirilir (burada ikiye bölme ile çözülür; her rüzgâr hızı için \(\lambda=\Omega_{max}R/v\) sabittir); pitch ile birlikte itki de düşer (Bölüm 1). <b>Bölge 4</b>, \(v>v_{out}\): kesme hızı 25 m/s'de türbin durdurulur.</p>
+  <p lang="en">For the HAWT \(k_{opt}=1.02\) MN·m/(rad/s)² (to be used as the torque law of the MPPT in Chapter 4). <b>Region 2.5</b>: once the rotor speed limit is reached, \(\lambda\) falls below \(\lambda_{opt}\) as the wind rises and \(C_p\) decreases. <b>Region 3</b>, above rated: in the HAWT the blade pitch \(\beta\) is driven so that \(\eta P_{aero}(\lambda,\beta)=P_r\) (solved here by bisection; for each wind speed \(\lambda=\Omega_{max}R/v\) is fixed); the thrust falls with the pitch (Chapter 1). <b>Region 4</b>, \(v>v_{out}\): the turbine is stopped at the cut-out speed of 25 m/s.</p>
+  <p lang="tr">VAWT'de kanat pitch'i yoktur. Rotor \(\lambda_{opt}\)'ta rüzgârı izler ve 11,2 m/s'de 67 rpm sınırına varır; güç 11,8 m/s'de 50 kW'a ulaşır. Bundan sonra dönüştürücü gücü 50 kW'ta tutar ve rotor yavaşlayarak stall'a girer (\(\lambda\) ve \(C_p\) düşer; kodda \(\lambda\), \(\eta P_{aero}(\lambda)=P_r\) olacak biçimde alçak-\(\lambda\) kolunda ikiye bölmeyle bulunur). Stall tek başına gücü tutmaz: 67 rpm'de kalan bir rotor 14 m/s'de yaklaşık 76 kW, 22 m/s'de yaklaşık 109 kW verirdi. Bu işletme tork–hız kontrolü ister ve düşük \(\lambda\)'da, kalkış sorununa yakın bir bölgede (Bölüm 1.7) çalışır; güvenliği (fren) ayrıca ele alınmalıdır. 22 m/s'de fren devreye girer (DESIGN).</p>
+  <p lang="en">The VAWT has no blade pitch. The rotor tracks \(\lambda_{opt}\) and reaches the 67 rpm limit at 11.2 m/s; the power reaches 50 kW at 11.8 m/s. From there the converter holds the power at 50 kW and the rotor slows down into stall (\(\lambda\) and \(C_p\) fall; in the code \(\lambda\) is found on the low-\(\lambda\) branch by bisection so that \(\eta P_{aero}(\lambda)=P_r\)). Stall alone does not hold the power: a rotor kept at 67 rpm would give about 76 kW at 14 m/s and about 109 kW at 22 m/s. This operation needs torque–speed control and runs at low \(\lambda\), close to the self-start problem (Section 1.7); its safety (brake) must be treated separately. The brake engages at 22 m/s (DESIGN).</p>
+  <table class="t">
+    <tr><th>v (m/s)</th><th>P<sub>HAWT</sub> (MW)</th><th>C<sub>p</sub></th><th>λ</th><th>β (°)</th><th>n (rpm)</th><th><span lang="tr">Bölge</span><span lang="en">Region</span></th></tr>
+    <tr><td class="n">5</td><td class="n">0,323</td><td class="n">0,473</td><td class="n">7,66</td><td class="n">0</td><td class="n">6,6</td><td class="n">2</td></tr>
+    <tr><td class="n">7</td><td class="n">0,887</td><td class="n">0,473</td><td class="n">7,66</td><td class="n">0</td><td class="n">9,3</td><td class="n">2</td></tr>
+    <tr><td class="n">9</td><td class="n">1,885</td><td class="n">0,473</td><td class="n">7,66</td><td class="n">0</td><td class="n">12,0</td><td class="n">2</td></tr>
+    <tr><td class="n">10,5</td><td class="n">2,994</td><td class="n">0,473</td><td class="n">7,66</td><td class="n">0</td><td class="n">14,0</td><td class="n">2</td></tr>
+    <tr><td class="n">12</td><td class="n">3,000</td><td class="n">0,317</td><td class="n">7,20</td><td class="n">7,1</td><td class="n">15,0</td><td class="n">3</td></tr>
+    <tr><td class="n">14</td><td class="n">3,000</td><td class="n">0,200</td><td class="n">6,17</td><td class="n">10,9</td><td class="n">15,0</td><td class="n">3</td></tr>
+    <tr><td class="n">18</td><td class="n">3,000</td><td class="n">0,094</td><td class="n">4,80</td><td class="n">16,5</td><td class="n">15,0</td><td class="n">3</td></tr>
+    <tr><td class="n">25</td><td class="n">3,000</td><td class="n">0,035</td><td class="n">3,46</td><td class="n">24,4</td><td class="n">15,0</td><td class="n">3</td></tr>
+  </table>
+  <p lang="tr">Tablo, bölge 2'nin 10,5 m/s'e kadar uzandığını ve rotorun o noktada 14,0 rpm'de olduğunu, anma gücüne dönme hızı sınırından <em>önce</em> varıldığını gösterir. Bu yüzden bu tasarımda bölge 2,5 yoktur. 15 rpm'e ancak pitch'in devreye girmesinden sonra (11,3 m/s) ulaşılır. Pitch açısı 25 m/s'de 24° dolayına çıkar; BEM yüzeyi ölçülmüş bir güç eğrisinin yerini tutmaz, ama bu mertebe gerçek türbinlerin pitch aralığıyla uyumludur (nitel). Çözümün bir kontrolü: tablodaki \(\lambda\), \(\beta\) çiftleri, 40 halkalı tam BEM'e yeniden verildiğinde güç, 3 MW'ın %0,5–1,0 üstünde çıkar (<code>dogrulama/powercurve.py</code>), yani 16 halkalı tablonun hatası %1 civarındadır.</p>
+  <p lang="en">The table shows that region 2 extends to 10.5 m/s and that the rotor is at 14.0 rpm there: rated power is reached <em>before</em> the rotor-speed limit, so this design has no region 2.5. 15 rpm is reached only after pitching has begun (11.3 m/s). The pitch angle rises to about 24° at 25 m/s; the BEM surface does not replace a measured power curve, but this order is consistent with the pitch range of real turbines (qualitative). A check: when the \(\lambda,\beta\) pairs of the table are fed back to the full 40-annulus BEM the power comes out 0.5–1.0 % above 3 MW (<code>dogrulama/powercurve.py</code>), i.e. the error of the 16-annulus table is about 1 %.</p>
+  <p lang="tr">VAWT için aynı çalışma: \(v=5\) m/s'de 3,9 kW (\(C_p=0{,}339\), 29,8 rpm), 8 m/s'de 15,8 kW, 10 m/s'de 30,9 kW (59,6 rpm), 11,8 m/s'de 50 kW (anma), 12 m/s'de 50 kW (\(\lambda=3{,}5\), 61,8 rpm, \(C_p=0{,}318\)), 14 m/s'de \(\lambda=2{,}6\) (53,9 rpm, \(C_p=0{,}200\)), 18 m/s'de \(\lambda=1{,}9\) (51,1 rpm, 0,094), 22 m/s'de \(\lambda=1{,}5\) (49,5 rpm, 0,052).</p>
+  <p lang="en">The same for the VAWT: at \(v=5\) m/s 3.9 kW (\(C_p=0.339\), 29.8 rpm), at 8 m/s 15.8 kW, at 10 m/s 30.9 kW (59.6 rpm), at 11.8 m/s 50 kW (rated), at 12 m/s 50 kW (\(\lambda=3.5\), 61.8 rpm, \(C_p=0.318\)), at 14 m/s \(\lambda=2.6\) (53.9 rpm, \(C_p=0.200\)), at 18 m/s \(\lambda=1.9\) (51.1 rpm, 0.094), at 22 m/s \(\lambda=1.5\) (49.5 rpm, 0.052).</p>
+  <details class="code"><summary><span lang="tr">Kod: çap, güç eğrisi noktası ve yıllık enerji (gerçek kod)</span><span lang="en">Code: diameter, power-curve point and annual energy (the real code)</span></summary>
+<pre><code>// ---- sizing ----------------------------------------------------------------------------------------
+/** Rotor diameter for a rated electrical power P (W) at rated wind speed v: D = sqrt(8 P / (π ρ Cp η v³)). */
+export function diameterFor(P, v, rho, Cp, eta) { return Math.sqrt(8 * P / (Math.PI * rho * Cp * eta * v ** 3)); }
+
+/** Bilinear Cp(λ, β deg). */
+export function hawtCp(lam, beta = 0) {
+  const T = hawtTable(), [i, u] = locate(T.lam, lam), [j, w] = locate(T.bet, beta), c = T.cp;
+  return (1 - u) * ((1 - w) * c[i][j] + w * c[i][j + 1]) + u * ((1 - w) * c[i + 1][j] + w * c[i + 1][j + 1]);
+}
+
+// ---- power curves ---------------------------------------------------------------------------------
+/**
+ * HAWT electrical power at wind speed v. o: { D, P (rated, W), vin, vout, rho, eta, nRated (rpm), lambdaOpt }.
+ * Returns { v, P, Cp, lambda, beta, rpm, region }.
+ */
+export function hawtPoint(v, o = {}) {
+  const d = DESIGN.hawt, D = o.D ?? d.D, Pr = o.P ?? d.P, rho = o.rho ?? DESIGN.site.rho, eta = o.eta ?? d.eta, nMax = o.nRated ?? d.nRated;
+  const vin = o.vin ?? d.vin, vout = o.vout ?? d.vout, lopt = o.lambdaOpt ?? hawtOptimum().lambda, R = D / 2, A = Math.PI * R * R;
+  if (v &lt; vin) return { v, P: 0, Cp: 0, lambda: 0, beta: 0, rpm: 0, region: 1 };
+  if (v &gt; vout) return { v, P: 0, Cp: 0, lambda: 0, beta: 0, rpm: 0, region: 4 };
+  const omega = Math.min(lopt * v / R, nMax * RPM), lam = omega * R / v, k = 0.5 * rho * A * v ** 3 * eta;
+  let beta = 0, cp = hawtCp(lam, 0), region = lam &lt; lopt - 1e-9 ? 2.5 : 2;
+  if (k * cp &gt; Pr) {                                       // region 3: pitch to feather until the power equals the rating
+    region = 3; let lo = 0, hi = BET[BET.length - 1];
+    if (k * hawtCp(lam, hi) &gt; Pr) { beta = hi; cp = hawtCp(lam, hi); }
+    else { for (let i = 0; i &lt; 40; i++) { const m = 0.5 * (lo + hi); if (k * hawtCp(lam, m) &gt; Pr) lo = m; else hi = m; } beta = 0.5 * (lo + hi); cp = hawtCp(lam, beta); }
+  }
+  return { v, P: Math.min(k * cp, Pr), Cp: cp, lambda: lam, beta, rpm: omega / RPM, region };
+}
+
+/**
+ * VAWT electrical power. o: { R, H, P, vin, vout, rho, eta, nRated (rpm), lambdaOpt, loss (Cp factor, default vawtLoss()) }.
+ */
+export function vawtPoint(v, o = {}) {
+  const d = DESIGN.vawt, R = o.R ?? d.R, H = o.H ?? 2 * R, Pr = o.P ?? d.P, rho = o.rho ?? DESIGN.site.rho, eta = o.eta ?? d.eta, nMax = o.nRated ?? d.nRated;
+  const vin = o.vin ?? d.vin, vout = o.vout ?? d.vout, lopt = o.lambdaOpt ?? vawtOptimum().lambda, loss = o.loss ?? vawtLoss(), A = 2 * R * H;
+  if (v &lt; vin || v &gt; vout) return { v, P: 0, Cp: 0, lambda: 0, rpm: 0, region: v &lt; vin ? 1 : 4 };
+  const k = 0.5 * rho * A * v ** 3 * eta, power = l =&gt; k * loss * vawtCpRaw(l);
+  let lam = Math.min(lopt, nMax * RPM * R / v), region = lam &lt; lopt - 1e-9 ? 2.5 : 2;
+  if (power(lam) &gt; Pr) {                                   // region 3: the converter holds P_r and the rotor slows down into stall (λ falls)
+    region = 3; let lo = 0.5, hi = Math.min(lam, lopt);
+    for (let i = 0; i &lt; 40; i++) { const m = 0.5 * (lo + hi); if (power(m) &gt; Pr) hi = m; else lo = m; }
+    lam = 0.5 * (lo + hi);
+  }
+  return { v, P: Math.min(power(lam), Pr), Cp: loss * vawtCpRaw(lam), lambda: lam, rpm: lam * v / R / RPM, region };
+}
+
+// ---- annual energy ---------------------------------------------------------------------------------
+/** Annual energy ∫ P(v) f(v) dv · 8760 h by the trapezoid rule on a fine grid (default 0.1 m/s). P: v → W. Returns { AEP (MWh), CF, meanP (W) }. */
+export function aep(P, k, c, rated, dv = 0.1, vmax = 40) {
+  let s = 0, prev = P(0) * pdf(1e-9, k, c);
+  for (let v = dv; v &lt;= vmax + 1e-9; v += dv) { const cur = P(v) * pdf(v, k, c); s += 0.5 * (prev + cur) * dv; prev = cur; }
+  return { AEP: s * 8760 / 1e6, CF: s / rated, meanP: s };
+}</code></pre>
+  </details>
+
+  <h2><span lang="tr">2.4 Yıllık enerji ve kapasite faktörü</span><span lang="en">2.4 Annual energy and capacity factor</span></h2>
+  <p lang="tr">Güç eğrisi ile Bölüm 0'daki Weibull dağılımı birleştirilir. Her \(\mathrm d v\) aralığında rüzgârın \(f(v)\,\mathrm d v\) oranında estiği ve türbinin \(P(v)\) ürettiği düşünülürse</p>
+  <p lang="en">The power curve is combined with the Weibull distribution of Chapter 0. If the wind blows in each interval \(\mathrm d v\) for the fraction \(f(v)\,\mathrm d v\) of the time and the turbine produces \(P(v)\), then</p>
+  <div class="eq">$$\mathrm{AEP}=8760\ \mathrm h\int_0^\infty P(v)\,f(v)\,dv,\qquad \mathrm{CF}=\frac{\mathrm{AEP}}{8760\ \mathrm h\cdot P_r}$$</div>
+  <p lang="tr">olur. İntegrali 0,1 m/s adımlı yamuk kuralıyla alıyoruz; bağımsız Python hesabı (<code>scipy.integrate.quad</code>) HAWT için 10 340,6 MWh'e (Javascript: 10 343,0), VAWT için 85,09 MWh'e (85,15) ulaşır. Kullandığımız örnek sahada (\(k=2\), \(c=8\) m/s, 100 m):</p>
+  <p lang="en">The integral is taken with the trapezoid rule at 0.1 m/s steps; the independent Python calculation (<code>scipy.integrate.quad</code>) arrives at 10 340.6 MWh for the HAWT (JavaScript: 10 343.0) and 85.09 MWh (85.15) for the VAWT. For our example site (\(k=2\), \(c=8\) m/s, 100 m):</p>
+  <table class="t">
+    <tr><th></th><th>HAWT 3 MW</th><th>VAWT 50 kW</th></tr>
+    <tr><td><span lang="tr">Rüzgâr yüksekliği, ölçek c</span><span lang="en">Wind height, scale c</span></td><td class="n">100 m, 8,00 m/s</td><td class="n">20 m, 6,39 m/s</td></tr>
+    <tr><td><span lang="tr">Yıllık enerji (brüt)</span><span lang="en">Annual energy (gross)</span></td><td class="n">10 343 MWh</td><td class="n">85,2 MWh</td></tr>
+    <tr><td><span lang="tr">Kapasite faktörü</span><span lang="en">Capacity factor</span></td><td class="n">%39,4</td><td class="n">%19,4</td></tr>
+    <tr><td><span lang="tr">Tam yük saati</span><span lang="en">Full-load hours</span></td><td class="n">3 448 h</td><td class="n">1 703 h</td></tr>
+    <tr><td><span lang="tr">Özgül verim</span><span lang="en">Specific yield</span></td><td class="n">1 088 kWh/m²·<span lang="tr">yıl</span><span lang="en">yr</span></td><td class="n">504 kWh/m²·<span lang="tr">yıl</span><span lang="en">yr</span></td></tr>
+  </table>
+  <p lang="tr">HAWT bu sahada yılın yaklaşık 1 540 saati (%17,6) anma gücünde çalışır; fakat bu saatlerde yıllık enerjinin %45'ini üretir, çünkü güç eğrisi anma üstünde yatay ve rüzgâr dağılımı o bölgede hâlâ yoğundur. Hız dilimi başına enerji (aşağıdaki şekil) en çok 9–12 m/s'de toplanır, Bölüm 0'ın \(v_E=11{,}3\) m/s'si ile tutarlı biçimde. Rüzgâr 3 m/s'nin altında olduğu 1 yıl içinde yaklaşık 1 150 saat türbin durur.</p>
+  <p lang="en">At this site the HAWT runs at rated power for about 1 540 hours a year (17.6 %); but in those hours it produces 45 % of the annual energy, because the power curve is flat above rated and the wind distribution is still dense there. The energy per speed bin (figure below) accumulates mostly at 9–12 m/s, consistent with the \(v_E=11.3\) m/s of Chapter 0. For about 1 150 hours a year the wind is below 3 m/s and the turbine stands still.</p>
+  <p lang="tr"><b>VAWT'nin kapasite faktörü neden düşük?</b> Üç neden: rotor daha düşük yükseklikte (20 m, örnek) çalışır, bu yüzden \(c\) 8'den 6,39'a düşer; \(C_p\) kalibrasyonuyla 0,34'tür; ve 11,8 m/s'de anma gücüne ulaşan bu rotor için rüzgâr dağılımının üst kısmı sınırlanır. VAWT'nin yüksekliği 15, 20, 30, 50 m alınırsa yıllık enerji 76,8, 85,2, 97,9, 115,3 MWh, kapasite faktörü %17,5, %19,4, %22,4, %26,3 olur. İki türbinin kapasite faktörünü doğrudan kıyaslamak bu yüzden uygun değildir: 13 m yüksekliğinde bir rotor 100 m'de çalışamaz.</p>
+  <p lang="en"><b>Why is the VAWT's capacity factor low?</b> Three reasons: the rotor works at a lower height (20 m, example), so \(c\) falls from 8 to 6.39; its \(C_p\) with the calibration is 0.34; and for a rotor that reaches rated power at 11.8 m/s the upper part of the wind distribution is limited. If the height of the VAWT is 15, 20, 30, 50 m, the annual energy is 76.8, 85.2, 97.9, 115.3 MWh and the capacity factor 17.5 %, 19.4 %, 22.4 %, 26.3 %. A direct comparison of the capacity factors of the two turbines is therefore not appropriate: a rotor 13 m high cannot work at 100 m.</p>
+  <p lang="tr"><b>Brüt değerler.</b> Bu enerjiler brüttür: iz kayıpları (Bölüm 6), kullanılabilirlik, elektriksel kayıplar (verim \(\eta\) sabit alındı; kısmi yük verimi Bölüm 3'te), buzlanma, kanat kirlenmesi, türbülans ve güç eğrisi belirsizliği hesaba katılmamıştır. Rakım 1 000 m olursa (\(\rho=1{,}112\)) HAWT'nin yıllık enerjisi 9,79 GWh'ye, kapasite faktörü %37,3'e düşer.</p>
+  <p lang="en"><b>Gross values.</b> These energies are gross: wake losses (Chapter 6), availability, electrical losses (the efficiency \(\eta\) was taken constant; part-load efficiency is in Chapter 3), icing, blade contamination, turbulence and power-curve uncertainty are not included. At 1 000 m altitude (\(\rho=1.112\)) the annual energy of the HAWT falls to 9.79 GWh and the capacity factor to 37.3 %.</p>
+
+  <h3><span lang="tr">Etkileşimli: güç eğrisi ve yıllık enerji</span><span lang="en">Interactive: power curve and annual energy</span></h3>
+  <p lang="tr">Rotor çapını, VAWT yarıçapını, anma gücünü, dönme hızı sınırlarını ve Weibull \(k\), \(c\) değerlerini değiştirin. Bantlar: mavi bölge 2, sarı bölge 2,5, kırmızı bölge 3. VAWT yüksekliği 20 m'de sabittir.</p>
+  <p lang="en">Vary the rotor diameter, the VAWT radius, the rated powers, the rotor-speed limits and the Weibull \(k\), \(c\). Bands: blue is region 2, yellow region 2.5, red region 3. The VAWT height is fixed at 20 m.</p>
+  <div data-sim="powercurve"></div>
+
+  <h2><span lang="tr">2.5 HAWT ve VAWT karşılaştırması</span><span lang="en">2.5 HAWT and VAWT compared</span></h2>
+  <p lang="tr">Aşağıdaki sayısal satırlar bu dosyada hesaplanmıştır; "nitel" etiketli satırlar yalnızca genel mühendislik gözlemleridir ve sayıya dayanmaz.</p>
+  <p lang="en">The numerical rows below are calculated in this dossier; rows labelled "qualitative" are general engineering observations and do not rest on a number.</p>
+  <table class="t">
+    <tr><th></th><th>HAWT</th><th>VAWT</th></tr>
+    <tr><td><span lang="tr">Anma gücü</span><span lang="en">Rated power</span></td><td class="n">3 MW</td><td class="n">50 kW</td></tr>
+    <tr><td><span lang="tr">Rotor</span><span lang="en">Rotor</span></td><td><span lang="tr">D = 110 m, 3 kanat</span><span lang="en">D = 110 m, 3 blades</span></td><td><span lang="tr">R = 6,5 m, H = 13 m, 3 kanat</span><span lang="en">R = 6.5 m, H = 13 m, 3 blades</span></td></tr>
+    <tr><td><span lang="tr">Süpürme alanı · özgül güç</span><span lang="en">Swept area · specific power</span></td><td class="n">9 503 m² · 316 W/m²</td><td class="n">169 m² · 296 W/m²</td></tr>
+    <tr><td><span lang="tr">Dönme hızı · uç hızı</span><span lang="en">Rotor speed · tip speed</span></td><td class="n">15 rpm · 86,4 m/s</td><td class="n">67 rpm · 45,6 m/s</td></tr>
+    <tr><td>C<sub>p,<span lang="tr">maks</span><span lang="en">max</span></sub> · λ<sub>opt</sub></td><td class="n">0,472 · 7,7 (BEM)</td><td class="n">0,42 (DMST) / 0,34 (<span lang="tr">tasarım</span><span lang="en">design</span>) · 4,06</td></tr>
+    <tr><td><span lang="tr">Anma hızı (hesaplanan)</span><span lang="en">Rated speed (computed)</span></td><td class="n">10,5 m/s</td><td class="n">11,8 m/s</td></tr>
+    <tr><td><span lang="tr">Güç sınırlama</span><span lang="en">Power limiting</span></td><td><span lang="tr">pitch (aktif)</span><span lang="en">pitch (active)</span></td><td><span lang="tr">dönüştürücü tork–hız kontrolü, rotor stall'a yavaşlar</span><span lang="en">converter torque–speed control, rotor slows into stall</span></td></tr>
+    <tr><td><span lang="tr">Yıllık enerji · KF (örnek saha)</span><span lang="en">Annual energy · CF (example site)</span></td><td class="n">10,34 GWh · %39,4 (100 m)</td><td class="n">85 MWh · %19,4 (20 m)</td></tr>
+    <tr><td><span lang="tr">Özgül verim</span><span lang="en">Specific yield</span></td><td class="n">1 088 kWh/m²·<span lang="tr">yıl</span><span lang="en">yr</span></td><td class="n">504 kWh/m²·<span lang="tr">yıl</span><span lang="en">yr</span></td></tr>
+    <tr><td><span lang="tr">Tork dalgalanması</span><span lang="en">Torque ripple</span></td><td><span lang="tr">küçük; 3p kule gölgesi/kayma (nitel)</span><span lang="en">small; 3p from tower shadow/shear (qualitative)</span></td><td class="n"><span lang="tr">%36 tepe–tepe (λ = 3,8, hesap)</span><span lang="en">36 % peak-to-peak (λ = 3.8, computed)</span></td></tr>
+    <tr><td><span lang="tr">Rüzgâr yönü</span><span lang="en">Wind direction</span></td><td><span lang="tr">yaw sistemi şart</span><span lang="en">yaw system required</span></td><td><span lang="tr">yönden bağımsız</span><span lang="en">direction-independent</span></td></tr>
+    <tr><td><span lang="tr">Kendiliğinden kalkış</span><span lang="en">Self-starting</span></td><td><span lang="tr">pitch ile sorun yok (nitel)</span><span lang="en">no problem with pitch (qualitative)</span></td><td><span lang="tr">sınırda: statik tork en az 0,0003 (hesap)</span><span lang="en">marginal: minimum static torque 0.0003 (computed)</span></td></tr>
+    <tr><td><span lang="tr">Kule ve temel</span><span lang="en">Tower and foundation</span></td><td><span lang="tr">yüksek, ince kule; büyük devrilme momenti (nitel)</span><span lang="en">tall slender tower; large overturning moment (qualitative)</span></td><td><span lang="tr">kısa; sürücü hattı yere yakın, bakım kolay (nitel)</span><span lang="en">short; drive train near the ground, easy maintenance (qualitative)</span></td></tr>
+    <tr><td><span lang="tr">Generatör (Bölüm 3)</span><span lang="en">Generator (Chapter 3)</span></td><td><span lang="tr">radyal akılı, dış rotorlu, doğrudan sürüş (D<sub>g</sub> = 5 m, 96 kutup)</span><span lang="en">radial-flux, outer-rotor, direct drive (D<sub>g</sub> = 5 m, 96 poles)</span></td><td><span lang="tr">eksenel akılı, çift rotorlu, çekirdeksiz (D<sub>o</sub> = 1,4 m, 32 kutup)</span><span lang="en">axial-flux, double-rotor, coreless (D<sub>o</sub> = 1.4 m, 32 poles)</span></td></tr>
+  </table>
+
+  <h2><span lang="tr">2.6 Sonraki bölümlere aktarılanlar</span><span lang="en">2.6 What is passed to the next chapters</span></h2>
+  <p lang="tr">Generatör tasarımı (Bölüm 3) dönme hızı ve torkla başlar. HAWT'de anma noktasında mil gücü \(P_r/\eta=3{,}19\) MW'tır. 15 rpm'de (\(\Omega=1{,}571\) rad/s) tork \(T=P/\Omega=2{,}03\) MN·m; ancak güce 14,0 rpm'de ulaşıldığı için (yukarıdaki tablo) anma gücünde en büyük tork \(\approx2{,}18\) MN·m'dir, generatör bu değere göre boyutlandırılacaktır. Anma noktasında itki katsayısı \(C_t\approx0{,}82\) ile rotor itkisi \(\approx\)530 kN'dur (kule yüklerinin girdisi). VAWT'de \(P_r/\eta=56{,}8\) kW, 67 rpm'de (\(7{,}02\) rad/s) \(T=8{,}1\) kN·m'dir; üç kanat geçişinin \(\%36\)'lık dalgalanması bu torka biner. Bölüm 4'ün MPPT'si \(T=k_{opt}\Omega^2\) yasasını kullanır: HAWT için \(k_{opt}=1{,}02\) MN·m/(rad/s)².</p>
+  <p lang="en">The generator design (Chapter 3) starts from rotor speed and torque. For the HAWT the shaft power at the rated point is \(P_r/\eta=3.19\) MW. At 15 rpm (\(\Omega=1.571\) rad/s) the torque is \(T=P/\Omega=2.03\) MN·m; but since rated power is reached at 14.0 rpm (table above) the largest torque at rated power is \(\approx2.18\) MN·m, and the generator will be sized for this value. With a thrust coefficient \(C_t\approx0.82\) at the rated point the rotor thrust is \(\approx\)530 kN (an input to the tower loads). For the VAWT \(P_r/\eta=56.8\) kW and at 67 rpm (\(7.02\) rad/s) \(T=8.1\) kN·m; the 36 % ripple of the three-blade passing is superimposed on this torque. The MPPT of Chapter 4 uses the law \(T=k_{opt}\Omega^2\): for the HAWT \(k_{opt}=1.02\) MN·m/(rad/s)².</p>
+
+  <h2><span lang="tr">2.7 Varsayımlar ve sınırlar</span><span lang="en">2.7 Assumptions and limits</span></h2>
+  <p lang="tr">(1) Güç eğrisi bir BEM ve bir DMST yüzeyinden hesaplanmıştır; ölçülmüş bir güç eğrisi değildir ve Reynolds sayısı, kirlenme, türbülans etkilerini taşımaz. (2) Sürücü hattı verimi sabit \(\eta\) alınmıştır (HAWT 0,94, VAWT 0,88; DESIGN); kısmi yük verimi Bölüm 3–4'te hesaplanır. (3) VAWT'nin \(C_p\)'si ham DMST sonucunun tasarım değerine (0,34) çarpanla indirilmesidir; kalibrasyondur, ölçüm değildir. (4) Anma ve kesme hızları DESIGN değerleridir; kesme histerezisi ve ani durdurma yok. (5) Hava yoğunluğu sabit (1,225 kg/m³; rakım etkisi 2.4'te ayrıca gösterildi). (6) Tüm enerji sayıları örnek sahanın brüt değerleridir. (7) 110 m çapı tek bir hesap değil, bir yuvarlama kararıdır (2.1); DESIGN'ın "anma hızı 11 m/s" değeri güç eğrisinin hesapladığı 10,5 m/s ile aynı değildir.</p>
+  <p lang="en">(1) The power curve is calculated from a BEM and a DMST surface; it is not a measured power curve and carries no Reynolds-number, contamination or turbulence effects. (2) The drive-train efficiency is taken constant, \(\eta\) (HAWT 0.94, VAWT 0.88; DESIGN); part-load efficiency is calculated in Chapters 3–4. (3) The \(C_p\) of the VAWT is the raw DMST result scaled down to the design value (0.34) by a factor; it is a calibration, not a measurement. (4) Rated and cut-out speeds are the DESIGN values; there is no cut-out hysteresis or sudden stop. (5) Air density is constant (1.225 kg/m³; the altitude effect is shown separately in 2.4). (6) All energy numbers are gross values of the example site. (7) The diameter 110 m is not the result of a single calculation but a rounding decision (2.1); the "rated speed 11 m/s" of DESIGN is not the same as the 10.5 m/s calculated by the power curve.</p>
+
+  <h3><span lang="tr">Kaynaklar</span><span lang="en">References</span></h3>
+  <p lang="tr" style="font-size:15px">T. Burton ve ark., <em>Wind Energy Handbook</em>, 2. baskı, Wiley, 2011 (güç eğrisi, işletme bölgeleri, enerji verimi). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2. baskı, Wiley, 2009 (rotor boyutlandırma, güç eğrisi, yıllık enerji). I. Paraschivoiu, <em>Wind Turbine Design: With Emphasis on Darrieus Concept</em>, Presses Internationales Polytechnique, 2002 (H-Darrieus performansı).</p>
+  <p lang="en" style="font-size:15px">T. Burton et al., <em>Wind Energy Handbook</em>, 2nd ed., Wiley, 2011 (power curve, operating regions, energy yield). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2nd ed., Wiley, 2009 (rotor sizing, power curve, annual energy). I. Paraschivoiu, <em>Wind Turbine Design: With Emphasis on Darrieus Concept</em>, Presses Internationales Polytechnique, 2002 (H-Darrieus performance).</p>
+
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

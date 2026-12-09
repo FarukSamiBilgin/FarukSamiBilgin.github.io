@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerodinamik: iki rotor — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="aerodinamik">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 1 · Tasarım dosyası</span><span lang="en">Chapter 1 · Design dossier</span></div>
+  <h1><span lang="tr">Aerodinamik: iki rotor</span><span lang="en">Aerodynamics: two rotors</span></h1>
+  <p class="dek" lang="tr">Rüzgârdan alınabilecek gücün sınırı momentum teorisiyle bulunur; gerçek bir rotorun bu sınıra ne kadar yaklaştığını kanat elemanı teorisi (yatay eksen) ve çift-çoklu akım tüpü modeli (dikey eksen) gösterir.</p>
+  <p class="dek" lang="en">The limit of the power that can be taken from the wind follows from momentum theory; how close a real rotor gets to it is shown by blade-element theory (horizontal axis) and the double-multiple-streamtube model (vertical axis).</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary">
+    <div class="kicker"><span lang="tr">Bu bölümde sabitlenen tasarım sayıları</span><span lang="en">Design numbers fixed in this chapter</span></div>
+    <dl>
+      <div><dt><span lang="tr">Betz sınırı</span><span lang="en">Betz limit</span></dt><dd>16/27 = 0,593</dd></div>
+      <div><dt>HAWT C<sub>p,maks</sub> (BEM)</dt><dd>0,472</dd></div>
+      <div><dt>HAWT λ<sub>opt</sub></dt><dd>7,7 (<span lang="tr">tasarım</span><span lang="en">design</span> 8)</dd></div>
+      <div><dt><span lang="tr">HAWT kanat sayısı</span><span lang="en">HAWT blades</span></dt><dd>3</dd></div>
+      <div><dt><span lang="tr">Tasarım hücum açısı / C<sub>l</sub></span><span lang="en">Design α / C<sub>l</sub></span></dt><dd>6° / 1,0</dd></div>
+      <div><dt>VAWT C<sub>p,maks</sub> (DMST)</dt><dd>0,42 (<span lang="tr">tasarım</span><span lang="en">design</span> 0,34)</dd></div>
+      <div><dt>VAWT λ<sub>opt</sub></dt><dd>4,06 (<span lang="tr">tasarım</span><span lang="en">design</span> 3,8)</dd></div>
+      <div><dt><span lang="tr">VAWT katılık σ = Bc/R</span><span lang="en">VAWT solidity σ = Bc/R</span></dt><dd>0,254</dd></div>
+      <div><dt><span lang="tr">VAWT tork dalgalanması</span><span lang="en">VAWT torque ripple</span></dt><dd>%36 (λ = 3,8)</dd></div>
+    </dl>
+  </div>
+  <p class="note" lang="tr">Bu bölümde iki ayrı rotor çözülür: bölüm 1.1–1.5 3 MW yatay eksenli rotor (HAWT, 110 m), bölüm 1.6–1.8 50 kW dikey eksenli H-rotor (VAWT, R = 6,5 m, H = 13 m). Profil verileri bir <b>yaklaşıklıktır</b> (aşağıda ayrıntı); bu nedenle C<sub>p</sub> değerleri ölçülmüş bir rotorun değil, belgelenmiş bir modelin sonucudur.</p>
+  <p class="note" lang="en">Two rotors are solved here: sections 1.1–1.5 the 3 MW horizontal-axis rotor (HAWT, 110 m), sections 1.6–1.8 the 50 kW vertical-axis H-rotor (VAWT, R = 6.5 m, H = 13 m). The aerofoil data are an <b>approximation</b> (details below), so the C<sub>p</sub> values are results of a documented model, not of a measured rotor.</p>
+
+  <h2><span lang="tr">1.1 Momentum teorisi ve Betz sınırı</span><span lang="en">1.1 Momentum theory and the Betz limit</span></h2>
+  <p lang="tr">Rotoru, rüzgâr akımının bir akım tüpünde geçtiği ince bir aktüatör diski olarak düşünelim: akış sürekli, sıkıştırılamaz, sürtünmesiz; disk üzerinde basınç sıçraması düzgün; akım dönmüyor. Disk uzağında hız \(V\), diskte \(V(1-a)\), arkadaki izde \(V(1-2a)\)'dir; \(a\) eksenel indüksiyon çarpanıdır. Kütle debisi \(\dot m=\rho A V(1-a)\); itki, hava akımının momentum kaybıdır:</p>
+  <p lang="en">Think of the rotor as a thin actuator disc through which the wind passes in one stream tube: the flow is steady, incompressible and frictionless, the pressure jump over the disc is uniform, and the flow does not rotate. Far upstream the speed is \(V\), at the disc \(V(1-a)\), far downstream in the wake \(V(1-2a)\); \(a\) is the axial induction factor. The mass flow is \(\dot m=\rho A V(1-a)\) and the thrust is the momentum lost by the air:</p>
+  <div class="eq">$$T=\dot m\,(V-V_w)=2\rho A V^2\,a(1-a),\qquad P=T\,V(1-a)=2\rho A V^3\,a(1-a)^2$$</div>
+  <p lang="tr">Güç ve itki katsayıları \(C_p=P/(\tfrac12\rho A V^3)\), \(C_t=T/(\tfrac12\rho A V^2)\) ile</p>
+  <p lang="en">With the power and thrust coefficients \(C_p=P/(\tfrac12\rho A V^3)\), \(C_t=T/(\tfrac12\rho A V^2)\)</p>
+  <div class="eq">$$C_p=4a(1-a)^2,\qquad C_t=4a(1-a)$$</div>
+  <p lang="tr">olur. \(dC_p/da=4(1-a)(1-3a)=0\) koşulu \(a=1/3\) verir: \(C_{p}^{max}=16/27=0{,}593\) (Betz–Joukowsky sınırı) ve bu noktada \(C_t=8/9\). Rüzgârın %59,3'ünden fazlası, hiçbir rotorla alınamaz; çünkü hava rotoru geçerken tümüyle durdurulamaz. \(a=1/2\)'de iz durur (\(C_t=1\)); yaklaşık \(a>0{,}4\) için bu basit teori artık geçerli değildir (türbülanslı iz hâli) ve ampirik bir düzeltme gerekir (1.3).</p>
+  <p lang="en">follows. The condition \(dC_p/da=4(1-a)(1-3a)=0\) gives \(a=1/3\): \(C_{p}^{max}=16/27=0.593\) (the Betz–Joukowsky limit), with \(C_t=8/9\) at that point. No rotor can extract more than 59.3 % of the wind power, because the air cannot be stopped completely as it passes the rotor. At \(a=1/2\) the wake stands still (\(C_t=1\)); for roughly \(a>0.4\) this simple theory fails (turbulent-wake state) and an empirical correction is needed (1.3).</p>
+  <p lang="tr"><b>Akımın dönmesi.</b> Rotor tork aldığında iz ters yönde döner: açısal hız \(2a'\Omega\) olur, \(a'\) teğetsel indüksiyondur. Dönme kinetik enerjisi tutulduğundan ideal rotorun sınırı \(\lambda=\Omega R/V\)'ye bağlı ve 16/27'nin altındadır (Glauert). Hesabımızla (<code>dogrulama/bem.py</code>, optimum rotor için \(a'=(1-3a)/(4a-1)\)) \(\lambda=5\) için 0,570, \(\lambda=8\) için 0,582 ve \(\lambda\to\infty\) için 0,593 bulunur. Büyük \(\lambda\) yani küçük tork gerekir; bu, yüksek hızlı türbinlerin neden ince ve uzun kanatlı olduğunu da açıklar.</p>
+  <p lang="en"><b>Wake rotation.</b> When the rotor takes torque the wake rotates in the opposite direction, with angular velocity \(2a'\Omega\), \(a'\) being the tangential induction. Because the rotational kinetic energy is kept in the wake, the limit of the ideal rotor depends on \(\lambda=\Omega R/V\) and lies below 16/27 (Glauert). Our calculation (<code>dogrulama/bem.py</code>, optimum rotor with \(a'=(1-3a)/(4a-1)\)) gives 0.570 at \(\lambda=5\), 0.582 at \(\lambda=8\) and 0.593 as \(\lambda\to\infty\). A large \(\lambda\) means a small torque, which is also why fast turbines have slender blades.</p>
+
+  <h2><span lang="tr">1.2 Kanat elemanı teorisi</span><span lang="en">1.2 Blade-element theory</span></h2>
+  <p lang="tr">Kanadı \(r\) yarıçapında dr genişliğinde halkalara bölün. Her halkada kanat kesiti bir hız üçgeni görür: eksenel bileşen \(V(1-a)\) ve teğetsel bileşen \(\Omega r(1+a')\). Bağıl rüzgâr \(W\) ve akış açısı \(\varphi\)</p>
+  <p lang="en">Divide the blade into annuli of width dr at radius \(r\). Each blade section sees a velocity triangle: an axial component \(V(1-a)\) and a tangential component \(\Omega r(1+a')\). The relative wind \(W\) and the inflow angle \(\varphi\) are</p>
+  <div class="eq">$$W^2=V^2(1-a)^2+\big(\Omega r(1+a')\big)^2,\qquad \tan\varphi=\frac{1-a}{\lambda_r(1+a')},\qquad \lambda_r=\frac{\Omega r}{V}=\lambda\frac rR$$</div>
+  <p lang="tr">Hücum açısı \(\alpha=\varphi-\theta\)'dır; \(\theta=\theta_{burulma}+\beta\), kesitin yerel burulması ile kanat pitch açısının toplamıdır (pitch, kanadı rüzgâra paralel yatırır). Kesit profil verisinden \(C_l(\alpha), C_d(\alpha)\) alır; dönme düzlemine dik ve paralel kuvvet katsayıları</p>
+  <p lang="en">The angle of attack is \(\alpha=\varphi-\theta\), with \(\theta=\theta_{twist}+\beta\) the sum of the local twist and the blade pitch angle (pitching turns the blade towards feather). The section takes \(C_l(\alpha), C_d(\alpha)\) from the aerofoil data; the force coefficients normal and parallel to the rotor plane are</p>
+  <div class="eq">$$C_n=C_l\cos\varphi+C_d\sin\varphi,\qquad C_t=C_l\sin\varphi-C_d\cos\varphi$$</div>
+  <p lang="tr">ve halkanın itkisi ile torku \(dT=\tfrac12\rho W^2 B c\,C_n\,dr\), \(dQ=\tfrac12\rho W^2 B c\,C_t\,r\,dr\) olur (\(B\) kanat sayısı, \(c\) kord). Momentum teorisi aynı halka için \(dT=4\pi r\rho V^2 a(1-a)F\,dr\) ve \(dQ=4\pi r^3\rho V\Omega\,a'(1-a)F\,dr\) verir. İkisi eşitlenirse, \(\sigma'=Bc/(2\pi r)\) yerel katılık olmak üzere</p>
+  <p lang="en">and the thrust and torque of the annulus are \(dT=\tfrac12\rho W^2 B c\,C_n\,dr\), \(dQ=\tfrac12\rho W^2 B c\,C_t\,r\,dr\) (\(B\) number of blades, \(c\) chord). Momentum theory gives \(dT=4\pi r\rho V^2 a(1-a)F\,dr\) and \(dQ=4\pi r^3\rho V\Omega\,a'(1-a)F\,dr\) for the same annulus. Equating them, with the local solidity \(\sigma'=Bc/(2\pi r)\),</p>
+  <div class="eq">$$\frac{a}{1-a}=\frac{\sigma' C_n}{4F\sin^2\varphi}\equiv k,\qquad \frac{a'}{1+a'}=\frac{\sigma' C_t}{4F\sin\varphi\cos\varphi}\equiv k'$$</div>
+  <p lang="tr">bulunur. \(F\), Prandtl'ın uç ve göbek kaybı çarpanıdır: sonlu sayıda kanat, kanat ucunda basınç dengelemesi nedeniyle indüksiyonun halka ortalamasını azaltır,</p>
+  <p lang="en">where \(F\) is Prandtl's tip and hub loss factor: a finite number of blades lets the pressure equalise around the blade tip, which lowers the annulus-averaged induction,</p>
+  <div class="eq">$$F=F_{tip}F_{hub},\qquad F_{tip}=\frac2\pi\arccos\!\left[e^{-\frac{B(R-r)}{2r\sin\varphi}}\right],\qquad F_{hub}=\frac2\pi\arccos\!\left[e^{-\frac{B(r-r_{hub})}{2r_{hub}\sin\varphi}}\right]$$</div>
+
+  <h2><span lang="tr">1.3 BEM çözümü: kapalı kalıpta tek bir denklem</span><span lang="en">1.3 Solving the BEM equations: one equation in one unknown</span></h2>
+  <p lang="tr">\(a\) ve \(a'\)'yi doğrudan yinelemek (klasik yöntem) \(\varphi\) küçük ya da indüksiyon yüksek olduğunda yakınsamayabilir. Burada Ning'in (2014) yöntemini kullanıyoruz: \(a=k/(1+k)\) ve \(a'=k'/(1-k')\) yerine konunca denklemler yalnızca \(\varphi\)'ye bağlı tek bir kalıntıya iner:</p>
+  <p lang="en">Iterating directly on \(a\) and \(a'\) (the classic method) may fail to converge when \(\varphi\) is small or the induction is high. We use the method of Ning (2014) instead: substituting \(a=k/(1+k)\) and \(a'=k'/(1-k')\) reduces the equations to a single residual in \(\varphi\):</p>
+  <div class="eq">$$f(\varphi)=\frac{\sin\varphi}{1-a(\varphi)}-\frac{\cos\varphi\,\big(1-k'(\varphi)\big)}{\lambda_r}=0$$</div>
+  <p lang="tr">Kalıntı \(\varphi\in(0,\pi/2]\) aralığında π/2'den aşağı taranır; ilk işaret değişimi fiziksel kökü köşeler (negatif hücum açılı bölgelerde ikinci bir işaret değişimi olabilir, ilk kök doğrusudur) ve Illinois yöntemiyle (değiştirilmiş yanlış konum) rafine edilir. Bu, her halka için bir kök garantisi verir; \(\lambda\) = 2–14 (adım 1) ve pitch −4°–30° (adım 2°) için taranan 234 kombinasyonda hiçbir halka başarısız olmadı (<code>tools/tests/bem.test.mjs</code>).</p>
+  <p lang="en">The residual is scanned from π/2 downwards over \(\varphi\in(0,\pi/2]\); the first sign change brackets the physical root (a second sign change may occur at negative angles of attack, the first root is the correct one) and is refined by the Illinois method (modified false position). This guarantees a root for every annulus; no annulus failed in the 234 combinations scanned for \(\lambda\) = 2–14 (step 1) and pitch −4° to 30° (step 2°) (<code>tools/tests/bem.test.mjs</code>).</p>
+  <p lang="tr"><b>Yüksek indüksiyon.</b> \(k>2/3\) (yaklaşık \(a>0{,}4\)) olduğunda momentum teorisi \(C_t\)'yi \(4a(1-a)\)'ya sıkıştırır, ancak ölçümler türbülanslı izde \(C_t\)'nin 1'in üstüne çıktığını gösterir. Buhl'un (2005) ampirik bağıntısı, Ning'in \(F\)-ağırlıklı biçiminde kullanılır: \(g_1=2Fk-(10/9-F)\), \(g_2=2Fk-F(4/3-F)\), \(g_3=2Fk-(25/9-2F)\) için \(a=(g_1-\sqrt{g_2})/g_3\). \(k\le2/3\) ise \(a=k/(1+k)\) kalır; iki dal \(k=2/3\)'te süreklidir.</p>
+  <p lang="en"><b>High induction.</b> When \(k>2/3\) (roughly \(a>0.4\)) momentum theory squeezes \(C_t\) into \(4a(1-a)\), but measurements show that \(C_t\) rises above 1 in the turbulent-wake state. We use the empirical relation of Buhl (2005) in the \(F\)-weighted form of Ning: with \(g_1=2Fk-(10/9-F)\), \(g_2=2Fk-F(4/3-F)\), \(g_3=2Fk-(25/9-2F)\), \(a=(g_1-\sqrt{g_2})/g_3\). For \(k\le2/3\) the plain \(a=k/(1+k)\) remains; the two branches are continuous at \(k=2/3\).</p>
+  <p lang="tr">Tüm halkalar çözüldükten sonra rotor katsayıları toplanır:</p>
+  <p lang="en">Once every annulus is solved the rotor coefficients are summed:</p>
+  <div class="eq">$$C_t=\frac1{\pi R^2}\int_{r_{hub}}^{R}\!B c\,\frac{W^2}{V^2}C_n\,dr,\qquad C_Q=\frac1{\pi R^3}\int_{r_{hub}}^{R}\!B c\,\frac{W^2}{V^2}C_t\,r\,dr,\qquad C_p=\lambda\,C_Q$$</div>
+  <details class="code"><summary><span lang="tr">Kod: BEM halka çözücüsü (gerçek kod)</span><span lang="en">Code: the BEM annulus solver (the real code)</span></summary>
+<pre><code>// ---- the BEM element equations --------------------------------------------------------------------
+/** Prandtl loss factor at radius r for inflow angle φ (tip and hub). */
+export function prandtl(r, phi, B, R, rHub) {
+  const s = Math.max(Math.abs(Math.sin(phi)), 1e-6);
+  const ft = (2 / Math.PI) * Math.acos(Math.min(1, Math.exp(-B * (R - r) / (2 * r * s))));
+  const fh = (2 / Math.PI) * Math.acos(Math.min(1, Math.exp(-B * (r - rHub) / (2 * rHub * s))));
+  return Math.max(ft * fh, 1e-3);
+}
+
+/** All element quantities for a trial inflow angle φ. lamR = Ω r / V. thetaDeg = twist + pitch. */
+function evalPhi(phi, e, lamR, B, R, rHub, thetaRad, polar, useF) {
+  const sphi = Math.sin(phi), cphi = Math.cos(phi), r = (e.r0 + e.r1) / 2, p = e.mid;
+  const alpha = phi - thetaRad, { cl, cd } = polar(alpha, p.aero, p.tc);
+  const cn = cl * cphi + cd * sphi, ct = cl * sphi - cd * cphi;
+  const F = useF ? prandtl(r, phi, B, R, rHub) : 1, sigma = B * p.c / (2 * Math.PI * r);
+  const k = sigma * cn / (4 * F * sphi * sphi), kp = sigma * ct / (4 * F * sphi * cphi);
+  let a;
+  if (k &lt;= 2 / 3) a = k / (1 + k);                                   // momentum theory
+  else {                                                              // Buhl turbulent-wake branch
+    const g1 = 2 * F * k - (10 / 9 - F), g2 = 2 * F * k - F * (4 / 3 - F), g3 = 2 * F * k - (25 / 9 - 2 * F);
+    a = Math.abs(g3) &lt; 1e-6 ? 1 - 1 / (2 * Math.sqrt(g2)) : (g1 - Math.sqrt(g2)) / g3;
+  }
+  const ap = kp / (1 - kp);
+  const f = sphi / Math.max(1 - a, 1e-9) - cphi * (1 - kp) / lamR;   // residual: tan φ = (1 − a) / ((1 + a') λ_r)
+  return { f, a, ap, alpha, cl, cd, cn, ct, F, phi };
+}
+
+/** Illinois (modified false position) on [x0, x1] with f(x0)·f(x1) &lt; 0; returns the evaluated state at the root. */
+function illinois(ev, x0, x1, A, C) {
+  let f0 = A.f, f1 = C.f, side = 0, best = A;
+  for (let it = 0; it &lt; 80; it++) {
+    const xm = (x0 * f1 - x1 * f0) / (f1 - f0), m = ev(xm); best = m;
+    if (Math.abs(m.f) &lt; 1e-10 || Math.abs(x1 - x0) &lt; 1e-12) break;
+    if (m.f * f1 &gt; 0) { x1 = xm; f1 = m.f; if (side === -1) f0 /= 2; side = -1; }
+    else { x0 = xm; f0 = m.f; if (side === 1) f1 /= 2; side = 1; }
+  }
+  return best;
+}
+
+/**
+ * Solve one annulus for φ. The residual is scanned from φ = π/2 downwards; the first sign change brackets the physical root
+ * (the residual may change sign more than once near φ → 0 where the section is at negative incidence), which Illinois then refines.
+ * Propeller-brake brackets are tried only if no root exists in (0, π/2].
+ */
+export function solveElement(e, lamR, o) {
+  const { B, R, rHub, polar } = o, th = (e.mid.twistDeg + o.pitchDeg) * DEG;
+  const ev = phi =&gt; evalPhi(phi, e, lamR, B, R, rHub, th, polar, o.loss !== false);
+  const N = 64; let prev = ev(Math.PI / 2);
+  for (let j = N - 1; j &gt;= 1; j--) {
+    const cur = ev(Math.PI / 2 * (j / N) ** 1.5);
+    if (prev.f * cur.f &lt; 0) return illinois(ev, cur.phi, prev.phi, cur, prev);
+    prev = cur;
+  }
+  for (const [lo, hi] of [[-Math.PI / 4, -1e-6], [Math.PI / 2, Math.PI - 1e-6]]) {
+    const A = ev(lo), C = ev(hi);
+    if (A.f * C.f &lt; 0) return illinois(ev, lo, hi, A, C);
+  }
+  const phi = Math.atan2(1, lamR); return { ...ev(phi), a: 0, ap: 0, phi, failed: true };   // no bracket: unloaded fall-back
+}
+
+/**
+ * Full rotor at tip-speed ratio lambda and collective pitch (deg, positive = towards feather).
+ * Returns { Cp, Ct, CQ, span: [{ r, mu, c, twistDeg, phiDeg, alphaDeg, a, ap, Cl, Cd, F, W, dCp }...] }.
+ * o: { n = 40 annuli, B = 3, pitchDeg = 0, chordScale = 1, polar = polar4412, loss = true (false switches the Prandtl factor off) }.
+ */
+export function solveRotor(lambda, o = {}) {
+  const opt = { B: BLADE.B, R: BLADE.R, rHub: BLADE.rHub, pitchDeg: 0, polar: polar4412, ...o };
+  const els = elements(o.n ?? 40, o.chordScale ?? 1), R = opt.R;
+  let thrust = 0, torque = 0; const span = [];
+  for (const e of els) {
+    const r = (e.r0 + e.r1) / 2, lamR = lambda * r / R, s = solveElement(e, lamR, opt);
+    const W2 = (1 - s.a) ** 2 + (lamR * (1 + s.ap)) ** 2;
+    const dT = opt.B * e.mid.c * W2 * s.cn * e.dr / (Math.PI * R * R);          // thrust coefficient contribution
+    const dQ = opt.B * e.mid.c * W2 * s.ct * r * e.dr / (Math.PI * R ** 3);     // torque coefficient contribution
+    thrust += dT; torque += dQ;
+    span.push({ r, mu: r / R, c: e.mid.c, twistDeg: e.mid.twistDeg, phiDeg: s.phi / DEG, alphaDeg: s.alpha / DEG, a: s.a, ap: s.ap, Cl: s.cl, Cd: s.cd, F: s.F, W: Math.sqrt(W2), dCp: lambda * dQ / (e.dr / R), failed: !!s.failed });
+  }
+  return { lambda, pitchDeg: opt.pitchDeg, Cp: lambda * torque, Ct: thrust, CQ: torque, span };
+}</code></pre>
+  </details>
+
+  <h2><span lang="tr">1.4 Profil verisi: bir yaklaşıklık</span><span lang="en">1.4 Aerofoil data: an approximation</span></h2>
+  <p lang="tr">Gerçek bir kanat tasarımı, ölçülmüş ya da CFD ile hesaplanmış polarlar ister. Burada belgelenmiş basit bir model kullanıyoruz (<code>lib/physics/bem.js</code>, <code>makePolar</code>): ataletli akışta doğrusal kaldırma \(C_l=a_0(\alpha-\alpha_0)\), yumuşak bir doygunlukla \(C_{l,maks}\)'a bağlanır; stall açısından sonra Viterna–Corrigan kestirimi (sürekli \(C_l\), \(C_d\)) ve 90°'nin ötesinde geriye akış için katlama kullanılır. Değerler NACA 4412 benzeri bir kesitin yayımlanmış eğilimine ayarlıdır, <b>temiz yüzey</b> içindir ve ölçüm değildir: eğim 0,102 /derece, sıfır-kaldırma açısı −3,8°, \(C_l(6°)=1{,}0\), stall \(\approx 15°\) ve \(C_{l,maks}\approx1{,}6\), \(C_d=0{,}0095+0{,}0075(C_l-0{,}5)^2\) (6°'de 0,0113, yani \(C_l/C_d\approx 88\)). Kalınlığı %21'in üstündeki kesitler artan sürükleme taşır; kök silindirine doğru \(C_l\to0\), \(C_d\to0{,}5\) olur. Gerçek bir saha için bu tablo, üreticinin polarlarıyla değiştirilmelidir.</p>
+  <p lang="en">A real blade design needs measured or CFD-computed polars. Here we use a simple, documented model (<code>lib/physics/bem.js</code>, <code>makePolar</code>): in attached flow the lift is linear, \(C_l=a_0(\alpha-\alpha_0)\), joined to \(C_{l,max}\) by a smooth saturation; beyond the stall angle the Viterna–Corrigan extrapolation takes over (continuous \(C_l\), \(C_d\)), and for reversed flow beyond 90° the polar is folded back. The values are tuned to the published trend of a NACA 4412-like section, are for a <b>clean surface</b> and are not measurements: slope 0.102 per degree, zero-lift angle −3.8°, \(C_l(6°)=1.0\), stall at about 15° with \(C_{l,max}\approx1.6\), \(C_d=0.0095+0.0075(C_l-0.5)^2\) (0.0113 at 6°, i.e. \(C_l/C_d\approx 88\)). Sections thicker than 21 % carry extra drag; towards the root cylinder \(C_l\to0\), \(C_d\to0.5\). For a real site this table should be replaced with the manufacturer's polars.</p>
+
+  <h2><span lang="tr">1.5 Yatay eksenli rotor: kanat planı, C<sub>p</sub>(λ) ve pitch</span><span lang="en">1.5 The horizontal-axis rotor: blade planform, C<sub>p</sub>(λ) and pitch</span></h2>
+  <p lang="tr"><b>Kanat planı.</b> Kord ve burulma dağılımı Betz/Schmitz optimumundan, tasarım λ<sub>d</sub> = 8, \(C_{l,d}=1{,}0\), \(\alpha_d=6°\), \(B=3\) için başlanır:</p>
+  <p lang="en"><b>Blade planform.</b> Chord and twist start from the Betz/Schmitz optimum for design \(\lambda_d=8\), \(C_{l,d}=1.0\), \(\alpha_d=6°\), \(B=3\):</p>
+  <div class="eq">$$c(r)=\frac{16\pi R}{9\,B\,C_{l,d}\,\lambda_d^2\,\mu},\qquad \varphi(r)=\frac23\arctan\frac1{\lambda_d\mu},\qquad \theta(r)=\varphi(r)-\alpha_d,\qquad \mu=\frac rR$$</div>
+  <p lang="tr">Gerçek kanatta bunlar değiştirilir: kök silindirik, kord 4,2 m'de (taşıma sınırı, tipik) kesilir, uca doğru doğrusal incelir ve kalınlık oranı kökten uca %100'den %18'e iner (<code>lib/physics/blade-planform.js</code>; 3B kanat modeli aynı fonksiyonu kullanır, yani çizilen kanat hesaplanan kanattır). Çözüm, tasarımın tutarlı olduğunu gösterir: %50–92 yarıçapta hücum açısı 6° ± 1,5° içinde, %30–85 yarıçapta eksenel indüksiyon 1/3 ± 0,04 (Betz değeri) kalır; test dosyası bunu denetler.</p>
+  <p lang="en">On a real blade these are modified: the root is cylindrical, the chord is cut at 4.2 m (transport limit, typical), tapers linearly towards the tip, and the thickness ratio falls from 100 % at the root to 18 % at the tip (<code>lib/physics/blade-planform.js</code>; the 3-D blade model uses the same function, so the drawn blade is the computed blade). The solution shows the design is consistent: over 50–92 % of the radius the angle of attack stays within 6° ± 1.5°, and over 30–85 % the axial induction stays at 1/3 ± 0.04 (the Betz value); the test file checks this.</p>
+  <p lang="tr"><b>C<sub>p</sub>(λ).</b> 40 halka ile çözülen rotor:</p>
+  <p lang="en"><b>C<sub>p</sub>(λ).</b> The rotor solved with 40 annuli:</p>
+  <table class="t">
+    <tr><th>λ</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr>
+    <tr><td>C<sub>p</sub></td><td class="n">0,206</td><td class="n">0,347</td><td class="n">0,431</td><td class="n">0,466</td><td class="n">0,471</td><td class="n">0,447</td><td class="n">0,409</td><td class="n">0,363</td><td class="n">0,308</td></tr>
+    <tr><td>C<sub>t</sub></td><td class="n">0,332</td><td class="n">0,497</td><td class="n">0,628</td><td class="n">0,731</td><td class="n">0,817</td><td class="n">0,887</td><td class="n">0,950</td><td class="n">1,015</td><td class="n">1,080</td></tr>
+  </table>
+  <p lang="tr">Tepe değer \(C_{p,maks}=0{,}472\), \(\lambda_{opt}=7{,}7\)'dedir. Tasarımdaki 0,47 ve λ = 8 ile uyumludur: λ = 8'de \(C_p=0{,}471\). Optimum 7,7'de (8'de değil) çıkar, çünkü gerçek rotor kök bölgesi ve uçta tasarım noktasından uzaklaşır; bu fark tasarımı değiştirmeyi gerektirmez (MPPT bölümünde \(\lambda_{opt}=7{,}66\) kullanılır). \(C_p\) eğrisi tepe çevresinde yassıdır: \(\lambda\) ±%10 oynarsa \(C_p\) %2'den az düşer.</p>
+  <p lang="en">The peak is \(C_{p,max}=0.472\) at \(\lambda_{opt}=7.7\). This agrees with the design 0.47 at \(\lambda=8\): \(C_p=0.471\) at \(\lambda=8\). The optimum falls at 7.7 (not 8) because the real rotor departs from the design point near the root and tip; the difference does not require changing the design (the MPPT chapter uses \(\lambda_{opt}=7.66\)). The curve is flat around the peak: if \(\lambda\) is off by ±10 %, \(C_p\) drops by less than 2 %.</p>
+  <p lang="tr"><b>Kayıp dökümü (λ = 8).</b> Betz'in 0,593'ünden çözücünün 0,471'ine neyle düşüldüğünü aşağıdaki tablo gösterir. Her satır tek bir etkiyi kapatır; etkiler toplanmaz.</p>
+  <p lang="en"><b>Loss budget (λ = 8).</b> The table shows how one gets from Betz's 0.593 to the solver's 0.471. Each row switches one effect off; the effects are not additive.</p>
+  <table class="t">
+    <tr><th><span lang="tr">Model</span><span lang="en">Model</span></th><th>C<sub>p</sub></th></tr>
+    <tr><td><span lang="tr">Betz sınırı</span><span lang="en">Betz limit</span></td><td class="n">0,593</td></tr>
+    <tr><td><span lang="tr">Optimum rotor, akım dönmesi dahil (Glauert), λ = 8</span><span lang="en">Optimum rotor including wake rotation (Glauert), λ = 8</span></td><td class="n">0,582</td></tr>
+    <tr><td><span lang="tr">Gerçek kanat planı, sürükleme ve uç/göbek kaybı yok</span><span lang="en">The real planform, no drag and no tip/hub loss</span></td><td class="n">0,550</td></tr>
+    <tr><td><span lang="tr">+ yalnız uç ve göbek kaybı (Prandtl)</span><span lang="en">+ tip and hub loss (Prandtl) only</span></td><td class="n">0,523</td></tr>
+    <tr><td><span lang="tr">+ yalnız profil sürüklemesi (C<sub>l</sub>/C<sub>d</sub> ≈ 88)</span><span lang="en">+ profile drag only (C<sub>l</sub>/C<sub>d</sub> ≈ 88)</span></td><td class="n">0,497</td></tr>
+    <tr><td><span lang="tr">Hepsi (çözücü)</span><span lang="en">All (the solver)</span></td><td class="n">0,471</td></tr>
+  </table>
+  <p lang="tr">Sürükleme tek başına yaklaşık 0,05, uç/göbek kaybı yaklaşık 0,03 götürür. İkisinin birleşik etkisi, ayrı ayrı toplamlarından küçüktür (çünkü yük, kaybın az olduğu orta yarıçaplarda toplanır). Bağımsız Python hesabı (<code>dogrulama/bem.py</code>) bu tabloyu dört basamağa kadar yeniden üretir.</p>
+  <p lang="en">Drag alone takes roughly 0.05, tip/hub loss roughly 0.03. Their combined effect is smaller than the sum of the separate ones (the load is concentrated at mid radii, where the losses are small). The independent Python calculation (<code>dogrulama/bem.py</code>) reproduces this table to four digits.</p>
+  <p lang="tr"><b>Pitch.</b> Kanadı \(\beta\) kadar rüzgâra paralel yatırmak hücum açısını azaltır. λ = 8'de \(\beta=0°\): \(C_p=0{,}471\), \(C_t=0{,}817\); \(\beta=2°\): 0,459 / 0,718; \(\beta=4°\): 0,419 / 0,609; \(\beta=8°\): 0,271 / 0,369. Pitch hem gücü hem itkiyi düşürür; Bölüm 2'de anma üstünde gücü sınırlamak için, ayrıca itki yükünü hafifletmek için kullanılır.</p>
+  <p lang="en"><b>Pitch.</b> Turning the blade by \(\beta\) towards feather lowers the angle of attack. At \(\lambda=8\), \(\beta=0°\): \(C_p=0.471\), \(C_t=0.817\); \(\beta=2°\): 0.459 / 0.718; \(\beta=4°\): 0.419 / 0.609; \(\beta=8°\): 0.271 / 0.369. Pitch lowers both power and thrust; Chapter 2 uses it to limit power above rated and, at the same time, to relieve the thrust load.</p>
+
+  <h3><span lang="tr">Etkileşimli: BEM rotoru</span><span lang="en">Interactive: the BEM rotor</span></h3>
+  <p lang="tr">λ ve pitch ile \(C_p\) ve \(C_t\) eğrilerinin (kesikli: seçilen pitch) nasıl değiştiğini, kanat boyunca \(\alpha\), \(a\), \(a'\)'yi ve seçilen yarıçaptaki kesitin hız üçgenini inceleyin. İç yarıçaplarda (kalın, bükülmüş kesitler) \(\alpha\) tasarım değerinden sapar; uçta Prandtl çarpanı \(F\) 1'in altına iner.</p>
+  <p lang="en">Explore how the \(C_p\) and \(C_t\) curves (dashed: the chosen pitch), the spanwise \(\alpha\), \(a\), \(a'\) and the velocity triangle of the section at the chosen radius change with \(\lambda\) and pitch. At inner radii (thick, strongly twisted sections) \(\alpha\) departs from the design value; at the tip the Prandtl factor \(F\) falls below 1.</p>
+  <div data-sim="bem"></div>
+
+  <h2><span lang="tr">1.6 Dikey eksenli rotor: H-Darrieus ve çift-çoklu akım tüpü</span><span lang="en">1.6 The vertical-axis rotor: H-Darrieus and the double-multiple-streamtube model</span></h2>
+  <p lang="tr">H-Darrieus rotoru, düşey bir eksen etrafında dönen \(B=3\) düz, simetrik profilli kanattır. Kanat her turda önce rüzgâr üstü yarıdan (\(\psi\) ≈ 0–180°), sonra rüzgâr altı yarıdan geçer. Yön bağımsızdır: rüzgâr hangi yönden eserse essin aynı rotor çalışır. Kanadın kesitinin gördüğü bağıl hız ve hücum açısı azimutla değişir:</p>
+  <p lang="en">The H-Darrieus rotor has \(B=3\) straight blades with a symmetric profile turning around a vertical axis. In every revolution each blade first passes through the upwind half (\(\psi\) ≈ 0–180°) and then through the downwind half. It is direction-independent: the same rotor works whichever way the wind blows. The relative speed and the angle of attack seen by the blade section vary with azimuth:</p>
+  <div class="eq">$$\frac{W^2}{V_\infty^2}=(\lambda+v\sin\theta)^2+(v\cos\theta)^2,\qquad \tan\alpha=\frac{v\cos\theta}{\lambda+v\sin\theta},\qquad \lambda=\frac{\Omega R}{V_\infty}$$</div>
+  <p lang="tr">Burada \(\theta=\psi+\pi/2\) (kod içindeki azimut tanımı), \(v=V_{yerel}/V_\infty\) kanadın geçtiği yerdeki hız oranıdır ve \(\alpha\) rüzgâr üstü yarıda negatif, rüzgâr altı yarıda pozitiftir. Aşırı hücum açısı kısa süreli stall'a neden olur; \(\lambda\) azaldıkça \(\alpha\) büyür. Kuvvet katsayıları \(C_n\), \(C_t\) yukarıdaki biçimdedir; akım yönündeki bileşen \(C_x=C_n\cos\theta-C_t\sin\theta\) olur.</p>
+  <p lang="en">Here \(\theta=\psi+\pi/2\) (the azimuth convention of the code), \(v=V_{local}/V_\infty\) is the velocity ratio where the blade passes, and \(\alpha\) is negative in the upwind half and positive in the downwind half. An excessive angle of attack causes brief stall; \(\alpha\) grows as \(\lambda\) decreases. The force coefficients \(C_n\), \(C_t\) have the form above; the component along the flow is \(C_x=C_n\cos\theta-C_t\sin\theta\).</p>
+  <p lang="tr"><b>İki disk.</b> Paraschivoiu'nun çift-çoklu akım tüpü (DMST) modeli, rotor dairesini akış yönünde paralel akım tüplerine böler; her tüp, rüzgâr üstü yarıda bir, rüzgâr altı yarıda bir olmak üzere iki aktüatör diskinden geçer. \(\theta\) azimutundaki tüpün genişliği \(dy=R|\cos\theta|\,d\theta\)'dır; kanatlar \(B\,d\theta/2\pi\) payla katkı verir. Tüp başına momentum dengesi</p>
+  <p lang="en"><b>Two discs.</b> Paraschivoiu's double-multiple-streamtube (DMST) model divides the rotor circle into parallel streamtubes along the flow; each tube passes through two actuator discs, one in the upwind half and one in the downwind half. The tube at azimuth \(\theta\) has width \(dy=R|\cos\theta|\,d\theta\); the blades contribute with the share \(B\,d\theta/2\pi\). The momentum balance per tube is</p>
+  <div class="eq">$$v\,(v_{in}-v)=\frac{B\,c}{8\pi R\,|\cos\theta|}\;\frac{W^2}{V_\infty^2}\;C_x$$</div>
+  <p lang="tr">olur. Rüzgâr üst yarıda \(v_{in}=1\); rüzgâr altı yarıda giriş, üst yarının izinin denge hızıdır, \(v_{in}=2v_{up}-1\) ve her tüp, \(y\) ekseninde aynı konumdaki üst yarı tüpüyle eşleştirilir. Denklem her tüp için \(v\)'ye göre çözülür (en büyük kök; taramalı bölme). Kuvvet katsayısı \(C_x\) kendi içinde \(v\)'ye bağlıdır, dolayısıyla bu bir kök problemidir. Ardından tork katsayısı</p>
+  <p lang="en">In the upwind half \(v_{in}=1\); in the downwind half the inlet is the equilibrium velocity of the wake of the upwind half, \(v_{in}=2v_{up}-1\), and each tube is paired with the upwind tube at the same \(y\) position. The equation is solved for \(v\) in every tube (the largest root; scan and bisection). Since \(C_x\) itself depends on \(v\), this is a root-finding problem. The torque coefficient then follows:</p>
+  <div class="eq">$$q(\psi)=\frac{c}{2R}\frac{W^2}{V_\infty^2}C_t,\qquad C_Q=B\,\overline{q},\qquad C_p=\lambda\,C_Q,\qquad \sigma=\frac{Bc}{R}$$</div>
+  <p lang="tr">Dalgalanmayı \(q\)'nun üç kanat toplamının (tepe–tepe/ortalama) oranı olarak ifade ediyoruz. Profil kaynağı NACA 0018 benzeri simetrik bir profil yaklaşıklığıdır (eğim 0,099/derece, stall ≈ 13°, \(C_d=0{,}010+0{,}012C_l^2\)); buna sonlu bir kanadın eliptik yükteki (alt sınır) indüklenmiş sürüklemesi \(C_{d,i}=C_l^2/(\pi\,\mathrm{AR})\), \(\mathrm{AR}=H/c=23{,}6\) eklenir. Statik polar kullanılır: dinamik stall ve Reynolds etkisi yoktur. Sheldahl ve Klimas'ın (1981) 0–180° simetrik profil verileri bu tür modeller için standart kaynaktır; burada tablolarını yeniden üretmiyoruz.</p>
+  <p lang="en">We express the ripple as the ratio of the peak-to-peak of the three-blade sum of \(q\) to its mean. The aerofoil source is an approximation of a symmetric NACA 0018-like section (slope 0.099/degree, stall ≈ 13°, \(C_d=0.010+0.012C_l^2\)); to it we add the induced drag of a finite blade at the elliptic-load limit (a lower bound), \(C_{d,i}=C_l^2/(\pi\,\mathrm{AR})\), \(\mathrm{AR}=H/c=23.6\). A static polar is used: no dynamic stall and no Reynolds effect. The 0–180° symmetric-aerofoil data of Sheldahl and Klimas (1981) are the standard source for such models; we do not reproduce their tables here.</p>
+  <details class="code"><summary><span lang="tr">Kod: DMST tüp çözücüsü ve rotor (gerçek kod)</span><span lang="en">Code: the DMST tube solver and rotor (the real code)</span></summary>
+<pre><code>/** One streamtube: largest root v ∈ (0, vin] of v (vin − v) = S(v); falls back to the point of smallest mismatch. */
+export function solveTube(vin, theta, lam, p) {
+  if (vin &lt;= 1e-6) return state(0, theta, lam, p);
+  const st = Math.max(Math.abs(Math.cos(theta)), 1e-3), k = p.B * p.c / (8 * Math.PI * p.R * st);
+  const g = v =&gt; { const s = state(v, theta, lam, p); return v * (vin - v) - k * s.W2 * s.cx; };
+  const N = 48; let hi = vin, ghi = g(hi), best = hi, bestg = ghi;
+  for (let j = N - 1; j &gt;= 0; j--) {
+    const lo = vin * j / N, glo = g(lo);
+    if (ghi * glo &lt; 0) {                                  // bisection
+      let a = lo, b = hi, fa = glo;
+      for (let it = 0; it &lt; 40; it++) { const m = 0.5 * (a + b), fm = g(m); if (fa * fm &lt;= 0) b = m; else { a = m; fa = fm; } }
+      return state(0.5 * (a + b), theta, lam, p);
+    }
+    if (glo &gt; bestg) { bestg = glo; best = lo; }
+    hi = lo; ghi = glo;
+  }
+  return state(best, theta, lam, p);
+}
+
+/** Blade state in a tube with axial velocity ratio v. */
+function state(v, theta, lam, p) {
+  const s = Math.sin(theta), c = Math.cos(theta);
+  const wt = lam + v * s, wn = v * c, W2 = wt * wt + wn * wn, alpha = Math.atan2(wn, wt), b = bladeCoeffs(alpha, p);
+  return { v, alpha, W2, ...b, cx: b.cn * c - b.ct * s, q: p.c / (2 * p.R) * W2 * b.ct };
+}
+
+/**
+ * Whole rotor at tip-speed ratio λ = ΩR/V∞. Arrays are indexed by azimuth ψ_i = (i + ½)·π/nHalf, i = 0 … 2·nHalf − 1.
+ * Returns { Cp, Cq, psiDeg, alphaDeg, v, W, q (one blade), qSum (all blades), ripple }.
+ */
+export function solveDMST(lam, o = {}) {
+  const p = { ...H_ROTOR, ...o }, nH = p.nHalf, N = 2 * nH;
+  const psi = new Array(N), alpha = new Array(N), vv = new Array(N), W = new Array(N), q = new Array(N);
+  for (let j = 0; j &lt; nH; j++) {
+    const th = Math.PI / 2 + (j + 0.5) * Math.PI / nH;                 // upwind half
+    const up = solveTube(1, th, lam, p);
+    const dn = solveTube(Math.max(2 * up.v - 1, 0), Math.PI - th, lam, p);   // mirrored tube, downwind half
+    const iu = j, id = N - 1 - j;
+    psi[iu] = (j + 0.5) * 180 / nH; psi[id] = 360 - psi[iu];
+    alpha[iu] = up.alpha * 180 / Math.PI; alpha[id] = dn.alpha * 180 / Math.PI;
+    vv[iu] = up.v; vv[id] = dn.v; W[iu] = Math.sqrt(up.W2); W[id] = Math.sqrt(dn.W2); q[iu] = up.q; q[id] = dn.q;
+  }
+  return finish(lam, p, psi, alpha, vv, W, q);
+}
+
+function finish(lam, p, psi, alpha, vv, W, q) {
+  const N = q.length, sh = Math.round(N / p.B), qSum = new Array(N);
+  for (let i = 0; i &lt; N; i++) { let s = 0; for (let b = 0; b &lt; p.B; b++) s += q[(i + b * sh) % N]; qSum[i] = s; }
+  const Cq = qSum.reduce((a, b) =&gt; a + b, 0) / N, mx = Math.max(...qSum), mn = Math.min(...qSum);
+  return { lambda: lam, Cq, Cp: lam * Cq, psiDeg: psi, alphaDeg: alpha, v: vv, W, q, qSum, ripple: Cq &gt; 1e-9 ? (mx - mn) / Cq : NaN };
+}</code></pre>
+  </details>
+
+  <h2><span lang="tr">1.7 DMST sonuçları: C<sub>p</sub>(λ), katılık, tork dalgalanması, kalkış</span><span lang="en">1.7 DMST results: C<sub>p</sub>(λ), solidity, torque ripple, self-start</span></h2>
+  <p lang="tr"><b>C<sub>p</sub>(λ).</b> Tasarım rotoru (\(B=3\), \(c=0{,}55\) m, \(R=6{,}5\) m, \(\sigma=0{,}254\)) için \(C_{p,maks}=0{,}420\) \(\lambda=4{,}06\)'da; tasarım λ = 3,8'de 0,413. Eğri HAWT'den belirgin biçimde dardır: \(\lambda=2\)'de 0,126, \(\lambda=6\)'da 0,231, \(\lambda=7\)'de 0,06. İndüklenmiş sürükleme çıkarılırsa \(C_{p,maks}\) 0,465'e çıkar; yani sonlu kanat uzunluğu yaklaşık 0,045 götürür.</p>
+  <p lang="en"><b>C<sub>p</sub>(λ).</b> For the design rotor (\(B=3\), \(c=0.55\) m, \(R=6.5\) m, \(\sigma=0.254\)) \(C_{p,max}=0.420\) at \(\lambda=4.06\); at the design \(\lambda=3.8\) it is 0.413. The curve is clearly narrower than for the HAWT: 0.126 at \(\lambda=2\), 0.231 at \(\lambda=6\), 0.06 at \(\lambda=7\). Without the induced drag \(C_{p,max}\) rises to 0.465, so the finite blade length costs about 0.045.</p>
+  <p lang="tr"><b>Katılık.</b> Kord sabit kalmayıp \(\sigma\) değiştiğinde en iyi \(\lambda\) azalır, tepe \(C_p\) geniş bir aralıkta aşağı yukarı sabit kalır:</p>
+  <p lang="en"><b>Solidity.</b> When \(\sigma\) is changed (chord varied, \(B=3\)), the best \(\lambda\) decreases, and the peak \(C_p\) stays roughly constant over a wide range:</p>
+  <table class="t">
+    <tr><th>σ</th><th>0,15</th><th>0,20</th><th>0,254</th><th>0,30</th><th>0,40</th></tr>
+    <tr><td>C<sub>p,<span lang="tr">maks</span><span lang="en">max</span></sub></td><td class="n">0,408</td><td class="n">0,423</td><td class="n">0,420</td><td class="n">0,409</td><td class="n">0,378</td></tr>
+    <tr><td>λ<sub>opt</sub></td><td class="n">4,75</td><td class="n">4,35</td><td class="n">4,06</td><td class="n">3,87</td><td class="n">3,60</td></tr>
+  </table>
+  <p lang="tr">Düşük katılıkta rotor daha hızlı ve daha az torklu çalışır (ince, hafif ama kalkışı zor); yüksek katılıkta yavaş ve torku yüksektir, fakat kanatlar birbirinin izinde kalır ve \(C_p\) düşer. σ = 0,254 seçimi tepe \(C_p\)'ye yakın, kalkış torku bakımından makul bir uzlaşmadır. Kanat sayısı 2, 3, 4 için aynı σ'da \(C_{p,maks}\) 0,398, 0,420, 0,431'dir.</p>
+  <p lang="en">At low solidity the rotor runs faster with less torque (slender and light but harder to start); at high solidity it is slow with high torque, but the blades sit in each other's wake and \(C_p\) drops. The choice \(\sigma=0.254\) is close to the peak \(C_p\) and a reasonable compromise for starting torque. For 2, 3, 4 blades at the same σ, \(C_{p,max}\) is 0.398, 0.420, 0.431.</p>
+  <p lang="tr"><b>Tork dalgalanması.</b> Tek kanadın torku bir turda sıfırın altına bile inip çıkar (rüzgâr altı yarıda kanat iz içinde zayıf çalışır). Üç kanatın toplamı bunu azaltır: λ = 3,8'de tepe–tepe, ortalamanın %36'sı; iki kanatla %207'ye, \(\lambda_{opt}\)'de üç kanatla %51'e çıkar. Bu dalgalanma kule ve milde 3p (üç kanat geçiş frekansı) yorulması olarak görünür ve generatör tarafında (eksenel akılı KMSG ve dönüştürücü) hafifletilmesi gerekir. HAWT'de karşılığı, kule gölgelenmesi ve kayma kaynaklı daha küçük bir 3p bileşenidir.</p>
+  <p lang="en"><b>Torque ripple.</b> The torque of a single blade even dips below zero during a turn (in the downwind half the blade works weakly in the wake). The sum of three blades reduces this: at \(\lambda=3.8\) the peak-to-peak is 36 % of the mean; with two blades it rises to 207 %, and with three blades at \(\lambda_{opt}\) to 51 %. This ripple appears as 3p (the three-blade passing frequency) fatigue in the tower and shaft and must be damped on the generator side (axial-flux PMSG and converter). The HAWT has a smaller 3p component from tower shadow and shear.</p>
+  <p lang="tr"><b>Kendiliğinden kalkış.</b> Düşük \(\lambda\)'da kanatlar büyük hücum açıları görür ve çoğu derin stall'dadır. Statik (\(\lambda=0\)) tork, üç kanat toplamı için ortalama \(C_Q=0{,}0088\)'dir; rotor konumuna göre en az 0,0003 (ortalamanın %4'ü), yani bazı konumlarda neredeyse sıfır. İki kanatta en az değer 10<sup>−5</sup> mertebesine iner. Bu, statik bir poların sonucudur; gerçekte dinamik stall, Reynolds sayısı, yatak sürtünmesi ve generatörün vuruntu torku sonucu belirleyecektir. 50 kW'lık tasarımda iki çare vardır: eksenel akılı generatör çekirdeksizdir (vuruntu torku yoktur, DESIGN.pmsgA) ve dönüştürücü, rotoru ilk anda motor olarak döndürüp \(\lambda\)'yı \(\approx\) 2'nin üzerine çıkarabilir. Her ikisi sonraki bölümlerde ele alınır; "VAWT kendi kendine kalkar" iddiası burada <em>yapılmaz</em>.</p>
+  <p lang="en"><b>Self-start.</b> At low \(\lambda\) the blades see large angles of attack and are mostly in deep stall. The standstill (\(\lambda=0\)) torque of the three-blade sum is a mean \(C_Q=0.0088\); depending on rotor position it falls as low as 0.0003 (4 % of the mean), i.e. almost zero at some positions. With two blades the minimum falls to the order of 10<sup>−5</sup>. This is a result of a static polar; in reality dynamic stall, Reynolds number, bearing friction and the generator's cogging torque will decide. The 50 kW design has two remedies: the axial-flux generator is coreless (no cogging torque, DESIGN.pmsgA), and the converter can motor the rotor at first to bring \(\lambda\) above about 2. Both are treated in later chapters; the claim "the VAWT starts by itself" is <em>not made</em> here.</p>
+  <p lang="tr"><b>Tasarım C<sub>p</sub> ile kalibrasyon.</b> Ham DMST sonucu (0,42) tasarım değerinin (0,34) üstündedir. DMST'nin genelde fazla iyimser olduğu bilinir: destek kolları ve göbek sürüklemesi, dinamik stall, Reynolds sayısı ve üç boyutlu uç etkileri modelde yoktur ya da yalnızca kısmen vardır. Güç eğrisi hesabında (Bölüm 2) bu farkı tek bir çarpanla (0,34/0,42 = 0,81) taşıyoruz; bu çarpan bir <b>kalibrasyondur</b>, ölçüm değildir ve bölümün en az güvenilir sayısıdır.</p>
+  <p lang="en"><b>Calibration to the design C<sub>p</sub>.</b> The raw DMST result (0.42) lies above the design value (0.34). DMST is known to be optimistic: strut and hub drag, dynamic stall, Reynolds number and three-dimensional tip effects are absent or only partly present in the model. In the power-curve calculation (Chapter 2) we carry this difference in a single factor (0.34/0.42 = 0.81); this factor is a <b>calibration</b>, not a measurement, and it is the least reliable number of the chapter.</p>
+
+  <h3><span lang="tr">Etkileşimli: DMST rotoru</span><span lang="en">Interactive: the DMST rotor</span></h3>
+  <p lang="tr">Katılığı ve λ'yı değiştirin: üstte \(C_p(\lambda)\) (üç katılık değeri), tork ve hücum açısı azimutla; altta polar çizimde \(\alpha\) stall halkalarına (±13°) ne kadar yaklaşıyor ve statik kalkış torku. Kırmızı kesikli halkaların dışına çıkan bölgeler stall bölgesidir.</p>
+  <p lang="en">Change the solidity and \(\lambda\): at the top \(C_p(\lambda)\) (three solidities), torque and angle of attack against azimuth; below, in the polar plot, how close \(\alpha\) comes to the stall rings (±13°), and the standstill starting torque. Regions outside the red dashed rings are in stall.</p>
+  <div data-sim="dmst"></div>
+
+  <h2><span lang="tr">1.8 İki rotorun aerodinamiği: karşılaştırma ve sınırlar</span><span lang="en">1.8 The aerodynamics of the two rotors: comparison and limits</span></h2>
+  <table class="t">
+    <tr><th></th><th>HAWT (BEM)</th><th>VAWT (DMST)</th></tr>
+    <tr><td><span lang="tr">C<sub>p,maks</sub> (model)</span><span lang="en">C<sub>p,max</sub> (model)</span></td><td class="n">0,472</td><td class="n">0,420 (<span lang="tr">tasarım</span><span lang="en">design</span> 0,34)</td></tr>
+    <tr><td>λ<sub>opt</sub></td><td class="n">7,7</td><td class="n">4,06</td></tr>
+    <tr><td><span lang="tr">Betz'e oran</span><span lang="en">Fraction of Betz</span></td><td class="n">%80</td><td class="n">%71 (<span lang="tr">kalibre</span><span lang="en">calibrated</span>: %57)</td></tr>
+    <tr><td><span lang="tr">Tork</span><span lang="en">Torque</span></td><td><span lang="tr">neredeyse sabit</span><span lang="en">nearly constant</span></td><td><span lang="tr">dalgalı: %36 (3 kanat, λ = 3,8)</span><span lang="en">ripple: 36 % (3 blades, λ = 3.8)</span></td></tr>
+    <tr><td><span lang="tr">Rüzgâr yönü</span><span lang="en">Wind direction</span></td><td><span lang="tr">yaw sistemi gerekir</span><span lang="en">needs a yaw system</span></td><td><span lang="tr">yönden bağımsız</span><span lang="en">direction-independent</span></td></tr>
+    <tr><td><span lang="tr">Kalkış</span><span lang="en">Starting</span></td><td><span lang="tr">pitch ile kolay</span><span lang="en">easy with pitch</span></td><td><span lang="tr">sorunlu (yukarıda)</span><span lang="en">problematic (above)</span></td></tr>
+  </table>
+  <p lang="tr"><b>Modellerin sınırları.</b> BEM: halkalar bağımsız varsayılır (yanal akış yok), akım tüpü genişlemesi, yüksek yükte iz-bozulması, rotor eğimi/koniklik, rüzgâr kayması ve türbülans modellenmemiştir; kanat esnekliği yoktur, profil temiz yüzeyle verilmiştir (kirlenme \(C_d\)'yi artırır, \(C_p\)'yi düşürür). Profil verisi yaklaşıktır. DMST: statik polar, dinamik stall yok, düşük \(\lambda\) ve yüksek katılıkta tüp denklemlerinin geçerliliği sınırlıdır (\(\psi\approx0°, 180°\)'de tüp genişliği sıfıra gider), destek kolları ve kule yok. Python'daki bağımsız hesaplar (<code>dogrulama/bem.py</code>, <code>dogrulama/dmst.py</code>) aynı denklemlerin <em>başka bir çözücüyle</em> (BEM için klasik sabit-nokta yinelemesi, DMST için <code>scipy.optimize.brentq</code>) çözümünü karşılaştırır ve 4 basamakta uyuşur; bu, uygulamayı doğrular, modelin fiziksel doğruluğunu değil. Fiziksel bir referans olarak Glauert optimumu (0,582) ve Betz limiti kullanılmıştır.</p>
+  <p lang="en"><b>Limits of the models.</b> BEM: the annuli are assumed independent (no radial flow); stream-tube expansion, wake breakdown at high load, rotor tilt and coning, wind shear and turbulence are not modelled; the blade is rigid and the profile is given for a clean surface (contamination raises \(C_d\) and lowers \(C_p\)). The aerofoil data are approximate. DMST: a static polar, no dynamic stall; at low \(\lambda\) and high solidity the validity of the tube equations is limited (the tube width goes to zero at \(\psi\approx0°, 180°\)); there are no struts and no tower. The independent Python calculations (<code>dogrulama/bem.py</code>, <code>dogrulama/dmst.py</code>) solve the same equations <em>with a different solver</em> (the classic fixed-point iteration for BEM, <code>scipy.optimize.brentq</code> for DMST) and agree to four digits; that verifies the implementation, not the physical accuracy of the model. As a physical reference the Glauert optimum (0.582) and the Betz limit are used.</p>
+
+  <h3><span lang="tr">Kaynaklar</span><span lang="en">References</span></h3>
+  <p lang="tr" style="font-size:15px">T. Burton ve ark., <em>Wind Energy Handbook</em>, 2. baskı, Wiley, 2011 (momentum teorisi, BEM, Prandtl çarpanı, Glauert). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2. baskı, Wiley, 2009 (Betz, BEM, kanat tasarımı, VAWT). I. Paraschivoiu, <em>Wind Turbine Design: With Emphasis on Darrieus Concept</em>, Presses Internationales Polytechnique, 2002 (DMST). S. Ning, "A simple solution method for the blade element momentum equations with guaranteed convergence", <em>Wind Energy</em> 17, 2014. M. L. Buhl, "A new empirical relationship between thrust coefficient and induction factor for the turbulent windmill state", NREL/TP-500-36834, 2005. R. E. Sheldahl, P. C. Klimas, "Aerodynamic characteristics of seven symmetrical airfoil sections through 180-degree angle of attack for use in aerodynamic analysis of vertical axis wind turbines", Sandia National Laboratories, SAND80-2114, 1981.</p>
+  <p lang="en" style="font-size:15px">T. Burton et al., <em>Wind Energy Handbook</em>, 2nd ed., Wiley, 2011 (momentum theory, BEM, Prandtl factor, Glauert). J. F. Manwell, J. G. McGowan, A. L. Rogers, <em>Wind Energy Explained</em>, 2nd ed., Wiley, 2009 (Betz, BEM, blade design, VAWT). I. Paraschivoiu, <em>Wind Turbine Design: With Emphasis on Darrieus Concept</em>, Presses Internationales Polytechnique, 2002 (DMST). S. Ning, "A simple solution method for the blade element momentum equations with guaranteed convergence", <em>Wind Energy</em> 17, 2014. M. L. Buhl, "A new empirical relationship between thrust coefficient and induction factor for the turbulent windmill state", NREL/TP-500-36834, 2005. R. E. Sheldahl, P. C. Klimas, "Aerodynamic characteristics of seven symmetrical airfoil sections through 180-degree angle of attack for use in aerodynamic analysis of vertical axis wind turbines", Sandia National Laboratories, SAND80-2114, 1981.</p>
+
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

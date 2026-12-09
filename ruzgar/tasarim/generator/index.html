@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalıcı mıknatıslı senkron generatör — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="generator">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 3 · Tasarım dosyası</span><span lang="en">Chapter 3 · Design dossier</span></div>
+  <h1><span lang="tr">Kalıcı mıknatıslı senkron generatör</span><span lang="en">The permanent-magnet synchronous generator</span></h1>
+  <p class="dek" lang="tr">3 MW doğrudan sürüşlü radyal akılı makineyi anma torkundan sargıya, alandan kayıplara ve dq modeline kadar adım adım boyutlandırıyoruz; 50 kW dikey eksenli türbinin eksenel akılı makinesini onunla karşılaştırıyoruz.</p>
+  <p class="dek" lang="en">We size the 3 MW direct-drive radial-flux machine step by step, from rated torque through winding, field and losses to the dq model, and compare it with the axial-flux machine of the 50 kW vertical-axis turbine.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary">
+    <div class="kicker"><span lang="tr">Bu bölümün sabitlediği tasarım sayıları</span><span lang="en">Design numbers fixed by this chapter</span></div>
+    <dl>
+      <div><dt><span lang="tr">Anma torku (3 MW)</span><span lang="en">Rated torque (3 MW)</span></dt><dd>1,99 MN·m</dd></div>
+      <div><dt><span lang="tr">Teğetsel gerilim</span><span lang="en">Shear stress</span></dt><dd>42 kPa</dd></div>
+      <div><dt><span lang="tr">Frekans</span><span lang="en">Frequency</span></dt><dd>12 Hz</dd></div>
+      <div><dt>B<sub>1</sub> (<span lang="tr">temel</span><span lang="en">fundamental</span>)</dt><dd>1,01 T</dd></div>
+      <div><dt>k<sub>w</sub></dt><dd>1,00 (q = 1)</dd></div>
+      <div><dt><span lang="tr">Faz başına sarım</span><span lang="en">Turns per phase</span></dt><dd>55 → 56</dd></div>
+      <div><dt>ψ<sub>f</sub></dt><dd>6,93 Wb</dd></div>
+      <div><dt><span lang="tr">Faz akımı (etkin)</span><span lang="en">Phase current (rms)</span></dt><dd>2,82 kA</dd></div>
+      <div><dt>L<sub>d</sub> = L<sub>q</sub>, R<sub>s</sub></dt><dd>0,82 mH, 4,1 mΩ</dd></div>
+      <div><dt><span lang="tr">Anmada verim</span><span lang="en">Efficiency at rated</span></dt><dd>95,9 %</dd></div>
+      <div><dt><span lang="tr">NdFeB kütlesi</span><span lang="en">NdFeB mass</span></dt><dd>1,6 t</dd></div>
+      <div><dt><span lang="tr">Eksenel makine (50 kW)</span><span lang="en">Axial machine (50 kW)</span></dt><dd>8,1 kN·m, 87 %</dd></div>
+    </dl>
+  </div>
+
+  <h2><span lang="tr">Rüzgârda neden KMSG?</span><span lang="en">Why a PMSG in wind?</span></h2>
+  <p lang="tr">Bir rüzgâr rotoru yavaş ve yüksek torklu döner: 3 MW türbinde 15 dev/dk’da 2 MN·m’ye yakın. Bu torku elektriğe çevirmenin iki yolu vardır. Dişli kutusu devri yükseltir ve küçük, hızlı bir generatör kullanılır; ya da generatör rotora doğrudan bağlanır ve torkun tamamını taşıyacak kadar büyük olur. Doğrudan sürüş dişli kutusunu, onun yağını ve arızalarını ortadan kaldırır; bedeli çapın (burada 5 m) ve aktif malzemenin (burada yaklaşık 18 t) büyümesidir.</p>
+  <p lang="en">A wind rotor turns slowly and with high torque: close to 2 MN·m at 15 rpm in the 3 MW turbine. There are two ways to turn that torque into electricity. A gearbox raises the speed and a small, fast generator is used; or the generator is coupled to the rotor directly and is made large enough to carry the whole torque. Direct drive removes the gearbox, its oil and its failures; the price is the growth of the diameter (here 5 m) and of the active material (here about 18 t).</p>
+  <p lang="tr">Rotor uyarısı mıknatıslarla yapılırsa uyartım akımı, kayar halka ve fırça gerekmez; rotorda bakır kaybı yoktur. Çift beslemeli asenkron generatörde (DFIG) ise stator şebekeye doğrudan bağlıdır ve manyetik akı şebekeden çekilen reaktif akımla kurulur; rotor devresi ancak kısmi güçlü bir dönüştürücü taşır. Tam dönüştürücülü KMSG’de bütün güç dönüştürücüden geçer. Reaktif güç açısından sonuç şudur: <b>makinenin şebekeden mıknatıslama akımına ihtiyacı yoktur</b>, akı mıknatıslardan gelir; şebeke tarafı dönüştürücü, makineden bağımsız olarak, kendi akım sınırı içinde istenen Q’yu üretir ya da çeker (Bölüm 5). Makinenin kendi reaktansının çektiği reaktif güç ise makine tarafı dönüştürücüden karşılanır ve şebekeyi hiç ilgilendirmez; bunu aşağıda hesaplıyoruz.</p>
+  <p lang="en">If the rotor excitation is made with magnets, no field current, slip rings or brushes are needed and there is no copper loss in the rotor. In a doubly-fed induction generator (DFIG) the stator is connected directly to the grid and the flux is set up by reactive current drawn from the grid; only the rotor circuit carries a partial-power converter. In a full-converter PMSG all the power goes through the converter. For reactive power the consequence is this: <b>the machine needs no magnetising current from the grid</b>, the flux comes from the magnets; the grid-side converter produces or absorbs Q independently of the machine, within its own current limit (chapter 5). The reactive power that the machine’s own reactance absorbs is supplied by the machine-side converter and does not concern the grid at all; we compute it below.</p>
+
+  <h2><span lang="tr">Nasıl çalışır?</span><span lang="en">How it works</span></h2>
+  <p lang="tr">Rotordaki \(2p\) mıknatıs kutbu hava aralığında, çevre boyunca değişen bir akı yoğunluğu \(B(\theta)\) kurar. Rotor döndükçe stator sargısının her sarımı bu alanı keser ve sarım uçlarında gerilim doğar. Bir kutup çifti geçtiğinde gerilim bir tam periyot yapar; bu yüzden elektriksel frekans mekanik devirle bağlıdır:</p>
+  <p lang="en">The \(2p\) magnet poles of the rotor set up a flux density \(B(\theta)\) that varies around the air gap. As the rotor turns, every turn of the stator winding cuts this field and a voltage appears at its terminals. One pole pair passing makes one full period of the voltage, so the electrical frequency is tied to the mechanical speed:</p>
+  <div class="eq">$$f = \frac{p\,n}{60},\qquad \omega_e = p\,\omega_m$$</div>
+  <p lang="tr">Burada \(p=48\), \(n=15\) dev/dk olduğundan \(f=12\) Hz bulunur; DESIGN dosyasındaki \(f_{\text{anma}}\) ile aynıdır. Düşük frekansın nedeni çok sayıda kutuptur: aynı frekansı 4 kutuplu bir makine 360 dev/dk’da verirdi. Kutup sayısını artırmak, hem frekansı hem de kutup adımını (dolayısıyla boyun yüksekliğini) belirler: \(\tau_p = \pi D_g/2p = 164\) mm.</p>
+  <p lang="en">With \(p=48\) and \(n=15\) rpm, \(f=12\) Hz, the same as \(f_{\text{rated}}\) in the DESIGN file. The low frequency is the result of the large number of poles: a 4-pole machine would give the same frequency at 360 rpm. The number of poles sets both the frequency and the pole pitch (and therefore the yoke height): \(\tau_p = \pi D_g/2p = 164\) mm.</p>
+
+  <h2><span lang="tr">Boyutlandırma: adım adım</span><span lang="en">Sizing, step by step</span></h2>
+  <h3><span lang="tr">1 · Tork ve teğetsel gerilim</span><span lang="en">1 · Torque and shear stress</span></h3>
+  <p lang="tr">Anma gücü \(P = 3\) MW, rotor açısal hızı \(\omega = 15\cdot 2\pi/60 = 1{,}571\) rad/s ve generatör verimi için varsayım \(\eta = 0{,}96\) ile mil torku</p>
+  <p lang="en">With rated power \(P = 3\) MW, rotor angular speed \(\omega = 15\cdot 2\pi/60 = 1.571\) rad/s and an assumed generator efficiency \(\eta = 0.96\), the shaft torque is</p>
+  <div class="eq">$$T = \frac{P}{\eta\,\omega} = \frac{3\times10^6}{0{,}96\cdot 1{,}571} = 1{,}99\ \text{MN·m}$$</div>
+  <p lang="tr">Hava aralığı yüzeyinde birim alana düşen teğetsel kuvvet (teğetsel gerilim) \(\sigma = T/(2\pi r^2 L)\) ile ölçülür; \(r = D_g/2 = 2{,}5\) m, \(L = 1{,}2\) m için \(\sigma = 42{,}2\) kPa çıkar. Hava soğutmalı mıknatıslı makinelerde yaygın aralık 25–60 kPa’dır (tipik); değer bu aralığın ortasında. Tork \(T \propto D_g^2 L\) ile ölçeklenir: çapı küçültüp boyu uzatmak da, tersi de aynı torku verebilir. Seçimi aktif malzemenin ve yapının kütlesi belirler.</p>
+  <p lang="en">The tangential force per unit area at the air-gap surface (shear stress) is \(\sigma = T/(2\pi r^2 L)\); with \(r = D_g/2 = 2.5\) m and \(L = 1.2\) m, \(\sigma = 42.2\) kPa. For air-cooled magnet machines the usual range is 25–60 kPa (typical); the value sits in the middle of that range. Torque scales with \(D_g^2 L\): a smaller diameter with a longer stack, or the reverse, gives the same torque. The mass of the active material and of the structure decides the choice.</p>
+
+  <h3><span lang="tr">2 · Hava aralığı alanı</span><span lang="en">2 · Air-gap field</span></h3>
+  <p lang="tr">Yüzeye monte, radyal mıknatıslı bir kutup için (demir her iki tarafta sonsuz geçirgen) düz tepe akı yoğunluğu mıknatıs kalınlığı \(h_m\), aralık \(g\), geri kazanım geçirgenliği \(\mu_r\) ve Carter katsayısı \(k_c\) ile</p>
+  <p lang="en">For a surface-mounted, radially magnetised pole (iron infinitely permeable on both sides) the flat-top flux density depends on the magnet thickness \(h_m\), the gap \(g\), the recoil permeability \(\mu_r\) and the Carter factor \(k_c\):</p>
+  <div class="eq">$$B_g = B_r\,\frac{h_m}{h_m + \mu_r k_c g},\qquad k_c=\frac{\tau_s}{\tau_s-\gamma g_t},\quad \gamma=\frac{(b_0/g_t)^2}{5+b_0/g_t},\quad g_t=g+\frac{h_m}{\mu_r}$$</div>
+  <p lang="tr">\(B_r = 1{,}20\) T, \(h_m = 15\) mm, \(g = 5\) mm, \(\mu_r = 1{,}05\) ve açık oluklarda \(k_c = 1{,}107\) ile \(B_g = 0{,}865\) T. Kare dalganın temel bileşeni, kutup yayı oranı \(\alpha = 0{,}75\) ile bir Fourier serisinden alınır; düzlemsel Laplace çözümü her harmonik için \(B_n = \tfrac{4}{n\pi}\sin(n\alpha\pi/2)\,B_r/D_n\) verir, \(D_n = \cosh(k g_e) + \mu_r \sinh(k g_e)\coth(k h_m)\), \(k = n\pi/\tau_p\), \(g_e = k_c g\):</p>
+  <p lang="en">With \(B_r = 1.20\) T, \(h_m = 15\) mm, \(g = 5\) mm, \(\mu_r = 1.05\) and open slots, \(k_c = 1.107\) and \(B_g = 0.865\) T. The fundamental of the square-ish wave, with pole-arc fraction \(\alpha = 0.75\), comes from a Fourier series; the planar Laplace solution gives for every harmonic \(B_n = \tfrac{4}{n\pi}\sin(n\alpha\pi/2)\,B_r/D_n\), \(D_n = \cosh(k g_e) + \mu_r \sinh(k g_e)\coth(k h_m)\), \(k = n\pi/\tau_p\), \(g_e = k_c g\):</p>
+  <div class="eq">$$B_1 = \frac{4}{\pi}\sin\!\frac{\alpha\pi}{2}\,\frac{B_r}{D_1} = 1{,}005\ \text{T},\qquad \Phi_1 = \frac{2}{\pi}B_1\,\tau_p L = 0{,}1256\ \text{Wb}$$</div>
+  <p lang="tr">Temel bileşen düz tepe değerinden büyüktür (\(4\sin(67{,}5^\circ)/\pi = 1{,}18\) çarpanı). Kaçak akı ve kenar etkisi katsayısı kullanmadık; iki boyutlu sonlu eleman çözümleri genellikle birkaç yüzde daha düşük verir (tipik). Python doğrulaması \(B_1\) ve \(\Phi_1\)’i sayısal integralle aynı buluyor (dogrulama/pmsg.py).</p>
+  <p lang="en">The fundamental is larger than the flat-top value (the factor \(4\sin(67.5^\circ)/\pi = 1.18\)). We use no leakage or fringing factor; two-dimensional finite-element solutions usually come out a few per cent lower (typical). The Python check reproduces \(B_1\) and \(\Phi_1\) by numerical integration (dogrulama/pmsg.py).</p>
+
+  <h3><span lang="tr">3 · Sargı faktörü</span><span lang="en">3 · Winding factor</span></h3>
+  <p lang="tr">Oluk sayısı \(Q = 288\), kutup sayısı \(2p = 96\) için kutup ve faz başına oluk \(q = Q/(2p\,m) = 1\). Bobin açıklığı 3 oluk (tam adım), dağıtım faktörü \(k_d = 1\) ve \(k_p = 1\): \(k_w = 1{,}000\). Bu, en yüksek EMK’yı veren sargıdır; bedeli, tek oluklu bölgede bobin kenarlarının üst üste binmesi ve uç sargıların uzun olmasıdır. Sargı ayrıntısı aşağıdaki “Sargı” bölümünde.</p>
+  <p lang="en">With \(Q = 288\) slots and \(2p = 96\) poles, the slots per pole and phase are \(q = Q/(2p\,m) = 1\). The coil span is 3 slots (full pitch), \(k_d = 1\) and \(k_p = 1\): \(k_w = 1.000\). This gives the largest EMF per turn; the price is the overlapping end windings and their length. The winding is detailed in the “Winding” section below.</p>
+
+  <h3><span lang="tr">4 · Sarım sayısı ve gerilim</span><span lang="en">4 · Turns and voltage</span></h3>
+  <p lang="tr">Faz başına seri sarım \(N\), faz akısı \(\psi_f = N k_w \Phi_1\) olur ve etkin faz EMK’sı \(E = \omega_e\psi_f/\sqrt2\) (\(= 4{,}44\,f N k_w \Phi_1\) ile aynı). Terminal gerilimi \(V_{LL} = 690\) V isteniyor. \(i_d = 0\) denetiminde akım EMK ile aynı fazdadır ve reaktans düşümü gerilimi <i>yükseltir</i>:</p>
+  <p lang="en">The series turns per phase \(N\) give the phase flux linkage \(\psi_f = N k_w \Phi_1\) and the rms phase EMF \(E = \omega_e\psi_f/\sqrt2\) (the same as \(4.44\,f N k_w \Phi_1\)). The terminal voltage is to be \(V_{LL} = 690\) V. With \(i_d = 0\) the current is in phase with the EMF and the reactance drop <i>raises</i> the voltage:</p>
+  <div class="eq">$$V^2 = (E - R_s I)^2 + (X_d I)^2,\qquad V = \frac{690}{\sqrt3} = 398{,}4\ \text{V}$$</div>
+  <p lang="tr">\(X_d\) ve \(R_s\) da \(N\)’e bağlı olduğundan \(N\) yinelemeyle bulunur (lib/physics/pmsg.js): \(N = 55{,}2\) sarım, \(\psi_f = 6{,}93\) Wb, \(E = 370\) V. Gerçekleştirilebilir sargı: 96 bobinin her biri 7 sarımlı ve 12 paralel kol ile \(N = 56\) (bu sayı yalnızca rapor içindir; fizik sürekli \(N\) ile çalışır). Anma torkunda \(i_q = T/(1{,}5\,p\,\psi_f)\) = 3,99 kA tepe, yani faz akımı \(I = 2{,}82\) kA (etkin).</p>
+  <p lang="en">\(X_d\) and \(R_s\) also depend on \(N\), so \(N\) is found by iteration (lib/physics/pmsg.js): \(N = 55.2\) turns, \(\psi_f = 6.93\) Wb, \(E = 370\) V. A realisable winding: 96 coils of 7 turns each with 12 parallel paths gives \(N = 56\) (this number is for the report only; the physics runs with continuous \(N\)). At rated torque \(i_q = T/(1.5\,p\,\psi_f)\) = 3.99 kA peak, i.e. a phase current \(I = 2.82\) kA rms.</p>
+
+  <h3><span lang="tr">5 · Oluk, diş ve boyun</span><span lang="en">5 · Slot, tooth and yoke</span></h3>
+  <p lang="tr">Diş genişliği diş akı yoğunluğunu (burada 1,7 T, tipik) sınırlar: \(b_t = \tau_s B_g/(k_{Fe}B_t) = 29\) mm, \(\tau_s = 54{,}5\) mm, açık oluk \(b_s = 25\) mm. Bakır kesiti akım yoğunluğundan gelir (hava soğutmalı için tipik 3–4 A/mm²; burada 3,0): oluk alanı \(A_s = 6NI/(J k_{f} Q) = 2400\) mm², doluluk \(k_f = 0{,}45\) (tipik) ile oluk derinliği \(h_s = A_s/b_s + 10\) mm = 105 mm. Stator boynu \(h_y = \Phi_1/(2B_y L k_{Fe}) = 37\) mm (\(B_y = 1{,}5\) T, tipik). Böylece stator, oluk dibi çapı 4,79 m ve iç çapı 4,72 m olan bir halkadır; aktif kütleler: dişler 7,7 t, boyun 4,8 t, bakır 4,1 t, mıknatıs 1,6 t.</p>
+  <p lang="en">The tooth width limits the tooth flux density (here 1.7 T, typical): \(b_t = \tau_s B_g/(k_{Fe}B_t) = 29\) mm with \(\tau_s = 54.5\) mm, an open slot \(b_s = 25\) mm. The copper cross-section comes from the current density (typical 3–4 A/mm² for air cooling; here 3.0): slot area \(A_s = 6NI/(J k_{f} Q) = 2400\) mm², with fill factor \(k_f = 0.45\) (typical) a slot depth \(h_s = A_s/b_s + 10\) mm = 105 mm. The stator yoke is \(h_y = \Phi_1/(2B_y L k_{Fe}) = 37\) mm (\(B_y = 1.5\) T, typical). Active masses: teeth 7.7 t, yoke 4.8 t, copper 4.1 t, magnets 1.6 t.</p>
+
+  <h3><span lang="tr">6 · Endüktans ve direnç</span><span lang="en">6 · Inductance and resistance</span></h3>
+  <p lang="tr">Mıknatıslanma endüktansı (üç faz, dengeli) \(L_m = \dfrac{6\mu_0 r L (N k_w)^2}{\pi p^2 g_e}\), \(g_e = k_c g + h_m/\mu_r = 19{,}8\) mm; oluk kaçağı \(L_{\sigma s} = 12\mu_0 L N^2 \lambda_u/Q\), \(\lambda_u = h_s/3b_s\), uç sargı için %30 eklenerek (tipik, kaba). Sonuç \(L_d = L_q = L_m + L_{\sigma} = 0{,}48 + 0{,}34 = 0{,}82\) mH; \(X_d = \omega_e L_d = 0{,}062\) Ω; \(X_dI/V = 0{,}44\) (taban empedans \(V_{LL}^2/S = 0{,}159\) Ω’a göre 0,39 pu). Yüzeye monte mıknatısta \(L_d \approx L_q\) (mıknatıs havaya yakın geçirgenlikte). Direnç \(R_s = \rho_{120}\,l_t N J/I = 4{,}1\) mΩ (120 °C’de), 2,9 m ortalama sarım uzunluğu için.</p>
+  <p lang="en">The magnetising inductance (three phase, balanced) is \(L_m = \dfrac{6\mu_0 r L (N k_w)^2}{\pi p^2 g_e}\), \(g_e = k_c g + h_m/\mu_r = 19.8\) mm; the slot leakage is \(L_{\sigma s} = 12\mu_0 L N^2 \lambda_u/Q\), \(\lambda_u = h_s/3b_s\), with 30 % added for the end winding (typical, rough). The result is \(L_d = L_q = L_m + L_{\sigma} = 0.48 + 0.34 = 0.82\) mH; \(X_d = \omega_e L_d = 0.062\) Ω; \(X_dI/V = 0.44\) (0.39 pu on the base impedance \(V_{LL}^2/S = 0.159\) Ω). For surface-mounted magnets \(L_d \approx L_q\) (the magnet has a permeability close to air). The resistance is \(R_s = \rho_{120}\,l_t N J/I = 4.1\) mΩ at 120 °C, for a mean turn length of 2.9 m.</p>
+  <p class="note" lang="tr">DESIGN dosyasında yer tutucu olarak \(L_d = L_q = 1{,}9\) mH ve \(R_s = 1{,}4\) mΩ yazılıdır; burada türetilen değerler 0,82 mH ve 4,1 mΩ’dur. Sonraki bölümler denetleyici kazançlarını türetilen değerlerden hesaplamalıdır; fark ve gerekçe teslim notunda belirtilmiştir.</p>
+  <p class="note" lang="en">The DESIGN file carries placeholders \(L_d = L_q = 1.9\) mH and \(R_s = 1.4\) mΩ; the values derived here are 0.82 mH and 4.1 mΩ. The later chapters should compute controller gains from the derived values; the difference and the reasoning are reported in the hand-over note.</p>
+
+  <div data-sim="pmsg-design"></div>
+  <div data-model="pmsg-radial" data-listen="pmsg-params" class="bleed"></div>
+
+  <h2><span lang="tr">Sargı</span><span lang="en">The winding</span></h2>
+  <p lang="tr">Her oluk elektriksel açıda \(\alpha_u = 2\pi p/Q\) kadar ilerleyen bir EMK vektörü taşır. <i>Oluk yıldızı</i> bu \(Q\) vektörü gösterir; vektörler \(60^\circ\)’lik altı kuşağa ayrılır ve kuşaklar sırayla \(A^+,\ C^-,\ B^+,\ A^-,\ C^+,\ B^-\) fazlarına atanır. Çift katmanlı sargıda bir bobin üst katmanda \(i\)’inci olukta, alt katmanda \(i+y\)’inci olukta yatar. A fazının sargı faktörü bobin EMK’larının doğrudan fazör toplamıdır:</p>
+  <p lang="en">Every slot carries an EMF vector advanced by the electrical angle \(\alpha_u = 2\pi p/Q\). The <i>star of slots</i> shows these \(Q\) vectors; they are divided into six \(60^\circ\) belts that are assigned in turn to \(A^+,\ C^-,\ B^+,\ A^-,\ C^+,\ B^-\). In a double-layer winding a coil lies in slot \(i\) in the top layer and in slot \(i+y\) in the bottom layer. The winding factor of phase A is the direct phasor sum of the coil EMFs:</p>
+  <div class="eq">$$k_{w,h}=\frac{\Big|\sum_{\text{coils of A}} s_i\left(e^{jh\theta_i}-e^{jh\theta_{i+y}}\right)\Big|}{2\,n_A},\qquad \theta_i=\frac{2\pi p\,i}{Q}$$</div>
+  <p lang="tr">Tam sayılı \(q\) için bu, \(k_w = k_d k_p\), \(k_d = \sin(\pi/6)/(q\sin(\pi/6q))\), \(k_p = \sin(\tfrac{\pi}{2}\,y/\tau_u)\) ile aynıdır; kesirli \(q\) için de çalışır. Dengeli bir üç faz sargısı için \(Q/(3\gcd(Q,p))\) tamsayı olmalıdır; tasarımcı bunu denetler ve sargı dengesizse uyarır. Doğrulama: 12/10 ve 12/14 için 0,933; 9/8 için 0,945; 12/8 için 0,866; 288/96 için tam adımda 1,000 ve 2/3 adımda 0,866 (Python’da bobin akısının sayısal integrali ile de aynı).</p>
+  <p lang="en">For integer \(q\) this equals \(k_w = k_d k_p\), \(k_d = \sin(\pi/6)/(q\sin(\pi/6q))\), \(k_p = \sin(\tfrac{\pi}{2}\,y/\tau_u)\); it also works for fractional \(q\). A balanced three-phase winding requires \(Q/(3\gcd(Q,p))\) to be an integer; the designer checks this and warns if the winding is unbalanced. Check values: 0.933 for 12/10 and 12/14; 0.945 for 9/8; 0.866 for 12/8; 1.000 for 288/96 at full pitch and 0.866 at 2/3 pitch (also reproduced in Python by numerically integrating the coil flux).</p>
+  <p lang="tr">Kesirli oluklu (örneğin \(q = 1/2\) ya da \(2/5\)) diş sargıları uç sargıyı kısaltır, bakır kaybını azaltır ve vuruntuyu düşürür; bedeli, \(k_w\)’nin 0,93 dolayında kalması ve uzay harmoniklerinin (alt harmonikler dâhil) çoğalmasıdır, bu da rotorda daha fazla girdap kaybı demektir. Bu dosyanın tasarımı (\(q=1\)) harmonik bakımından temiz, ama uç sargısı uzun ve vuruntusu yüksek olan seçimdir.</p>
+  <p lang="en">Fractional-slot tooth-coil windings (for example \(q = 1/2\) or \(2/5\)) shorten the end winding, lower the copper loss and reduce cogging; the price is a \(k_w\) of about 0.93 and more space harmonics (including sub-harmonics), which means more eddy loss in the rotor. The design of this file (\(q=1\)) is clean in harmonics but has long end windings and high cogging.</p>
+
+  <h2><span lang="tr">Manyetik alan ve vuruntu</span><span lang="en">Magnetic field and cogging</span></h2>
+  <p lang="tr">Alan iki yoldan hesaplanır. Hava aralığı eğrileri çözümseldir: oluksuz alan Fourier serisinden, oluk etkisi bağıl permeanstan gelir. Bağıl permeans oluk ağzında kosinüs biçimli bir çukurdur; çukurun alanı Carter katsayısı ile belirlenir (ortalama permeans \(1/k_c\) olur; test ediliyor). Kesit çizimi ise gerçek diş–oluk geometrisinde skaler potansiyel için \(\nabla\cdot(\mu\nabla\varphi) = \nabla\cdot\mathbf B_r\) denkleminin sonlu fark çözümüdür; \(\mathbf B\) hücre yüzey akılarından, akı fonksiyonu \(A_z\) bu akıların toplamından elde edilir ve çizgiler onun eş eğrileridir. Oluksuz durumda sonlu fark ile çözümsel seri arasındaki fark tepe değerin %1,2’si (rms).</p>
+  <p lang="en">The field is computed in two ways. The air-gap curves are analytical: the slotless field from the Fourier series, the slot effect from a relative permeance. The relative permeance is a cosine-shaped dip at each slot opening, its area fixed by the Carter factor (the mean permeance is \(1/k_c\); this is tested). The cross-section picture is the finite-difference solution of \(\nabla\cdot(\mu\nabla\varphi) = \nabla\cdot\mathbf B_r\) for the scalar potential on the true tooth–slot geometry; \(\mathbf B\) comes from the cell-face fluxes, the flux function \(A_z\) from their sums, and the lines are its contours. For the slotless case the finite-difference and analytical series differ by 1.2 % of the peak (rms).</p>
+  <div class="eq">$$W(x_r)=\frac{L\,g_t}{2\mu_0}\int B_{pm}^2(x-x_r)\,\lambda^2(x)\,dx,\qquad T_{\text{cog}}=-\frac{p}{n_{\text{pairs}}}\,r\,\frac{dW}{dx_r}$$</div>
+  <p lang="tr">Vuruntu torku enerji yöntemiyle, rotor konumuna göre \(-dW/d\theta\) olarak bulunur. Vuruntunun temel periyodu, kutup çifti başına \(\mathrm{lcm}(Q_{pp},2)\) tanedir (\(Q_{pp}\): kutup çifti başına oluk): 6 oluk/çiftte 6, 9 oluk/çiftte 18 periyot. Periyot sayısı arttıkça tepe torku düşer; EKOK kuralı budur. Mıknatıs yayı oluk adımının tam katına yakın olduğunda (burada 2 adım = 2/3 kutup adımı) vuruntu belirgin biçimde düşer. Simülasyonda yay oranı 0,7 dolayına geldiğinde tepe değer 118’den yaklaşık 20 kN·m’ye iner (tam 2/3’te değil: kenar etkisi mıknatısı etkin olarak genişletir). Kutup çifti başına 7 ya da 9 oluklu bir tasarım, aynı makinede vuruntuyu 18–36 kat azaltır (permeans modeli).</p>
+  <p lang="en">The cogging torque follows from the energy method, as \(-dW/d\theta\) with respect to rotor position. The fundamental cogging period occurs \(\mathrm{lcm}(Q_{pp},2)\) times per pole pair (\(Q_{pp}\): slots per pole pair): 6 for 6 slots per pair, 18 for 9 slots per pair. As the number of periods grows the peak torque falls; this is the LCM rule. When the magnet arc is close to an integer number of slot pitches (here 2 pitches = 2/3 of the pole pitch) the cogging falls markedly. In the simulation the peak falls from 118 to about 20 kN·m as the arc fraction approaches 0.7 (not exactly at 2/3: fringing makes the magnet effectively wider). A design with 7 or 9 slots per pole pair reduces cogging 18 to 36 times in the same machine (permeance model).</p>
+  <p lang="tr">Doğruluk konusunda dürüst olalım: tasarım noktasında permeans modeli 118 kN·m (anma torkunun %5,9’u), sonlu farkta hava aralığı ortasındaki Maxwell gerilmesinden 181 kN·m (genlik) çıkıyor; oran 0,65’tir. Model eleme tahmini içindir; en az 2 katlık hata payı vardır. Bu düzeyde vuruntu eğik oluk ya da eğik mıknatısla, kesirli oluk seçimiyle ya da yay oranının ayarıyla düşürülür; doğrudan sürüşlü büyük makinelerde bunlardan biri her zaman kullanılır.</p>
+  <p lang="en">Let us be honest about accuracy: at the design point the permeance model gives 118 kN·m (5.9 % of rated torque), while the Maxwell stress on the mid-gap line of the finite-difference solution gives 181 kN·m (amplitude); the ratio is 0.65. The model is a screening estimate with at least a factor-2 error margin. A cogging level like this is reduced by skewed slots or magnets, by choosing a fractional slot count, or by tuning the arc; large direct-drive machines always use one of them.</p>
+  <div data-sim="field"></div>
+
+  <h2><span lang="tr">Kayıplar ve verim</span><span lang="en">Losses and efficiency</span></h2>
+  <p lang="tr">Anma noktasında kayıplar (tipik katsayılarla):</p>
+  <p lang="en">Losses at the rated point (with typical coefficients):</p>
+  <table class="t">
+    <tr><th><span lang="tr">Kayıp</span><span lang="en">Loss</span></th><th><span lang="tr">Model</span><span lang="en">Model</span></th><th><span lang="tr">Anmada</span><span lang="en">At rated</span></th></tr>
+    <tr><td><span lang="tr">Bakır</span><span lang="en">Copper</span></td><td>\(3R_sI^2\)</td><td class="n">97,8 kW</td></tr>
+    <tr><td><span lang="tr">Demir (diş + boyun)</span><span lang="en">Iron (teeth + yoke)</span></td><td>\(k_h f B^2 + k_e f^2 B^2\), 0,5 mm M270-sınıfı: 50 Hz, 1,5 T’da 2,7 W/kg (tipik); yapım katsayısı 1,4</td><td class="n">9,8 kW</td></tr>
+    <tr><td><span lang="tr">Mıknatıs girdabı</span><span lang="en">Magnet eddy</span></td><td>\(\sigma(\pi f_s d B_{rip})^2/6\), 30 mm dilim, oluk frekansı \(Qn/60 = 72\) Hz</td><td class="n">0,1 kW</td></tr>
+    <tr><td><span lang="tr">Sürtünme/vantilasyon</span><span lang="en">Friction/windage</span></td><td><span lang="tr">anma gücünün %0,2’si (tipik; ana yatak dâhil değil)</span><span lang="en">0.2 % of rated power (typical; main bearing not included)</span></td><td class="n">6,0 kW</td></tr>
+    <tr><td><span lang="tr">Ek yük kaybı</span><span lang="en">Stray load</span></td><td><span lang="tr">anma gücünün %0,5’i (tipik), \(I^2\) ile</span><span lang="en">0.5 % of rated power (typical), scaling with \(I^2\)</span></td><td class="n">15,0 kW</td></tr>
+    <tr><td><b><span lang="tr">Toplam</span><span lang="en">Total</span></b></td><td></td><td class="n"><b>128,7 kW</b></td></tr>
+  </table>
+  <p lang="tr">Verim \(\eta = (P_{mil} - P_{kayıp})/P_{mil} = 95{,}9\ \%\); varsayılan 0,96 ile tutarlı. Bakır kaybı %76; \(J\) = 3 A/mm²’den 2,5’e inerse bakır kaybı yaklaşık 68 kW’a düşer, bakır kütlesi artar. Verim haritası hızla ve torkla değişir: demir kaybı hızla, bakır kaybı akımın karesiyle artar. MPPT altında tork \(\propto n^2\) olduğundan makine kısmi yükte kısmi hızda çalışır ve verimi yaklaşık %96 dolayında kalır (örneğin %25 torkta 7,5 dev/dk: %96,4). Frekansı düşük olduğu için demir kaybı küçüktür; verimi belirleyen bakırdır.</p>
+  <p lang="en">The efficiency is \(\eta = (P_{shaft} - P_{loss})/P_{shaft} = 95.9\ \%\), consistent with the assumed 0.96. Copper is 76 % of the loss; if \(J\) falls from 3 to 2.5 A/mm² the copper loss drops to about 68 kW and the copper mass rises. The efficiency map varies with speed and torque: the iron loss grows with speed and the copper loss with the square of the current. Under MPPT the torque is \(\propto n^2\), so the machine works at part load and part speed with an efficiency that stays near 96 % (for example 96.4 % at 25 % torque and 7.5 rpm). The frequency is low, so the iron loss is small; copper decides the efficiency.</p>
+
+  <h2><span lang="tr">dq modeli ve kararlı hâl</span><span lang="en">The dq model and the steady state</span></h2>
+  <p lang="tr">Rotor akısına (d ekseni) bağlı döner eksen takımında, motor işaret kuralıyla ve genlik değişmez dönüşümle (tepe değerler):</p>
+  <p lang="en">In the rotating frame tied to the rotor flux (d axis), with the motor sign convention and the amplitude-invariant transformation (peak values):</p>
+  <div class="eq">$$v_d = R_s i_d + L_d\frac{di_d}{dt} - \omega_e L_q i_q,\qquad v_q = R_s i_q + L_q\frac{di_q}{dt} + \omega_e L_d i_d + \omega_e\psi_f$$
+  $$\psi_d = L_d i_d + \psi_f,\quad \psi_q = L_q i_q,\qquad T_e = \tfrac32\,p\left[\psi_f i_q + (L_d - L_q)\,i_d i_q\right]$$</div>
+  <p lang="tr">Generatör çalışmasında \(i_q<0\) ve \(T_e<0\)’dır. Yüzeye monte makinede \(L_d = L_q\), tork yalnızca \(i_q\) ile ayarlanır; \(i_d\) tork üretmez, ancak terminal gerilimini ve reaktif gücü değiştirir. Kararlı hâlde türevler sıfırdır ve güçler \(P_g = -\tfrac32(v_d i_d + v_q i_q)\), \(Q_g = -\tfrac32(v_q i_d - v_d i_q)\) olur (\(Q_g>0\): makine endüktif güç verir). Dönüştürücü tasarımı için iki denetim önemlidir:</p>
+  <p lang="en">In generator operation \(i_q<0\) and \(T_e<0\). In a surface-mounted machine \(L_d = L_q\), torque is set by \(i_q\) alone; \(i_d\) produces no torque but changes the terminal voltage and the reactive power. In the steady state the derivatives vanish and the powers are \(P_g = -\tfrac32(v_d i_d + v_q i_q)\), \(Q_g = -\tfrac32(v_q i_d - v_d i_q)\) (\(Q_g>0\): the machine delivers inductive power). Two controls matter for the converter design:</p>
+  <p lang="tr"><b>\(i_d = 0\)</b> (birim amper başına en çok tork, en az bakır). Fazör: \(V = E - R_s I - jX_d I\), akım EMK ile aynı fazda; terminal gerilimi \(E\)’den büyüktür (\(V=398\) V, \(E=370\) V), yük açısı \(\delta = 26^\circ\), terminal güç katsayısı 0,899. Makine terminalinde \(Q_g = -3X_dI^2 = -1{,}48\) Mvar, yani 3,03 MW’a karşılık 1,48 Mvar çeker: makine tarafı dönüştürücünün görünür gücü \(S = \sqrt{P^2+Q^2} = 3{,}37\) MVA olmalıdır. Bu reaktif güç <i>makinenin kendi reaktansının</i> çektiğidir; DA baradan sonra şebeke tarafı dönüştürücü bununla ilgilenmez.</p>
+  <p lang="en"><b>\(i_d = 0\)</b> (most torque per ampere, least copper). Phasor: \(V = E - R_s I - jX_d I\), current in phase with the EMF; the terminal voltage is larger than \(E\) (\(V=398\) V, \(E=370\) V), load angle \(\delta = 26^\circ\), terminal power factor 0.899. At the machine terminals \(Q_g = -3X_dI^2 = -1.48\) Mvar, i.e. it draws 1.48 Mvar for 3.03 MW: the apparent power of the machine-side converter must be \(S = \sqrt{P^2+Q^2} = 3.37\) MVA. This reactive power is drawn by <i>the machine’s own reactance</i>; beyond the DC link the grid-side converter has nothing to do with it.</p>
+  <p lang="tr"><b>Birim güç katsayısı</b> (terminalde \(Q_g=0\)). \(Q_g=0\) koşulunda \(R_s\) düşer ve \(L_d i_d^2 + \psi_f i_d + L_q i_q^2 = 0\) kalır. Çözüm \(i_d = -2\,L_q i_q^2/(\psi_f + \sqrt{\psi_f^2 - 4L_dL_q i_q^2})\) negatiftir (alan zayıflatma) ve ancak \(X_dI \le E/2\) iken vardır; bizim makinede anma torkunda sınırın hemen altındadır (\(4L_dL_qi_q^2/\psi_f^2 = 0{,}90\)). Aynı sargıda \(i_d = -2{,}85\) kA gerekir; akım 3,47 kA’ya çıkar, verim 94,0 %’a düşer ve terminal gerilimi 496 V’a iner. Bu yüzden büyük makinelerde \(i_d = 0\) tercih edilir; şebekeye verilen reaktif gücü şebeke tarafı dönüştürücü yönetir.</p>
+  <p lang="en"><b>Unity power factor</b> (\(Q_g=0\) at the terminals). The condition reduces to \(L_d i_d^2 + \psi_f i_d + L_q i_q^2 = 0\); \(R_s\) drops out. The solution \(i_d = -2\,L_q i_q^2/(\psi_f + \sqrt{\psi_f^2 - 4L_dL_q i_q^2})\) is negative (field weakening) and exists only when \(X_dI \le E/2\); in our machine at rated torque it is just inside the limit (\(4L_dL_qi_q^2/\psi_f^2 = 0.90\)). With the same winding it needs \(i_d = -2.85\) kA; the current rises to 3.47 kA, the efficiency falls to 94.0 % and the terminal voltage falls to 496 V. That is why \(i_d = 0\) is preferred in large machines; the reactive power is managed by the grid-side converter.</p>
+  <p lang="tr">Kutup tarafı için başka bir kısıt demıknatıslanmadır: üç faz kısa devrede \(I_{sc} = \psi_f/L_d\) anma akımının 2,11 katıdır (\(R_s\) ihmal). Bu akımın d eksenindeki MMF’si mıknatıs akı yoğunluğunu 120 °C’de \(B_{\min} = (B_r h_m/\mu_r - \mu_0 F_d)/(k_cg + h_m/\mu_r) = 0{,}17\) T’ya indirir. Aşağıdaki “Mıknatıslar” bölümünde diz noktasıyla karşılaştırılır.</p>
+  <p lang="en">The other constraint on the rotor side is demagnetisation: in a three-phase short circuit \(I_{sc} = \psi_f/L_d\) is 2.11 times rated current (\(R_s\) neglected). The d-axis MMF of this current reduces the magnet flux density at 120 °C to \(B_{\min} = (B_r h_m/\mu_r - \mu_0 F_d)/(k_cg + h_m/\mu_r) = 0.17\) T. It is compared with the knee in the “Magnets” section below.</p>
+
+  <h2><span lang="tr">Radyal ve eksenel akı</span><span lang="en">Radial versus axial flux</span></h2>
+  <p lang="tr">50 kW’lık dikey eksenli türbin 67 dev/dk’da döner ve 32 kutuplu, çift rotorlu, çekirdeksiz statorlu bir eksenel akılı makine kullanır (DESIGN.pmsgA). Akı iki rotor diski arasında eksenel geçer; stator, mıknatıslar arasındaki boşlukta duran, demirsiz bir bobin halkasıdır. Demir olmadığı için vuruntu torku yoktur, stator demir kaybı yoktur ve endüktans küçüktür; mıknatıslar arasındaki mıknatıssal aralık ise bobin kalınlığını da içerdiğinden büyüktür ve akı yoğunluğu düşer.</p>
+  <p lang="en">The 50 kW vertical-axis turbine turns at 67 rpm and uses a 32-pole, double-rotor, coreless-stator axial-flux machine (DESIGN.pmsgA). The flux crosses axially between two rotor discs; the stator is an ironless ring of coils standing in the space between the magnets. There is no iron, so there is no cogging torque, no stator iron loss and the inductance is small; but the magnetic gap between the magnets includes the thickness of the winding and is therefore large, which lowers the flux density.</p>
+  <p lang="tr">Boyutlandırma ortalama yarıçapta yapılır: \(r_m = (D_o+D_i)/4 = 0{,}56\) m, kutup alanı \(A_p = \pi(D_o^2-D_i^2)/(4\cdot 2p)\) = 0,0308 m². Simetri nedeniyle orta düzlem eş potansiyeldir, bu yüzden radyal makinenin hava aralığı formülü \(g \to g_t/2\) ile aynen kullanılır (\(g_t\): bobin kalınlığı + iki boşluk). Sarım sayısı ve bobin kalınlığı birbirine bağlıdır (kalın bobin → akı düşer → daha çok sarım → daha kalın bobin) ve yinelemeyle çözülür.</p>
+  <p lang="en">The sizing is done at the mean radius: \(r_m = (D_o+D_i)/4 = 0.56\) m, pole area \(A_p = \pi(D_o^2-D_i^2)/(4\cdot 2p)\) = 0.0308 m². By symmetry the mid-plane is an equipotential, so the air-gap formula of the radial machine is used as it is with \(g \to g_t/2\) (\(g_t\): winding thickness + two clearances). The number of turns and the winding thickness depend on each other (thick winding → lower flux → more turns → thicker winding) and are solved by iteration.</p>
+  <p lang="tr"><b>İç/dış çap oranı.</b> Verilen \(D_o\) için tork yaklaşık \(T \propto r_m\cdot A_{disc}\cdot\sigma(r)\) ile ölçeklenir. Doğrusal akım yoğunluğu iç yarıçaptaki oluk/bobin genişliğiyle sınırlıysa \(K(r) = K_i\,r_i/r\) olur ve \(dT \propto r^2\,K(r)\,dr\) integrali \(T \propto x(1-x^2)\), \(x = D_i/D_o\) verir; maksimum \(1-3x^2 = 0\), yani \(x = 1/\sqrt3 = 0{,}577\)’dedir. DESIGN’daki \(x = 0{,}60\), optimumun %99,8’idir.</p>
+  <p lang="en"><b>Inner/outer diameter ratio.</b> For a given \(D_o\), torque scales as \(T \propto r_m\cdot A_{disc}\cdot\sigma(r)\). If the linear current density is limited by the winding width at the inner radius, \(K(r) = K_i\,r_i/r\) and the integral \(dT \propto r^2\,K(r)\,dr\) gives \(T \propto x(1-x^2)\), \(x = D_i/D_o\); the maximum is at \(1-3x^2 = 0\), i.e. \(x = 1/\sqrt3 = 0.577\). The \(x = 0.60\) of DESIGN reaches 99.8 % of the optimum.</p>
+  <div data-model="pmsg-axial" class="bleed"></div>
+  <table class="t">
+    <tr><th></th><th><span lang="tr">Radyal, dış rotor (3 MW)</span><span lang="en">Radial, outer rotor (3 MW)</span></th><th><span lang="tr">Eksenel, çekirdeksiz (50 kW)</span><span lang="en">Axial, coreless (50 kW)</span></th></tr>
+    <tr><td><span lang="tr">Devir, kutup, frekans</span><span lang="en">Speed, poles, frequency</span></td><td class="n">15 rpm, 96, 12 Hz</td><td class="n">67 rpm, 32, 17,9 Hz</td></tr>
+    <tr><td><span lang="tr">Anma torku</span><span lang="en">Rated torque</span></td><td class="n">1,99 MN·m</td><td class="n">8,10 kN·m</td></tr>
+    <tr><td><span lang="tr">Teğetsel gerilim</span><span lang="en">Shear stress</span></td><td class="n">42,2 kPa</td><td class="n">14,7 kPa</td></tr>
+    <tr><td><span lang="tr">Temel akı yoğunluğu B₁</span><span lang="en">Fundamental flux density B₁</span></td><td class="n">1,01 T</td><td class="n">0,53 T</td></tr>
+    <tr><td><span lang="tr">Sargı faktörü</span><span lang="en">Winding factor</span></td><td class="n">1,000</td><td class="n">0,866 (24/32)</td></tr>
+    <tr><td><span lang="tr">Faz başına sarım, akım</span><span lang="en">Turns per phase, current</span></td><td class="n">55; 2,82 kA</td><td class="n">364; 72,9 A</td></tr>
+    <tr><td>X<sub>d</sub> (pu), R<sub>s</sub> (pu)</td><td class="n">0,44; 0,029</td><td class="n">0,096; 0,129</td></tr>
+    <tr><td><span lang="tr">Bobin / mıknatıs aralığı</span><span lang="en">Winding / magnetic gap</span></td><td class="n">5 mm gap + 15 mm magnet</td><td class="n">≈ 28 mm winding + 2×12 mm magnet</td></tr>
+    <tr><td><span lang="tr">Vuruntu torku</span><span lang="en">Cogging torque</span></td><td><span lang="tr">var (eleme tahmini %5,9)</span><span lang="en">present (screening estimate 5.9 %)</span></td><td><span lang="tr">yok (demirsiz stator)</span><span lang="en">none (ironless stator)</span></td></tr>
+    <tr><td><span lang="tr">Verim (anmada)</span><span lang="en">Efficiency (rated)</span></td><td class="n">95,9 %</td><td class="n">86,9 %</td></tr>
+    <tr><td><span lang="tr">Mıknatıs kütlesi</span><span lang="en">Magnet mass</span></td><td class="n">1,60 t</td><td class="n">124 kg</td></tr>
+    <tr><td><span lang="tr">Mıknatıs kütlesi / tork</span><span lang="en">Magnet mass per torque</span></td><td class="n">0,80 kg/kN·m</td><td class="n">15,3 kg/kN·m</td></tr>
+  </table>
+  <p lang="tr">Eksenel makinenin 50 kW’taki verimi (%86,9) bakır kaybından gelir (bobin kalınlığı büyük, akım yoğunluğu 4 A/mm²). Bu, DESIGN’daki verim değeri 0,88 ile (generatör ve dönüştürücü birlikte) tutarlı değildir: yalnız generatör \(\approx 0{,}87\) ve dönüştürücü eklenince \(\approx 0{,}85\) olur. Mıknatıs kalınlığını 12’den 20 mm’ye çıkarmak verimi yaklaşık \(\%90\)’a taşır ve mıknatıs kütlesini 124’ten 207 kg’a çıkarır (bu ödünleşim simülasyonda eksenel makine için yok; Node ile \(\texttt{designAxial(\{hm:0.02\})}\) çağrılarak görülebilir). Radyal makinenin teğetsel gerilimi eksenel makinenin yaklaşık üç katıdır; eksenel yapının üstünlüğü vuruntusuzluk, küçük endüktans ve kısa eksenel uzunluktur.</p>
+  <p lang="en">The efficiency of the axial machine at 50 kW (86.9 %) comes from copper loss (thick winding, current density 4 A/mm²). It is not consistent with the 0.88 in DESIGN (generator and converter together): the generator alone is \(\approx 0.87\) and with the converter it is \(\approx 0.85\). Raising the magnet thickness from 12 to 20 mm brings the efficiency to about 90 % and the magnet mass from 124 to 207 kg (this trade-off is not in the simulation for the axial machine; it can be seen in Node by calling \(\texttt{designAxial(\{hm:0.02\})}\)). The shear stress of the large radial machine is almost three times higher; the strengths of the axial form are the absence of cogging, a small inductance and a short axial length.</p>
+
+  <h2><span lang="tr">Mıknatıslar</span><span lang="en">The magnets</span></h2>
+  <p lang="tr">Rüzgâr generatörlerinin mıknatısı NdFeB’dir. Oda sıcaklığında kalıcı akı yoğunluğu \(B_r\) sınıfa göre yaklaşık 1,2–1,45 T arasındadır (tipik); bu dosyada 1,20 T alınmıştır. \(B_r\) sıcaklıkla yaklaşık \(-0{,}10\) ile \(-0{,}12\ \%/\text{K}\) düşer (tipik); 120 °C’de \(B_r\) 1,056 T olur ve \(B_g\) 0,76 T’ya iner. Yüksek sıcaklık sınıfları (M, H, SH, UH harfleri) disprosyum ve terbiyum katkısıyla koersivite kazanır; karşılığında \(B_r\) biraz düşer ve maliyet artar.</p>
+  <p lang="en">The magnets of wind generators are NdFeB. At room temperature the remanence \(B_r\) is about 1.2–1.45 T depending on the grade (typical); this file uses 1.20 T. \(B_r\) falls with temperature by about \(-0.10\) to \(-0.12\ \%/\text{K}\) (typical); at 120 °C \(B_r\) is 1.056 T and \(B_g\) falls to 0.76 T. High-temperature grades (letters M, H, SH, UH) gain coercivity through dysprosium and terbium additions; in return \(B_r\) falls a little and the cost rises.</p>
+  <p lang="tr"><b>Demıknatıslanma.</b> Mıknatıs B–H doğrusunda bir çalışma noktasında durur. Yüksüzde \(B_m = B_r h_m/(h_m + \mu_r k_c g)\) = 0,76 T (120 °C); en kötü durum üç faz kısa devredir ve d eksenindeki MMF \(F_d = 3\sqrt2\,N k_w I_{sc}/(\pi p) = 9{,}2\) kA·sarım/kutup, yukarıdaki formülle \(B_{\min} = 0{,}17\) T verir. Diz noktası sınıfa bağlıdır; bu dosyada 120 °C’de 0,15 T örnek değerdir (veri sayfasından alınmalıdır). Marj +0,02 T: çok dar. Mıknatıs kalınlığı artırılır ya da kısa devre akımı \(X_d\) artırılarak (daha fazla sarım) azaltılır; ya da daha yüksek koersiviteli sınıf seçilir. Simülasyon bu kontrolü uyarı işaretiyle gösterir.</p>
+  <p lang="en"><b>Demagnetisation.</b> The magnet sits at an operating point on its B–H line. At no load \(B_m = B_r h_m/(h_m + \mu_r k_c g)\) = 0.76 T (120 °C); the worst case is a three-phase short circuit, and the d-axis MMF \(F_d = 3\sqrt2\,N k_w I_{sc}/(\pi p) = 9.2\) kA-turns per pole gives \(B_{\min} = 0.17\) T from the formula above. The knee depends on the grade; this file uses 0.15 T at 120 °C as an example (to be taken from the datasheet). The margin is +0.02 T: very narrow. The magnet thickness can be increased, or the short-circuit current reduced by raising \(X_d\) (more turns), or a grade with higher coercivity chosen. The simulation shows this check with a warning mark.</p>
+  <p lang="tr"><b>Maliyet ve tedarik.</b> Mıknatıs kütlesi 1,6 t’tur ve fiyatla doğrusal ölçeklenir; örneğin kg başına 60 ile 120 para birimi (örnek, dalgalıdır) arasında fark 96 000 birim eder. Bu nedenle hem \(h_m\) hem de \(\alpha\), kütle ve vuruntu bakımından birlikte optimize edilir. NdFeB’nin ağır nadir toprak elemanlarının (disprosyum, terbiyum) üretimi birkaç ülkede toplanmıştır; bu bir tedarik riskidir ve fiyatın dalgalanmasının nedenidir. Nadir toprak kullanımını azaltan seçenekler (DFIG’e ya da elektrik uyarmalı senkron makineye dönüş, ferrit ya da daha az disprosyumlu sınıflar, tane sınırı difüzyonu) yarışmaktadır; bu dosya hiçbirinin sayısal karşılaştırmasını içermez.</p>
+  <p lang="en"><b>Cost and supply.</b> The magnet mass is 1.6 t and scales linearly with price; for example, between 60 and 120 currency units per kg (an example; volatile) the difference is 96,000 units. Therefore both \(h_m\) and \(\alpha\) are optimised together for mass and cogging. The production of the heavy rare-earth elements used in NdFeB (dysprosium, terbium) is concentrated in a few countries; this is a supply risk and the reason for price volatility. Options that reduce rare-earth use (going back to DFIG or electrically excited synchronous machines, ferrite or low-dysprosium grades, grain-boundary diffusion) compete; this file contains no numerical comparison of them.</p>
+
+  <h2><span lang="tr">Kod</span><span lang="en">Code</span></h2>
+  <p lang="tr">Aşağıdaki kod, sayfadaki simülasyonların çalıştırdığı kodun aynısıdır (lib/physics/pmsg.js ve lib/physics/field.js).</p>
+  <p lang="en">The code below is the same code the simulations on this page run (lib/physics/pmsg.js and lib/physics/field.js).</p>
+  <details class="code"><summary><span lang="tr">Sargı faktörü ve oluk yıldızı</span><span lang="en">Winding factor and star of slots</span></summary><pre>const BELTS = [['A', 1], ['C', -1], ['B', 1], ['A', -1], ['C', 1], ['B', -1]];
+
+/** Star of slots: top-layer phase and sign of every slot (belts of 60 deg centred on the phase axes),
+ *  bottom layer = the coil that started `span` slots earlier, opposite sign. */
+export function slotLayout(Q, poles, span) {
+  const p = poles / 2, top = [], bot = new Array(Q);
+  for (let i = 0; i &lt; Q; i++) {
+    const r = (i * p) % Q;                                   // slot vector angle = r/Q turn (electrical), integer arithmetic
+    const idx = Math.floor((12 * r + Q) / (2 * Q)) % 6;
+    top.push({ ph: BELTS[idx][0], s: BELTS[idx][1], deg: 360 * r / Q });
+  }
+  for (let i = 0; i &lt; Q; i++) { const j = (i + span) % Q; bot[j] = { ph: top[i].ph, s: -top[i].s, deg: top[j].deg }; }
+  return { Q, poles, span, top, bot, t: gcd(Q, p), balanced: Q % (3 * gcd(Q, p)) === 0 };
+}
+
+/** Winding factor of harmonic h (electrical order) of a double-layer winding with coil span `span` slots.
+ *  Direct phasor sum of the coil EMFs of phase A over the slot vectors. */
+export function windingFactor(Q, poles, span = null, h = 1) {
+  const p = poles / 2, y = span ?? Math.max(1, Math.round(Q / poles));
+  const L = slotLayout(Q, poles, y), th = i =&gt; 2 * Math.PI * p * i / Q;
+  let re = 0, im = 0, n = 0;
+  for (let i = 0; i &lt; Q; i++) {
+    const c = L.top[i]; if (c.ph !== 'A') continue;
+    const a = th(i) * h, b = th(i + y) * h;
+    re += c.s * (Math.cos(a) - Math.cos(b)); im += c.s * (Math.sin(a) - Math.sin(b)); n++;
+  }
+  return n ? Math.hypot(re, im) / (2 * n) : 0;
+}
+/** Distribution and pitch factors of an integer-slot winding (for the text): q = Q/(2 p m). */
+export function kdkp(Q, poles, span) {
+  const q = Q / (poles * 3), tauU = Q / poles;
+  const kd = q % 1 === 0 &amp;&amp; q &gt;= 1 ? Math.sin(Math.PI / 6) / (q * Math.sin(Math.PI / (6 * q))) : NaN;
+  return { q, kd, kp: Math.sin(Math.PI / 2 * span / tauU) };
+}
+/** Realisable series turns per phase: a parallel paths x Nc turns per coil. The smallest number of paths within 6 % of the
+ *  required N is taken (fewest circulating-current problems); if none is within 6 %, the closest. */
+export function realisableTurns(Q, Nreq) {
+  const cpp = Q / 3, c = [];
+  for (let a = 1; a &lt;= cpp; a++) {
+    if (cpp % a) continue;
+    const Nc = Math.max(1, Math.round(Nreq * a / cpp)), N = Nc * cpp / a;
+    c.push({ a, Nc, N, err: Math.abs(N - Nreq) / Nreq });
+  }
+  return c.find(x =&gt; x.err &lt;= 0.06) || c.reduce((u, v) =&gt; (v.err &lt; u.err ? v : u));
+}
+</pre></details>
+  <details class="code"><summary><span lang="tr">Hava aralığı alanı, dq akımları, kararlı hâl</span><span lang="en">Air-gap field, dq currents, steady state</span></summary><pre>/** Carter factor of open slots on a gap g + hm/mur: kc = tau_s / (tau_s - gamma g_t). */
+export function carter(tauS, b0, g, hm, mur) {
+  const gt = g + hm / mur, r = b0 / gt, gam = r * r / (5 + r);
+  return Math.min(tauS / (tauS - gam * gt), 1.6);
+}
+/** Flat-top air-gap flux density of one magnet over the effective gap kc g (T): Br hm / (hm + mur kc g). */
+export const flatB = (Br, mur, hm, g, kc = 1) =&gt; Br * hm / (hm + mur * kc * g);
+/** Harmonic n of the slotless radial flux density at the stator surface (planar Laplace solution, iron both sides, no leakage factor):
+ *  B_n = 4/(n pi) sin(n alpha pi/2) Br / D_n,   D_n = cosh(k g_e) + mur sinh(k g_e) coth(k hm),  k = n pi / tau_p. */
+export function harmonicB(n, Br, mur, hm, g, kc, tauP, alpha) {
+  const k = n * Math.PI / tauP, ge = kc * g;
+  return 4 / (n * Math.PI) * Math.sin(n * alpha * Math.PI / 2) * Br / (Math.cosh(k * ge) + mur * Math.sinh(k * ge) / Math.tanh(k * hm));
+}
+
+/* ---------------------------------------------------------------- dq model */
+
+/** Currents for a given shaft torque T &gt; 0 (generator): id = 0, or unity power factor at the terminals.
+ *  Motor convention, peak values; iq &lt; 0 when generating.  Unity pf: Q = 0 gives Ld id^2 + psi id + Lq iq^2 = 0 (R drops out). */
+export function dqCurrents(mode, m, T) {
+  let iq = -T / (1.5 * m.p * m.psiF), id = 0;
+  if (mode === 'upf') {
+    for (let k = 0; k &lt; 30; k++) {
+      const disc = sq(m.psiF) - 4 * m.Ld * m.Lq * iq * iq;
+      if (disc &lt; 0) return { id: NaN, iq, feasible: false };
+      id = -2 * m.Lq * iq * iq / (m.psiF + Math.sqrt(disc));          // = (-psi + sqrt(disc)) / (2 Ld), written without the division by Ld
+      iq = -T / (1.5 * m.p * (m.psiF + (m.Ld - m.Lq) * id));
+    }
+  }
+  return { id, iq, feasible: true };
+}
+/** Steady state at electrical speed wE: v_d = R i_d - w Lq i_q, v_q = R i_q + w Ld i_d + w psi_f.
+ *  Returns peak voltages, generator-side powers (P &gt; 0 generating, Q &gt; 0 delivering inductive power), angles. */
+export function steadyState(m, wE, id, iq) {
+  const vd = m.Rs * id - wE * m.Lq * iq, vq = m.Rs * iq + wE * m.Ld * id + wE * m.psiF;
+  const Vpk = Math.hypot(vd, vq), Ipk = Math.hypot(id, iq);
+  const P = -1.5 * (vd * id + vq * iq), Q = -1.5 * (vq * id - vd * iq);
+  return { vd, vq, Vpk, Ipk, V: Vpk / Math.SQRT2, I: Ipk / Math.SQRT2, E: wE * m.psiF / Math.SQRT2, P, Q,
+    delta: Math.atan2(vd, vq),                             // angle of V behind E (rad)
+    cosphi: P / (1.5 * Vpk * Ipk || 1) };
+}
+</pre></details>
+  <details class="code"><summary><span lang="tr">Radyal makinenin boyutlandırılması</span><span lang="en">Sizing of the radial machine</span></summary><pre>/** Size the radial machine. The required turns per phase are found so that the terminal voltage at rated power is VLL
+ *  with id = 0 (the sizing control); the machine is then operated with the chosen control (id = 0 or unity power factor),
+ *  which changes currents, voltage and losses but not the geometry. Turns are rounded to a realisable winding for the report only. */
+export function designRadial(par = {}) {
+  const d = { ...RADIAL, ...par }, T_ = TYPICAL;
+  const Q = d.slots, poles = d.poles, p = poles / 2, r = d.Dg / 2, L = d.Lstk;
+  const omega = d.nRpm * 2 * Math.PI / 60, wE = p * omega, f = p * d.nRpm / 60;
+  const T = d.P / (d.etaGen * omega), sigma = T / (2 * Math.PI * r * r * L);
+  const tauP = Math.PI * d.Dg / poles, tauS = Math.PI * d.Dg / Q;
+  const span = d.span ?? Math.max(1, Math.round(Q / poles)), kw = windingFactor(Q, poles, span);
+  const lay = slotLayout(Q, poles, span);
+  const Vph = d.VLL / Math.sqrt(3);
+  // slot geometry loop (kc depends on the slot opening, the opening on the tooth width, the tooth on B_g)
+  let kc = 1.1, bt = 0, bs = 0, b0 = 0, Bflat = 0, B1 = 0, Phi1 = 0;
+  for (let k = 0; k &lt; 8; k++) {
+    Bflat = flatB(d.Br, d.mur, d.hm, d.g, kc);
+    bt = Math.min(0.8 * tauS, tauS * Bflat / (T_.kFe * T_.Bteeth)); bs = tauS - bt; b0 = bs;
+    kc = carter(tauS, b0, d.g, d.hm, d.mur);
+  }
+  Bflat = flatB(d.Br, d.mur, d.hm, d.g, kc);
+  B1 = harmonicB(1, d.Br, d.mur, d.hm, d.g, kc, tauP, d.magnetFrac);
+  Phi1 = 2 / Math.PI * B1 * tauP * L;                                   // fundamental flux per pole
+  const ge = kc * d.g + d.hm / d.mur;                                   // effective gap incl. magnet
+  const lturn = 2 * L + 2.5 * span * tauS + 0.1;                        // mean turn length incl. end windings (rough)
+  const LmPerN2 = 6 * MU0 * r * L * sq(kw) / (Math.PI * p * p * ge);   // 3-phase magnetising inductance / N^2
+  const model = N =&gt; {                                                  // everything that depends on the turns
+    const psiF = N * kw * Phi1;
+    let m = { p, psiF, Ld: 0, Lq: 0, Rs: 0 }, cur, hs = 0.05, Ir = 0;
+    for (let k = 0; k &lt; 6; k++) {                                       // current &lt;-&gt; inductance/resistance
+      cur = dqCurrents('id0', m, T);
+      Ir = Math.hypot(cur.id, cur.iq) / Math.SQRT2;
+      const Aslot = 6 * N * Ir / (d.J * d.kfill * Q); hs = Aslot / bs + d.wedge;
+      const lamU = hs / (3 * bs), Lsl = 12 * MU0 * L * lamU * N * N / Q * (1 + T_.endWinding);
+      const Lm = LmPerN2 * N * N;
+      m = { p, psiF, Ld: Lm + Lsl, Lq: Lm + Lsl, Lm, Lsl, Rs: rhoCu(d.Tcu) * lturn * N * d.J / Ir, hs, Aslot, Ir };
+    }
+    return { m, cur };
+  };
+  let N = Vph / (wE * kw * Phi1 / Math.SQRT2);
+  let res = model(N);
+  for (let k = 0; k &lt; 40; k++) {
+    const ss = steadyState(res.m, wE, res.cur.id, res.cur.iq);
+    const Nn = N * Vph / ss.V; if (Math.abs(Nn - N) &lt; 1e-9 * N) { N = Nn; break; } N = Nn; res = model(N);
+  }
+  res = model(N);
+  const m = res.m, cur = dqCurrents(d.control, m, T), ss = cur.feasible ? steadyState(m, wE, cur.id, cur.iq) : null;
+  const Iop = cur.feasible ? Math.hypot(cur.id, cur.iq) / Math.SQRT2 : NaN;
+  // yoke and masses
+  const hy = Phi1 / (2 * T_.Byoke * L * T_.kFe), hs = m.hs;
+  const Rso = r - hs, Rsi = Rso - hy;
+  const mTeeth = Q * bt * hs * L * T_.rhoFe * T_.kFe, mYoke = Math.PI * (Rso * Rso - Rsi * Rsi) * L * T_.rhoFe * T_.kFe;
+  const ri = r + d.g, ro = ri + d.hm, Vmag = d.magnetFrac * L * Math.PI * (ro * ro - ri * ri), mMag = Vmag * T_.rhoMag;
+  const mCu = 3 * N * lturn * (m.Ir / d.J) * 8960;                       // 3 phases x N turns x turn length x area I/J
+  const out = {
+    ...d, p, r, omega, wE, f, T, sigma, tauP, tauS, span, kw, lay, kc, ge, Bflat, B1, Phi1, Nreq: N, lturn, psiF: m.psiF,
+    Ld: m.Ld, Lq: m.Lq, Lm: m.Lm, Lsl: m.Lsl, Rs: m.Rs, Zbase: sq(d.VLL) / d.P,
+    id: cur.id, iq: cur.iq, feasible: cur.feasible, Ir: Iop, Isize: m.Ir,
+    slot: { bt, bs, b0, hs, hy, Aslot: m.Aslot, Bt: T_.Bteeth, By: T_.Byoke, Rso, Rsi },
+    mass: { teeth: mTeeth, yoke: mYoke, magnet: mMag, copper: mCu, active: mTeeth + mYoke + mMag + mCu },
+    turns: realisableTurns(Q, N), ss
+  };
+  if (ss) { out.V = ss.V; out.VLL_out = ss.V * Math.sqrt(3); out.E = ss.E; out.delta = ss.delta; out.cosphi = ss.cosphi; out.Pel = ss.P; out.Qm = ss.Q;
+    out.Xpu = wE * m.Ld * Iop / Vph; out.Rpu = m.Rs * Iop / Vph; out.xd = wE * m.Ld; }
+  out.loss = lossesRadial(out, d.nRpm, T);
+  out.eta = ss ? (out.loss.Pshaft - out.loss.total) / out.loss.Pshaft : NaN;
+  out.pu = { E: out.E / Vph, XI: out.Xpu };
+  return out;
+}
+
+/** Losses at speed n (rpm) and shaft torque Tq (N m) for a designed machine (control mode of the design). */
+export function lossesRadial(D, n, Tq, mode) {
+  const T_ = TYPICAL, s = n / D.nRpm, wE = D.wE * s, omega = D.omega * s;
+  const m = { p: D.p, psiF: D.psiF, Ld: D.Ld, Lq: D.Lq, Rs: D.Rs };
+  const cur = dqCurrents(mode || D.control, m, Tq), Pshaft = omega * Tq;
+  if (!cur.feasible) return { Pshaft, total: NaN, cu: NaN, fe: NaN, feH: 0, feE: 0, mag: 0, mech: 0, stray: 0, Pshaft0: Pshaft };
+  const Ir = Math.hypot(cur.id, cur.iq) / Math.SQRT2, Iref = D.Isize || 1;
+  const cu = 3 * D.Rs * Ir * Ir;
+  const fe = (B, mass) =&gt; { const fq = wE / (2 * Math.PI); return { h: T_.khFe * fq * B * B * mass * T_.feBuild, e: T_.keFe * fq * fq * B * B * mass * T_.feBuild }; };
+  const ft = fe(D.slot.Bt, D.mass.teeth), fy = fe(D.slot.By, D.mass.yoke);
+  const feH = ft.h + fy.h, feE = ft.e + fy.e;
+  // magnet eddy: ripple amplitude 0.5 beta B exp(-2 pi (g + hm/2)/tau_s) at the slot frequency Q n/60, loss density sigma (pi f d B)^2 / 6
+  const beta = 1 - 1 / D.kc, Brip = 0.5 * beta * D.Bflat * Math.exp(-2 * Math.PI * (D.g + D.hm / 2) / D.tauS);
+  const fs = D.slots * n / 60, vmag = D.mass.magnet / T_.rhoMag;
+  const mag = T_.sigmaMag * sq(Math.PI * fs * T_.magSegment * Brip) / 6 * vmag;
+  const mech = T_.mech * D.P * s, stray = T_.stray * D.P * sq(Ir / Iref) * s;
+  return { Pshaft, cu, fe: feH + feE, feH, feE, mag, mech, stray, total: cu + feH + feE + mag + mech + stray };
+}
+</pre></details>
+  <details class="code"><summary><span lang="tr">Alan: Fourier serisi, permeans, vuruntu (enerji yöntemi)</span><span lang="en">Field: Fourier series, permeance, cogging (energy method)</span></summary><pre>/** Fourier coefficients of the slotless radial flux density at height y above the stator surface. */
+export function harmonics(G, nMax = 151) {
+  const h = [];
+  for (let n = 1; n &lt;= nMax; n += 2) {
+    const k = n * Math.PI / G.tauP, ge = G.g, D = Math.cosh(k * ge) + G.mur * Math.sinh(k * ge) / Math.tanh(k * G.hm);
+    h.push({ n, k, D, Bn: 4 / (n * Math.PI) * Math.sin(n * G.alpha * Math.PI / 2) * G.Br / D });
+  }
+  return h;
+}
+/** Slotless B_y at the stator surface at x (pole centre at x = xr), and its fundamental. */
+export function slotlessAt(hs, x) { let s = 0; for (const c of hs) s += c.Bn * Math.cos(c.k * x); return s; }
+
+/** Relative permeance of the slot openings at x (slot centres at (j + 1/2) tau_s). */
+export function lambda(G, x) {
+  const v = Math.abs(((x / G.tauS) % 1 + 1) % 1 - 0.5) * G.tauS;     // distance to the nearest slot centre at (j + 1/2) tau_s
+  return v &lt; G.dipW ? 1 - G.dipBeta * (1 + Math.cos(Math.PI * v / G.dipW)) / 2 : 1;
+}
+
+/** B_r(x) over the window for rotor offset xr: slotless, slotted, fundamental. n samples. */
+export function airgapProfile(G, xr = 0, n = 720) {
+  const hs = harmonics(G), xs = [], b0 = [], b1 = [], bf = [];
+  const c1 = hs[0];
+  for (let i = 0; i &lt;= n; i++) {
+    const x = G.W * i / n, xe = x - xr - G.tauP / 2, B = slotlessAt(hs, xe);
+    xs.push(x); b0.push(B); b1.push(B * lambda(G, x)); bf.push(c1.Bn * Math.cos(c1.k * xe));
+  }
+  return { x: xs, slotless: b0, slotted: b1, fundamental: bf, B1: c1.Bn, hs };
+}
+
+
+/** lambda^2 with its slot harmonics j weighted by the depth average of exp(-k_j y) over the gap and magnet
+ *  (first-order cross term of the perturbation with the main field), kappa_j = (1 - exp(-k_j d)) / (k_j d), k_j = 2 pi j / tau_s, d = g + hm: the slot perturbation dies out towards the rotor. */
+export function lambda2Filtered(G, M = 128) {
+  const d = G.g + G.hm, c = [], J = M / 2 - 1;
+  for (let j = 0; j &lt;= J; j++) { let re = 0, im = 0; for (let m = 0; m &lt; M; m++) { const u = (m + 0.5) / M, l = lambda(G, u * G.tauS); re += l * l * Math.cos(2 * Math.PI * j * u); im -= l * l * Math.sin(2 * Math.PI * j * u); } c.push([re / M, im / M]); }
+  const kap = c.map((_, j) =&gt; { if (!j) return 1; const a = (2 * Math.PI * j / G.tauS) * d; return (1 - Math.exp(-a)) / a; });
+  return x =&gt; { const u = ((x / G.tauS) % 1 + 1) % 1; let v = c[0][0]; for (let j = 1; j &lt;= J; j++) v += 2 * kap[j] * (c[j][0] * Math.cos(2 * Math.PI * j * u) - c[j][1] * Math.sin(2 * Math.PI * j * u)); return v; };
+}
+
+/** Cogging torque of the whole machine over `periods` cogging periods (energy method).
+ *  W(xr) = (L g_t / 2 mu0) * integral B(x - xr)^2 lambda(x)^2 dx,  T = -(p/pairs) r dW/dxr  (window repeated p/pairs times).
+ *  Returns xr (m), theta (deg mechanical), T (N m), peak, period (m). */
+export function coggingCurve(G, { M = 48, periods = 2 } = {}) {
+  const hs = harmonics(G), sInt = Math.round(G.slotsPerPair), lcm = sInt * 2 / gcdn(sInt, 2), period = 2 * G.tauP / lcm;
+  const nx = Math.round(G.W / period) * M, dx = G.W / nx, nWin = G.poles / 2 / G.pairs, lamF = lambda2Filtered(G);
+  const bb = new Float64Array(nx), lam2 = new Float64Array(nx);
+  for (let i = 0; i &lt; nx; i++) {
+    const xi = (i + 0.5) * dx - G.tauP / 2; let b = 0, db = 0;
+    for (const c of hs) { b += c.Bn * Math.cos(c.k * xi); db -= c.Bn * c.k * Math.sin(c.k * xi); }
+    bb[i] = b * db; lam2[i] = lamF((i + 0.5) * dx);
+  }
+  const C = G.Lstk * G.gt / (2 * MU0), out = { xr: [], theta: [], T: [], period, lcm };
+  for (let j = 0; j &lt;= periods * M; j++) {
+    let acc = 0; for (let i = 0; i &lt; nx; i++) acc += bb[((i - j) % nx + nx) % nx] * lam2[i];
+    out.xr.push(j * dx); out.theta.push(j * dx / G.r * 180 / Math.PI); out.T.push(nWin * G.r * C * 2 * acc * dx);
+  }
+  out.peak = Math.max(...out.T.map(Math.abs));
+  return out;
+}
+function gcdn(a, b) { return b ? gcdn(b, a % b) : a; }
+</pre></details>
+
+  <h2><span lang="tr">Kaynaklar</span><span lang="en">Sources</span></h2>
+  <ul style="font:400 15px/1.5 var(--sans);color:var(--muted)">
+    <li>J. Pyrhönen, T. Jokinen, V. Hrabovcová, <i>Design of Rotating Electrical Machines</i>, Wiley (2008; 2nd ed. 2014).</li>
+    <li>J. F. Gieras, R.-J. Wang, M. J. Kamper, <i>Axial Flux Permanent Magnet Brushless Machines</i>, Springer (2nd ed. 2008).</li>
+    <li>D. C. Hanselman, <i>Brushless Permanent Magnet Motor Design</i>, 2nd ed., Magna Physics (2003).</li>
+    <li>Z. Q. Zhu, D. Howe, “Analytical prediction of the cogging torque in radial-field permanent magnet brushless motors”, <i>IEEE Trans. Magnetics</i> 28(2), 1992.</li>
+  </ul>
+  <p class="note" lang="tr">Kaynak künyeleri bu oturumda çevrimiçi yeniden doğrulanmadı; sayfadaki bütün sayılar kitaplardan alınmamış, bu bölümün kodundan hesaplanmıştır. “Tipik” işaretli katsayılar ölçüm değildir.</p>
+  <p class="note" lang="en">The bibliographic details were not re-verified online in this session; none of the numbers on the page is taken from the books, they are all computed by the code of this chapter. Coefficients marked “typical” are not measurements.</p>
+
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

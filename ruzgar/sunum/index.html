@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunum — Kalıcı mıknatıslı senkron generatörler ve reaktif güç kontrolü</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../lib/style.css">
+<link rel="stylesheet" href="../lib/deck.css">
+<style>
+.chain{width:100%;max-width:1100px}
+.chain rect{fill:#fff;stroke:#c4c4bd}
+.chain rect.hl{stroke:#da291c;stroke-width:1.6}
+.chain text{font:500 15px "Archivo",sans-serif;fill:#121212}
+.chain text.s{font:400 12.5px "Archivo",sans-serif;fill:#5c5c57}
+.chain path{stroke:#121212;stroke-width:1.4;fill:none;marker-end:url(#ah)}
+.chain path.q{stroke:#da291c;stroke-dasharray:5 4}
+.slide .td.inl{height:min(66vh,700px);min-height:0;margin:0;border-radius:12px}
+</style>
+</head>
+<body data-page="sunum">
+<div class="slides">
+
+<!-- 1 -->
+<section class="slide title" data-time="45">
+  <div>
+    <div class="kicker"><span lang="tr">Seminer · 16 Aralık 2026</span><span lang="en">Seminar · 16 December 2026</span></div>
+    <h1><span lang="tr">Kalıcı mıknatıslı senkron generatörler ve reaktif güç kontrolü</span><span lang="en">Permanent-magnet synchronous generators and reactive-power control</span></h1>
+    <p class="dek"><span lang="tr">Bir rüzgâr santralini rüzgârdan şebekeye kadar tasarlamak: iki türbin, iki generatör, dönüştürücü, kompanzasyon ve santral.</span><span lang="en">Designing a wind power plant from the wind to the grid: two turbines, two generators, the converter, compensation and the plant.</span></p>
+    <p class="by"><b>Faruk Sami Bilgin</b></p>
+    <p class="small"><span lang="tr">Her şekil ve model tarayıcıda hesaplanıyor. Ayrıntılı tasarım dosyası: üst menüde "Tasarım".</span><span lang="en">Every figure and model is computed in the browser. The detailed design dossier: "Design" in the top bar.</span></p>
+  </div>
+  <div class="vis"><div data-model="hawt" class="td inl"></div></div>
+  <aside class="notes" lang="tr">Açılış. Konu üç parça: KMSG, reaktif güç kompanzasyonu ve kontrolü, KMSG'li rüzgâr santrali. Sunumun tamamı bir tasarım zinciri olarak kurulu: her slayttaki sayı bir öncekinden geliyor. Sağdaki türbin tarayıcıda çizilen 3 MW tasarımımız.</aside>
+  <aside class="notes" lang="en">Opening. Three parts: PMSG, reactive-power compensation and control, a PMSG wind plant. The whole talk is one design chain: each number comes from the previous slide. The turbine on the right is our 3 MW design, drawn in the browser.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide center" data-time="60">
+  <div style="width:100%">
+    <div class="kicker"><span lang="tr">Yol haritası</span><span lang="en">Road map</span></div>
+    <h2><span lang="tr">Rüzgârdan şebekeye tek zincir</span><span lang="en">One chain from the wind to the grid</span></h2>
+    <svg class="chain" viewBox="0 0 1100 250" role="img" aria-label="Design chain">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#121212" stroke="none"/></marker></defs>
+      <g>
+        <rect x="0" y="40" width="150" height="80" rx="10"/><text x="75" y="75" text-anchor="middle"><tspan lang="tr">Rüzgâr</tspan><tspan lang="en">Wind</tspan></text><text class="s" x="75" y="98" text-anchor="middle">Weibull · ½ρv³</text>
+        <rect x="190" y="40" width="150" height="80" rx="10"/><text x="265" y="75" text-anchor="middle">Rotor</text><text class="s" x="265" y="98" text-anchor="middle">Betz · BEM · DMST</text>
+        <rect x="380" y="40" width="160" height="80" rx="10" class="hl"/><text x="460" y="75" text-anchor="middle"><tspan lang="tr">KMSG</tspan><tspan lang="en">PMSG</tspan></text><text class="s" x="460" y="98" text-anchor="middle"><tspan lang="tr">96 kutup · 15 d/dk</tspan><tspan lang="en">96 poles · 15 rpm</tspan></text>
+        <rect x="580" y="40" width="170" height="80" rx="10"/><text x="665" y="75" text-anchor="middle"><tspan lang="tr">Dönüştürücü</tspan><tspan lang="en">Converter</tspan></text><text class="s" x="665" y="98" text-anchor="middle">AC–DC–AC · MPPT · FOC</text>
+        <rect x="790" y="40" width="140" height="80" rx="10"/><text x="860" y="75" text-anchor="middle"><tspan lang="tr">Santral</tspan><tspan lang="en">Plant</tspan></text><text class="s" x="860" y="98" text-anchor="middle">10 × 3 MW</text>
+        <rect x="970" y="40" width="130" height="80" rx="10" class="hl"/><text x="1035" y="75" text-anchor="middle"><tspan lang="tr">Şebeke</tspan><tspan lang="en">Grid</tspan></text><text class="s" x="1035" y="98" text-anchor="middle">154 kV · PCC</text>
+        <path d="M150 80 H186"/><path d="M340 80 H376"/><path d="M540 80 H576"/><path d="M750 80 H786"/><path d="M930 80 H966"/>
+        <path class="q" d="M665 120 V190 H1035 V124"/>
+        <text class="s" x="850" y="212" text-anchor="middle" style="fill:#da291c"><tspan lang="tr">reaktif güç Q: dönüştürücü + STATCOM + kondansatör bankası → bağlantı noktası gerilimi</tspan><tspan lang="en">reactive power Q: converter + STATCOM + capacitor bank → voltage at the connection point</tspan></text>
+      </g>
+    </svg>
+    <p class="small"><span lang="tr">İki türbin tasarlanıyor: 3 MW yatay eksenli (doğrudan sürüşlü radyal KMSG) ve 50 kW dikey eksenli (eksenel akılı KMSG).</span><span lang="en">Two turbines are designed: a 3 MW horizontal-axis machine (direct-drive radial PMSG) and a 50 kW vertical-axis machine (axial-flux PMSG).</span></p>
+  </div>
+  <aside class="notes" lang="tr">Zinciri anlat: kaynak → rotor → generatör → dönüştürücü → santral → şebeke. Kırmızı kesikli yol reaktif gücün yolu; sunumun ikinci yarısı bunun üzerine.</aside>
+  <aside class="notes" lang="en">Walk the chain: resource → rotor → generator → converter → plant → grid. The red dashed path is the path of reactive power; the second half of the talk is about it.</aside>
+</section>
+
+<!-- 3 section -->
+<section class="slide section" data-time="15">
+  <div><div class="num">1</div><h2><span lang="tr">Rüzgâr ve rotor</span><span lang="en">Wind and rotor</span></h2><p><span lang="tr">Ne kadar enerji var, ne kadarını alabiliriz?</span><span lang="en">How much energy is there, and how much can we take?</span></p></div>
+</section>
+
+<!-- 4 -->
+<section class="slide split" data-time="80">
+  <div>
+    <div class="kicker"><span lang="tr">Rüzgâr kaynağı</span><span lang="en">The wind resource</span></div>
+    <h2><span lang="tr">Güç hızın küpüyle artar</span><span lang="en">Power grows with the cube of speed</span></h2>
+    <div class="eq">$$\frac{P}{A} = \tfrac12\rho v^3,\qquad \overline{P/A} = \tfrac12\rho c^3\,\Gamma\!\left(1+\tfrac3k\right)$$</div>
+    <p><span lang="tr">Rüzgâr hızı Weibull dağılımına uyar. Örnek sahada (k = 2, c = 8 m/s, göbek yüksekliği) ortalama hız 7,1 m/s, ortalama güç yoğunluğu ≈ 417 W/m².</span><span lang="en">Wind speed follows a Weibull distribution. At the example site (k = 2, c = 8 m/s, hub height) the mean speed is 7.1 m/s and the mean power density ≈ 417 W/m².</span></p>
+    <p class="small"><span lang="tr">Ortalama hızdan hesaplanan ½ρv̄³ bunun yalnızca yarısını verir: küp, yüksek hızlı saatleri büyütür.</span><span lang="en">½ρv̄³ from the mean speed gives only about half of this: the cube weights the windy hours.</span></p>
+  </div>
+  <div class="vis"><div data-sim="wind"></div></div>
+  <aside class="notes" lang="tr">Kaydırıcıyla k'yı değiştir: aynı ortalama hızda k küçüldükçe güç yoğunluğu artar. Rüzgâr gülü santral yerleşiminde kullanılacak (hâkim yön batı–kuzeybatı, örnek veri).</aside>
+  <aside class="notes" lang="en">Move k: at the same mean speed a smaller k gives more power density. The wind rose is used later for the plant layout (prevailing west–north-west, example data).</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide split" data-time="80">
+  <div>
+    <div class="kicker">Betz</div>
+    <h2><span lang="tr">Bir rotor rüzgârın en fazla %59,3'ünü alır</span><span lang="en">A rotor takes at most 59.3 % of the wind</span></h2>
+    <div class="eq">$$C_P = 4a(1-a)^2,\qquad \frac{dC_P}{da}=0 \Rightarrow a=\tfrac13,\quad C_{P,\max}=\tfrac{16}{27}$$</div>
+    <p><span lang="tr">Rüzgârı tamamen durdursak hava akmaz; hiç yavaşlatmasak enerji almayız. Optimum, rotor düzleminde hızı üçte bir azaltmak.</span><span lang="en">Stop the wind completely and no air flows; do not slow it and no energy is taken. The optimum slows the flow by one third at the rotor plane.</span></p>
+    <p><span lang="tr">Gerçek rotor: kanat ucu kayıpları, iz dönmesi ve profil sürüklemesi C<sub>P</sub>'yi 0,45–0,50'ye indirir. Bunu kanat elemanı–momentum (BEM) yöntemiyle hesaplıyoruz.</span><span lang="en">A real rotor: tip losses, wake rotation and profile drag bring C<sub>P</sub> down to 0.45–0.50. We compute it with blade-element momentum (BEM).</span></p>
+  </div>
+  <div class="vis"><div data-sim="bem"></div></div>
+  <aside class="notes" lang="tr">Grafikte Betz çizgisi ve BEM ile hesaplanan Cp–λ. Optimum uç hız oranı 8 civarı. Kanat açısını (pitch) değiştirerek eğrinin nasıl düştüğünü göster: anma hızının üstünde güç böyle sınırlanıyor.</aside>
+  <aside class="notes" lang="en">The plot shows the Betz line and the BEM Cp–λ. Optimum tip-speed ratio around 8. Change the pitch to show how the curve drops: that is how power is limited above rated wind.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide split" data-time="70">
+  <div>
+    <div class="kicker"><span lang="tr">Dikey eksen</span><span lang="en">Vertical axis</span></div>
+    <h2><span lang="tr">H-Darrieus: yönden bağımsız, ama dalgalı tork</span><span lang="en">H-Darrieus: direction-independent, but pulsating torque</span></h2>
+    <p><span lang="tr">Her kanat bir turda rüzgâra karşı hücum açısını iki kez değiştirir; tork azimuta göre dalgalanır. Çift-çoklu akım tüpü (DMST) modeliyle hesaplanır.</span><span lang="en">Each blade swings its angle of attack twice per turn; the torque pulsates with azimuth. Computed with the double-multiple-streamtube (DMST) model.</span></p>
+    <ul>
+      <li><span lang="tr">C<sub>P,max</sub> yatay eksenden düşük, optimum λ ≈ 3–4</span><span lang="en">C<sub>P,max</sub> below the horizontal axis, optimum λ ≈ 3–4</span></li>
+      <li><span lang="tr">Generatör ve dönüştürücü yerde: bakım kolay</span><span lang="en">Generator and converter on the ground: easy maintenance</span></li>
+      <li><span lang="tr">Düşük λ'da tork küçük: kendi kendine kalkış sorunu</span><span lang="en">Little torque at low λ: the self-starting problem</span></li>
+    </ul>
+  </div>
+  <div class="vis"><div data-sim="dmst"></div></div>
+  <aside class="notes" lang="tr">50 kW tasarım: R = 6,5 m, H = 13 m, süpürülen alan 169 m², 12 m/s'de rüzgâr gücü 179 kW; C<sub>P</sub>·η ≈ 0,28 gerekir. Tork dalgalanması generatör ve dönüştürücüye ek yük getirir.</aside>
+  <aside class="notes" lang="en">50 kW design: R = 6.5 m, H = 13 m, swept area 169 m², wind power at 12 m/s 179 kW; needs C<sub>P</sub>·η ≈ 0.28. The torque ripple loads the generator and the converter.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide split" data-time="80">
+  <div>
+    <div class="kicker"><span lang="tr">Boyutlandırma</span><span lang="en">Sizing</span></div>
+    <h2><span lang="tr">3 MW için 110 m rotor</span><span lang="en">A 110 m rotor for 3 MW</span></h2>
+    <div class="eq">$$P = \tfrac12\rho\,\frac{\pi D^2}{4}\,C_P\,\eta\,v_r^3$$</div>
+    <div class="stat">
+      <div><b>110 m</b><span lang="tr">rotor çapı</span><span lang="en">rotor diameter</span></div>
+      <div><b>10,5 m/s</b><span lang="tr">anma hızı</span><span lang="en">rated wind</span></div>
+      <div><b>15 d/dk</b><span lang="tr">anma devri</span><span lang="en">rated speed</span></div>
+      <div><b>86 m/s</b><span lang="tr">kanat ucu hızı</span><span lang="en">tip speed</span></div>
+    </div>
+    <p class="small"><span lang="tr">BEM ile C<sub>P</sub> = 0,47 (λ ≈ 7,7) ve η = 0,94: 110 m rotor 3 MW'a 10,5 m/s'de ve 14 d/dk'da ulaşır; üstünde kanat açısı gücü sabit tutar, devir 15 d/dk'ya çıkar. Örnek sahada yıllık enerji ≈ 10,3 GWh, kapasite faktörü ≈ %39.</span><span lang="en">With the BEM C<sub>P</sub> = 0.47 (λ ≈ 7.7) and η = 0.94 the 110 m rotor reaches 3 MW at 10.5 m/s and 14 rpm; above that pitch holds the power and the speed rises to 15 rpm. At the example site the annual energy is ≈ 10.3 GWh, capacity factor ≈ 39 %.</span></p>
+  </div>
+  <div class="vis"><div data-sim="powercurve"></div></div>
+  <aside class="notes" lang="tr">Not: en büyük tork (≈ 2,18 MN·m) 10,5 m/s'de, 14 d/dk'da oluşur; 15 d/dk'daki 2,03 MN·m'den %7 fazla — generatör bunu taşıyacak boyutta. Güç eğrisinin üç bölgesi: kalkış–anma arası en iyi λ'da (MPPT), anma üstü kanat açısıyla sabit güç, 25 m/s'de kesme. Yıllık enerji ve kapasite faktörü grafiğin altında.</aside>
+  <aside class="notes" lang="en">Note: the largest torque (≈ 2.18 MN·m) occurs at 10.5 m/s and 14 rpm, 7 % above the 2.03 MN·m at 15 rpm — the generator is sized to carry it. Three regions of the power curve: cut-in to rated at best λ (MPPT), above rated constant power by pitch, cut-out at 25 m/s. Annual energy and capacity factor below the plot.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide full" data-steps data-time="150">
+  <div data-model="hawt"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T1</span><span lang="en">3-D teardown · T1</span></div><h2><span lang="tr">3 MW yatay eksenli türbin</span><span lang="en">The 3 MW horizontal-axis turbine</span></h2></div>
+  <aside class="notes" lang="tr">→ ile adım adım sök. Vurgular: dişli kutusu yok (doğrudan sürüş); generatör göbeğin hemen arkasında, 5 m çapında; dönüştürücü ve trafo kule tabanında. Fareyle çevirip yakınlaştırabilirsin.</aside>
+  <aside class="notes" lang="en">Use → to take it apart. Points: no gearbox (direct drive); the generator sits right behind the hub, 5 m across; converter and transformer at the tower base. Drag to turn, wheel to zoom.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide full" data-steps data-time="80">
+  <div data-model="blade"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T3</span><span lang="en">3-D teardown · T3</span></div><h2><span lang="tr">Kanat: hesaplanan biçim</span><span lang="en">The blade: the computed shape</span></h2></div>
+  <aside class="notes" lang="tr">Kanadın kord ve burulma dağılımı BEM'de kullanılan Betz-optimum dağılımın kendisi. İçte kiriş başlıkları ve kesme gövdeleri yükü taşır; kökte cıvatalar göbeğe bağlar.</aside>
+  <aside class="notes" lang="en">The chord and twist are the same Betz-optimum distribution the BEM uses. Inside, spar caps and shear webs carry the load; root bolts tie it to the hub.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide full" data-steps data-time="80">
+  <div data-model="vawt"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T2</span><span lang="en">3-D teardown · T2</span></div><h2><span lang="tr">50 kW dikey eksenli türbin</span><span lang="en">The 50 kW vertical-axis turbine</span></h2></div>
+  <aside class="notes" lang="tr">Rotor 67 d/dk'da döner; generatör doğrudan milin altında, yere yakın. Her kanadın hücum açısı tur boyunca değişir.</aside>
+  <aside class="notes" lang="en">The rotor turns at 67 rpm; the generator sits directly under the shaft, near the ground. Each blade's angle of attack changes around the turn.</aside>
+</section>
+
+<!-- 11 section -->
+<section class="slide section" data-time="15">
+  <div><div class="num">2</div><h2><span lang="tr">Kalıcı mıknatıslı senkron generatör</span><span lang="en">The permanent-magnet synchronous generator</span></h2><p><span lang="tr">Yavaş dönen büyük bir torku elektriğe çevirmek.</span><span lang="en">Turning a slow, large torque into electricity.</span></p></div>
+</section>
+
+<!-- 12 -->
+<section class="slide split even" data-time="90">
+  <div>
+    <div class="kicker"><span lang="tr">Neden KMSG?</span><span lang="en">Why a PMSG?</span></div>
+    <h2><span lang="tr">Dişli kutusu yok, uyartım akımı yok</span><span lang="en">No gearbox, no excitation current</span></h2>
+    <ul>
+      <li><span lang="tr">Alan mıknatıstan gelir: rotor sargısı, bilezik, fırça yok; uyartım kaybı yok.</span><span lang="en">The field comes from magnets: no rotor winding, slip rings or brushes; no excitation loss.</span></li>
+      <li><span lang="tr">Çok kutup → düşük devirde yeterli frekans: doğrudan sürüş, dişli kutusu yok.</span><span lang="en">Many poles → enough frequency at low speed: direct drive, no gearbox.</span></li>
+      <li><span lang="tr">Tam ölçekli dönüştürücü: generatör şebekeden ayrılır; reaktif gücü şebeke tarafı dönüştürücü belirler.</span><span lang="en">Full-scale converter: the generator is decoupled from the grid; the grid-side converter sets the reactive power.</span></li>
+      <li><span lang="tr">Bedeli: NdFeB maliyeti ve tedarik riski, sıcaklıkla demanyetizasyon, büyük çap ve kütle.</span><span lang="en">The price: NdFeB cost and supply risk, demagnetisation with temperature, large diameter and mass.</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="eq">$$f = \frac{p\,n}{60} = \frac{48 \times 15}{60} = 12\ \text{Hz}$$</div>
+    <div class="eq">$$E_{\text{rms}} = 4.44\, f\, N\, k_w\, \Phi$$</div>
+    <div class="eq">$$T = \frac{P}{\eta\,\omega} = \frac{3\ \text{MW}}{0.94 \times 1.571\ \text{rad/s}} \approx 2.03\ \text{MN·m}$$</div>
+    <p class="small"><span lang="tr">96 kutup (p = 48 kutup çifti) 15 d/dk'da 12 Hz üretir. Dönüştürücü bunu 50 Hz'e çevirir.</span><span lang="en">96 poles (p = 48 pole pairs) give 12 Hz at 15 rpm. The converter turns it into 50 Hz.</span></p>
+  </div>
+  <aside class="notes" lang="tr">DFIG ile fark: DFIG rotoru şebekeden mıknatıslanır ve dönüştürücü yalnızca kayma gücünü (~%30) taşır; KMSG'de dönüştürücü tam gücü taşır ama bu sayede Q yeteneği rüzgârdan bağımsızlaşır.</aside>
+  <aside class="notes" lang="en">Versus DFIG: a DFIG rotor is magnetised from the grid and its converter carries only the slip power (~30 %); in a PMSG the converter carries full power, which in return makes the Q capability independent of the wind.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide split" data-time="100">
+  <div>
+    <div class="kicker"><span lang="tr">Boyutlandırma</span><span lang="en">Sizing</span></div>
+    <h2><span lang="tr">Tork hava aralığı yüzeyinden gelir</span><span lang="en">Torque comes from the air-gap surface</span></h2>
+    <div class="eq">$$T = 2\pi r^2 L\,\sigma \;\Rightarrow\; \sigma = \frac{2.03\ \text{MN·m}}{2\pi\,(2.5\ \text{m})^2 (1.2\ \text{m})} \approx 43\ \text{kPa}$$</div>
+    <p><span lang="tr">Teğetsel kuvvet yoğunluğu σ hava soğutmalı büyük makinelerde tipik olarak 25–60 kPa. 5 m hava aralığı çapı ve 1,2 m paket boyu bu aralıkta kalıyor.</span><span lang="en">The tangential force density σ is typically 25–60 kPa for large air-cooled machines. A 5 m air-gap diameter and 1.2 m stack keep it in range.</span></p>
+    <p class="small"><span lang="tr">Kutup adımı π·5 m / 96 = 164 mm; oluk adımı π·5 m / 288 = 54,5 mm. Kaydırıcılar 3B modeli canlı değiştirir.</span><span lang="en">Pole pitch π·5 m / 96 = 164 mm; slot pitch π·5 m / 288 = 54.5 mm. The sliders change the 3-D model live.</span></p>
+  </div>
+  <div class="vis"><div data-sim="pmsg-design"></div></div>
+  <aside class="notes" lang="tr">Kutup sayısını, çapı ya da mıknatıs kalınlığını değiştir; verim, akım ve mıknatıs kütlesi değişir. Sonraki slayttaki 3B generatör bu parametrelerle çizilir.</aside>
+  <aside class="notes" lang="en">Change the pole count, the diameter or the magnet thickness; efficiency, current and magnet mass follow. The 3-D generator on the next slide is drawn from these parameters.</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide full" data-steps data-time="150">
+  <div data-model="pmsg-radial" data-listen="pmsg-params rotor-speed"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T4</span><span lang="en">3-D teardown · T4</span></div><h2><span lang="tr">Doğrudan sürüşlü radyal akılı KMSG</span><span lang="en">The direct-drive radial-flux PMSG</span></h2></div>
+  <aside class="notes" lang="tr">Dış rotor: mıknatıslar rotor boyunduruğunun iç yüzünde. Kutup → hava aralığı (5 mm) → stator sac paketi → tek sac (0,5 mm) → sargı ve tek bobin. Faz sırası A, −C, B, −A, C, −B (q = 1).</aside>
+  <aside class="notes" lang="en">Outer rotor: magnets on the inside of the rotor yoke. Pole → air gap (5 mm) → stator stack → one lamination (0.5 mm) → winding and a single coil. Phase sequence A, −C, B, −A, C, −B (q = 1).</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide split" data-time="80">
+  <div>
+    <div class="kicker"><span lang="tr">Manyetik alan</span><span lang="en">Magnetic field</span></div>
+    <h2><span lang="tr">Hava aralığındaki alan ve vuruntu torku</span><span lang="en">The air-gap field and cogging torque</span></h2>
+    <p><span lang="tr">Mıknatıslar hava aralığında yaklaşık kare bir akı yoğunluğu dağılımı kurar; EMK'yı temel bileşeni belirler. Oluklar alanı bozar ve rotor hiç akım yokken bile tercihli konumlara "takılır": vuruntu torku.</span><span lang="en">The magnets set up a roughly square flux-density wave in the air gap; its fundamental sets the EMF. Slots disturb the field and the rotor "snaps" to preferred positions even with no current: cogging torque.</span></p>
+    <p class="small"><span lang="tr">Vuruntu periyodu oluk ve kutup sayılarının en küçük ortak katıyla belirlenir; mıknatıs yayı ve kesirli oluk sargısı onu küçültür.</span><span lang="en">The cogging period is set by the least common multiple of slots and poles; the magnet arc and fractional-slot windings reduce it.</span></p>
+  </div>
+  <div class="vis"><div data-sim="field"></div></div>
+  <aside class="notes" lang="tr">Rotor açısını döndür, akı çizgilerinin oluklarla nasıl kaydığını göster. Mıknatıs yayını değiştirip vuruntu torkunun düştüğü değeri bul.</aside>
+  <aside class="notes" lang="en">Turn the rotor angle and show how the flux lines slip over the slots. Change the magnet arc and find where the cogging torque drops.</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide split even" data-time="90">
+  <div>
+    <div class="kicker"><span lang="tr">dq modeli</span><span lang="en">dq model</span></div>
+    <h2><span lang="tr">Döner eksende sabit büyüklükler</span><span lang="en">Constant quantities in the rotating frame</span></h2>
+    <p><span lang="tr">Park dönüşümüyle üç faz, rotorla dönen iki eksene (d: mıknatıs ekseni, q: ona dik) indirgenir. Sürekli halde akımlar sabit olur; kontrol PI denetleyicilerle yapılabilir.</span><span lang="en">The Park transform reduces three phases to two axes turning with the rotor (d: magnet axis, q: perpendicular). In steady state the currents are constant and PI controllers can regulate them.</span></p>
+    <p class="small"><span lang="tr">Yüzey mıknatıslı makinede L<sub>d</sub> ≈ L<sub>q</sub>, dolayısıyla tork yalnızca i<sub>q</sub> ile üretilir; i<sub>d</sub> = 0 kontrolü bakır kaybını en aza indirir.</span><span lang="en">In a surface-magnet machine L<sub>d</sub> ≈ L<sub>q</sub>, so torque is produced by i<sub>q</sub> alone; i<sub>d</sub> = 0 control minimises copper loss.</span></p>
+  </div>
+  <div>
+    <div class="eq">$$v_d = R_s i_d + L_d \frac{di_d}{dt} - \omega_e L_q i_q$$</div>
+    <div class="eq">$$v_q = R_s i_q + L_q \frac{di_q}{dt} + \omega_e (L_d i_d + \psi_f)$$</div>
+    <div class="eq">$$T_e = \tfrac32\, p\,\big[\psi_f\, i_q + (L_d - L_q)\, i_d\, i_q\big]$$</div>
+  </div>
+  <aside class="notes" lang="tr">Bu denklemler dönüştürücü bölümündeki zaman simülasyonunun içinde aynen çalışıyor (generatör tarafı akım denetleyicileri).</aside>
+  <aside class="notes" lang="en">These equations run unchanged inside the time-domain simulation of the converter section (generator-side current controllers).</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide full" data-steps data-time="90">
+  <div data-model="pmsg-axial"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T5</span><span lang="en">3-D teardown · T5</span></div><h2><span lang="tr">50 kW eksenel akılı KMSG</span><span lang="en">The 50 kW axial-flux PMSG</span></h2></div>
+  <aside class="notes" lang="tr">Dikey eksenli türbin için disk biçimli makine: iki rotor diski, aralarında çekirdeksiz (demirsiz) stator. Demir olmadığı için vuruntu torku yok, demir kaybı yok; bedeli daha çok mıknatıs.</aside>
+  <aside class="notes" lang="en">A disc-shaped machine for the vertical-axis turbine: two rotor discs with a coreless (iron-free) stator between them. No iron means no cogging and no iron loss; the price is more magnet.</aside>
+</section>
+
+<!-- 18 section -->
+<section class="slide section" data-time="15">
+  <div><div class="num">3</div><h2><span lang="tr">Güç elektroniği ve kontrol</span><span lang="en">Power electronics and control</span></h2><p><span lang="tr">12 Hz'i 50 Hz'e çevirmek ve en iyi noktada tutmak.</span><span lang="en">Turning 12 Hz into 50 Hz and holding the best operating point.</span></p></div>
+</section>
+
+<!-- 19 -->
+<section class="slide full" data-steps data-time="120">
+  <div data-model="converter" data-listen="pq-point"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T6</span><span lang="en">3-D teardown · T6</span></div><h2><span lang="tr">Tam ölçekli sırt sırta dönüştürücü</span><span lang="en">The full-scale back-to-back converter</span></h2></div>
+  <aside class="notes" lang="tr">Generatör tarafı VSC → DA bara (1100 V) → şebeke tarafı VSC → LCL filtre → trafo. DA bara iki tarafı ayırır: generatör frekansı ve gerilimi serbest, şebeke tarafı P ve Q'yu bağımsız ayarlar. IGBT modülünün içine kadar in.</aside>
+  <aside class="notes" lang="en">Generator-side VSC → DC link (1100 V) → grid-side VSC → LCL filter → transformer. The DC link decouples the two sides: generator frequency and voltage are free; the grid side sets P and Q independently. Go down into the IGBT module.</aside>
+</section>
+
+<!-- 20 -->
+<section class="slide center" data-time="100">
+  <div style="width:100%">
+    <div class="kicker"><span lang="tr">Kontrol yapısı</span><span lang="en">Control structure</span></div>
+    <h2><span lang="tr">İki dönüştürücü, iki görev</span><span lang="en">Two converters, two jobs</span></h2>
+    <svg class="chain" viewBox="0 0 1100 300" role="img" aria-label="Control structure">
+      <rect x="0" y="20" width="250" height="110" rx="10"/>
+      <text x="125" y="50" text-anchor="middle"><tspan lang="tr">Makine tarafı</tspan><tspan lang="en">Machine side</tspan></text>
+      <text class="s" x="125" y="76" text-anchor="middle">MPPT: T* = k_opt · ω²</text>
+      <text class="s" x="125" y="96" text-anchor="middle"><tspan lang="tr">FOC: i_d* = 0, i_q* = T*/(1,5 p ψ_f)</tspan><tspan lang="en">FOC: i_d* = 0, i_q* = T*/(1.5 p ψ_f)</tspan></text>
+      <text class="s" x="125" y="116" text-anchor="middle"><tspan lang="tr">PI akım döngüleri + ayrıştırma</tspan><tspan lang="en">PI current loops + decoupling</tspan></text>
+      <rect x="425" y="20" width="250" height="110" rx="10"/>
+      <text x="550" y="50" text-anchor="middle"><tspan lang="tr">DA bara</tspan><tspan lang="en">DC link</tspan></text>
+      <text class="s" x="550" y="76" text-anchor="middle">V_dc* = 1100 V</text>
+      <text class="s" x="550" y="96" text-anchor="middle"><tspan lang="tr">güç dengesi: P_gen − P_şebeke</tspan><tspan lang="en">power balance: P_gen − P_grid</tspan></text>
+      <text class="s" x="550" y="116" text-anchor="middle"><tspan lang="tr">kıyıcı: arızada fazla enerji</tspan><tspan lang="en">chopper: surplus energy in faults</tspan></text>
+      <rect x="850" y="20" width="250" height="110" rx="10" class="hl"/>
+      <text x="975" y="50" text-anchor="middle"><tspan lang="tr">Şebeke tarafı</tspan><tspan lang="en">Grid side</tspan></text>
+      <text class="s" x="975" y="76" text-anchor="middle"><tspan lang="tr">PLL → gerilim yönlendirmeli çerçeve</tspan><tspan lang="en">PLL → voltage-oriented frame</tspan></text>
+      <text class="s" x="975" y="96" text-anchor="middle"><tspan lang="tr">i_d* ← V_dc döngüsü (P)</tspan><tspan lang="en">i_d* ← V_dc loop (P)</tspan></text>
+      <text class="s" x="975" y="116" text-anchor="middle" style="fill:#da291c"><tspan lang="tr">i_q* ← Q* (reaktif güç)</tspan><tspan lang="en">i_q* ← Q* (reactive power)</tspan></text>
+      <path d="M250 75 H421"/><path d="M675 75 H846"/>
+      <text x="550" y="190" text-anchor="middle">P = 1.5 · V_d · i_d      Q = −1.5 · V_d · i_q</text>
+      <text class="s" x="550" y="230" text-anchor="middle"><tspan lang="tr">Şebeke gerilimine kilitli çerçevede P ve Q iki ayrı akım bileşeniyle, birbirinden bağımsız ayarlanır.</tspan><tspan lang="en">In a frame locked to the grid voltage, P and Q are set by two separate current components, independently.</tspan></text>
+    </svg>
+  </div>
+  <aside class="notes" lang="tr">Kilit fikir: şebeke tarafında i_d aktif gücü, i_q reaktif gücü taşır. Q ayarı için generatöre ya da rüzgâra dokunmaya gerek yok — sınır yalnızca dönüştürücü akımı ve DA bara gerilimi.</aside>
+  <aside class="notes" lang="en">Key idea: on the grid side i_d carries active power and i_q reactive power. Setting Q does not touch the generator or the wind — the only limits are converter current and DC-link voltage.</aside>
+</section>
+
+<!-- 21 -->
+<section class="slide split" data-time="120">
+  <div>
+    <div class="kicker"><span lang="tr">Zaman simülasyonu</span><span lang="en">Time-domain simulation</span></div>
+    <h2><span lang="tr">Rüzgâr basamağından şebeke akımına</span><span lang="en">From a wind step to the grid current</span></h2>
+    <p><span lang="tr">Rotor, KMSG dq modeli, iki dönüştürücü, DA bara, PLL ve kanat açısı denetimi tarayıcıda birlikte çözülüyor.</span><span lang="en">Rotor, PMSG dq model, both converters, DC link, PLL and pitch control are solved together in the browser.</span></p>
+    <p class="small"><span lang="tr">Rüzgâr artınca rotor hızlanır, MPPT torku ω² ile artırır, DA bara gerilimi kısa bir sapmadan sonra 1100 V'a döner; Q sıfırda kalır.</span><span lang="en">When the wind rises the rotor speeds up, MPPT raises the torque with ω², the DC-link voltage returns to 1100 V after a short excursion; Q stays at zero.</span></p>
+  </div>
+  <div class="vis"><div data-sim="drive"></div></div>
+  <aside class="notes" lang="tr">Senaryoyu çalıştır. MPPT yöntemini değiştir (optimum tork / TSR / tepe tırmanma) ve tepki farkını göster. Anma üstünde kanat açısı devreye girer.</aside>
+  <aside class="notes" lang="en">Run the scenario. Switch the MPPT method (optimal torque / TSR / hill climbing) and show the difference. Above rated the pitch takes over.</aside>
+</section>
+
+<!-- 22 -->
+<section class="slide split" data-time="60">
+  <div>
+    <div class="kicker">SVPWM</div>
+    <h2><span lang="tr">Altı anahtar, sekiz vektör</span><span lang="en">Six switches, eight vectors</span></h2>
+    <p><span lang="tr">Dönüştürücü yalnızca sekiz anahtarlama durumu üretebilir. İstenen gerilim vektörü, komşu iki aktif vektör ve sıfır vektörün süre ağırlıklı ortalamasıyla elde edilir.</span><span lang="en">The converter can make only eight switching states. The wanted voltage vector is the time-weighted average of the two neighbouring active vectors and a zero vector.</span></p>
+    <p class="small"><span lang="tr">Sinüs PWM'e göre aynı DA barayla %15 daha yüksek çıkış gerilimi (2/√3).</span><span lang="en">About 15 % more output voltage than sine PWM from the same DC link (2/√3).</span></p>
+  </div>
+  <div class="vis"><div data-sim="svpwm"></div></div>
+</section>
+
+<!-- 23 section -->
+<section class="slide section" data-time="15">
+  <div><div class="num">4</div><h2><span lang="tr">Reaktif güç: kompanzasyon ve kontrol</span><span lang="en">Reactive power: compensation and control</span></h2><p><span lang="tr">İş yapmayan ama gerilimi belirleyen güç.</span><span lang="en">The power that does no work but sets the voltage.</span></p></div>
+</section>
+
+<!-- 24 -->
+<section class="slide split" data-time="120">
+  <div>
+    <div class="kicker"><span lang="tr">Temel</span><span lang="en">Basics</span></div>
+    <h2><span lang="tr">Reaktif güç gerilimi belirler</span><span lang="en">Reactive power sets the voltage</span></h2>
+    <div class="eq">$$S = P + jQ = V I^*,\qquad \Delta V \approx \frac{R\,P + X\,Q}{V}$$</div>
+    <p><span lang="tr">Q, kaynak ile endüktans/kapasite arasında her yarım periyotta gidip gelen enerjidir; ortalaması sıfır ama akımı gerçektir. İletim hatlarında X ≫ R olduğundan gerilim düşümünü asıl Q belirler.</span><span lang="en">Q is energy swinging between the source and inductance/capacitance each half-cycle; its average is zero but its current is real. On transmission lines X ≫ R, so Q dominates the voltage drop.</span></p>
+    <p class="small"><span lang="tr">Q'yu bağlantı noktasında üretmek: hat akımı azalır, kayıp azalır, gerilim yükselir, burun eğrisindeki kararlılık sınırı uzaklaşır.</span><span lang="en">Producing Q at the connection point: line current and losses fall, voltage rises, the stability limit on the nose curve moves away.</span></p>
+  </div>
+  <div class="vis"><div data-sim="phasor"></div></div>
+  <aside class="notes" lang="tr">Fazörü göster: Q kaydırıcısını endüktiften kapasitife çek, alıcı gerilimin nasıl değiştiğini ve P–V eğrisindeki noktayı göster.</aside>
+  <aside class="notes" lang="en">Show the phasors: move Q from inductive to capacitive and show how the receiving voltage and the point on the P–V curve change.</aside>
+</section>
+
+<!-- 25 -->
+<section class="slide split" data-time="120">
+  <div>
+    <div class="kicker"><span lang="tr">Kompanzasyon araçları</span><span lang="en">Compensation devices</span></div>
+    <h2><span lang="tr">Kondansatörden STATCOM'a</span><span lang="en">From capacitors to STATCOM</span></h2>
+    <table class="t">
+      <tr><th></th><th><span lang="tr">Q, gerilimle</span><span lang="en">Q vs voltage</span></th><th><span lang="tr">Tepki</span><span lang="en">Response</span></th></tr>
+      <tr><td><span lang="tr">Kondansatör bankası</span><span lang="en">Capacitor bank</span></td><td>\(\propto V^2\)</td><td><span lang="tr">kademeli, saniyeler</span><span lang="en">stepped, seconds</span></td></tr>
+      <tr><td>SVC (TCR + TSC)</td><td>\(\propto V^2\) <span lang="tr">(sınırda)</span><span lang="en">(at limit)</span></td><td><span lang="tr">~1–2 periyot (tipik)</span><span lang="en">~1–2 cycles (typical)</span></td></tr>
+      <tr><td>STATCOM</td><td>\(\propto V\) <span lang="tr">(akım sınırı)</span><span lang="en">(current limit)</span></td><td><span lang="tr">ms mertebesi (tipik)</span><span lang="en">milliseconds (typical)</span></td></tr>
+      <tr><td><span lang="tr">Senkron kompanzatör</span><span lang="en">Synchronous condenser</span></td><td><span lang="tr">kısa süre aşırı yüklenebilir</span><span lang="en">short-term overload</span></td><td><span lang="tr">anlık + atalet</span><span lang="en">instant + inertia</span></td></tr>
+    </table>
+    <p class="small"><span lang="tr">Gerilim düştüğünde kondansatörün Q'su karesiyle düşer — en çok gerektiği anda; STATCOM akım sınırında Q'yu yalnızca V ile orantılı kaybeder.</span><span lang="en">When the voltage sags a capacitor's Q falls with the square — exactly when it is needed most; a STATCOM at its current limit loses Q only in proportion to V.</span></p>
+  </div>
+  <div class="vis"><div data-sim="compensators"></div></div>
+  <aside class="notes" lang="tr">Gerilim çukuru senaryosunda dört aracın tepkisini karşılaştır. Tepki süreleri tipik değerler.</aside>
+  <aside class="notes" lang="en">Compare the four devices in the voltage-dip scenario. Response times are typical values.</aside>
+</section>
+
+<!-- 26 -->
+<section class="slide full" data-steps data-time="90">
+  <div data-model="capbank"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T8</span><span lang="en">3-D teardown · T8</span></div><h2><span lang="tr">Kondansatör bankası ve SVC</span><span lang="en">Capacitor bank and SVC</span></h2></div>
+  <aside class="notes" lang="tr">Kademeli bank: her kademe bir vakum kesiciyle devreye girer; seri reaktör rezonansı ve ani akımı sınırlar. SVC'de tristör vanası TCR'nin akımını ateşleme açısıyla sürekli ayarlar.</aside>
+  <aside class="notes" lang="en">Staged bank: each stage switches in with a vacuum breaker; a series reactor limits resonance and inrush. In the SVC a thyristor valve sets the TCR current continuously through the firing angle.</aside>
+</section>
+
+<!-- 27 -->
+<section class="slide full" data-steps data-time="100">
+  <div data-model="statcom"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T7</span><span lang="en">3-D teardown · T7</span></div><h2>STATCOM</h2></div>
+  <aside class="notes" lang="tr">STATCOM, gerilimini ayarlayabilen bir gerilim kaynağı: kendi geriliminin genliğini şebekenin üstüne çıkarırsa kapasitif Q verir, altına inerse endüktif Q çeker. Q ≈ V(V<sub>c</sub> − V)/X. Alt modül: yarım köprü + kondansatör.</aside>
+  <aside class="notes" lang="en">A STATCOM is a voltage source with adjustable voltage: raise its magnitude above the grid's and it supplies capacitive Q, lower it and it absorbs inductive Q. Q ≈ V(V<sub>c</sub> − V)/X. Submodule: half-bridge + capacitor.</aside>
+</section>
+
+<!-- 28 -->
+<section class="slide split" data-time="120">
+  <div>
+    <div class="kicker"><span lang="tr">KMSG türbininde Q</span><span lang="en">Q in a PMSG turbine</span></div>
+    <h2><span lang="tr">Şebeke tarafı dönüştürücü bir STATCOM'dur</span><span lang="en">The grid-side converter is a STATCOM</span></h2>
+    <div class="eq">$$P^2 + Q^2 \le (V\,I_{\max})^2$$</div>
+    <p><span lang="tr">Yetenek dairesi akım sınırından gelir; DA bara geriliminin sınırı kapasitif tarafı keser. Rüzgâr yokken (P = 0) de türbin Q verebilir.</span><span lang="en">The capability circle comes from the current limit; the DC-link voltage limit cuts the capacitive side. With no wind (P = 0) the turbine can still supply Q.</span></p>
+    <p class="small"><span lang="tr">Tasarım bulgusu: 1100 V DA barayla türbin başına kapasitif Q, 1 pu gerilimde boşta +0,72 Mvar, 3 MW'ta yalnızca +0,29 Mvar; 1,1 pu'da hiç yok. Yönetmelik zarfını karşılamak için trafo merkezinde STATCOM gerekiyor.</span><span lang="en">Design finding: with a 1100 V DC link the capacitive Q per turbine at 1 pu is +0.72 Mvar at no load but only +0.29 Mvar at 3 MW, and none at 1.1 pu. A substation STATCOM is needed to meet the grid-code envelope.</span></p>
+  </div>
+  <div class="vis"><div data-sim="pq"></div></div>
+  <aside class="notes" lang="tr">Şebeke gerilimi 0,9 / 1,0 / 1,1 pu seçimiyle sınırların nasıl kaydığını göster. Şebeke yönetmeliği zarfı grafikte.</aside>
+  <aside class="notes" lang="en">Show how the limits move with the grid voltage 0.9 / 1.0 / 1.1 pu. The grid-code envelope is on the chart.</aside>
+</section>
+
+<!-- 29 -->
+<section class="slide split" data-time="110">
+  <div>
+    <div class="kicker"><span lang="tr">Reaktif güç kontrolü</span><span lang="en">Reactive-power control</span></div>
+    <h2><span lang="tr">Sabit Q, sabit cos φ, Q(U)</span><span lang="en">Constant Q, constant cos φ, Q(U)</span></h2>
+    <ul>
+      <li><span lang="tr">Sabit Q: santral istenen Q'yu verir; gerilime bakmaz.</span><span lang="en">Constant Q: the plant delivers the requested Q; it ignores voltage.</span></li>
+      <li><span lang="tr">Sabit cos φ: Q, P ile orantılı değişir.</span><span lang="en">Constant cos φ: Q follows P in proportion.</span></li>
+      <li><span lang="tr">Q(U) eğimi: gerilim düşünce Q artar — gerilimi destekler.</span><span lang="en">Q(U) droop: when voltage falls Q rises — it supports the voltage.</span></li>
+    </ul>
+    <p class="small"><span lang="tr">Santral denetleyicisi bağlantı noktasını ölçer, Q referansını türbinlere ve STATCOM'a yeteneklerine göre dağıtır. Ek-18 (E.18.6): eğim %2–7 (TEİAŞ belirler); tepki 200 ms içinde başlar, 1 s'de %90'a, 2 s'de oturur.</span><span lang="en">The plant controller measures the connection point and dispatches the Q reference to turbines and the STATCOM by capability. Annex 18 (E.18.6): droop 2–7 % (set by TEİAŞ); response starts within 200 ms, reaches 90 % in 1 s, settles in 2 s.</span></p>
+  </div>
+  <div class="vis"><div data-sim="qmodes"></div></div>
+  <aside class="notes" lang="tr">Aynı rüzgâr profili ve aynı şebeke bozulmasında üç modu karşılaştır. Q(U) modunda bağlantı noktası gerilimi en dar bantta kalır.</aside>
+  <aside class="notes" lang="en">Compare the three modes under the same wind profile and grid disturbance. In Q(U) mode the connection-point voltage stays in the narrowest band.</aside>
+</section>
+
+<!-- 30 -->
+<section class="slide split" data-time="100">
+  <div>
+    <div class="kicker"><span lang="tr">Arıza sırasında sürme</span><span lang="en">Fault ride-through</span></div>
+    <h2><span lang="tr">Gerilim çökerken reaktif akım</span><span lang="en">Reactive current while the voltage collapses</span></h2>
+    <div class="eq">$$\Delta i_q = K\,\Delta V,\qquad K \approx 2\ \text{(tipik / typical)}$$</div>
+    <p><span lang="tr">Arızada türbin şebekeden ayrılmaz; dönüştürücü akımını reaktif bileşene ayırır ve gerilimi destekler. Generatörden gelen ama şebekeye verilemeyen enerji DA bara kıyıcısında yakılır.</span><span lang="en">In a fault the turbine stays connected; the converter gives its current to the reactive component and supports the voltage. Energy from the generator that cannot reach the grid is burnt in the DC-link chopper.</span></p>
+    <p class="small"><span lang="tr">Elektrik Şebeke Yönetmeliği Ek-18 (E.18.2): gerilim ±%10'dan fazla saparsa anma akımının %100'üne kadar reaktif akım, 60 ms içinde, 1,5 s boyunca.</span><span lang="en">Turkish Grid Code Annex 18 (E.18.2): for a voltage deviation beyond ±10 %, reactive current up to 100 % of rated current, within 60 ms, held for 1.5 s.</span></p>
+  </div>
+  <div class="vis"><div data-sim="lvrt"></div></div>
+  <aside class="notes" lang="tr">Çukur derinliğini artır: aktif akım düşer, reaktif akım artar, DA bara yükselir ve kıyıcı devreye girer. Arıza bitince aktif güç rampa ile geri gelir.</aside>
+  <aside class="notes" lang="en">Deepen the dip: active current falls, reactive current rises, the DC link climbs and the chopper fires. After the fault active power ramps back.</aside>
+</section>
+
+<!-- 31 section -->
+<section class="slide section" data-time="15">
+  <div><div class="num">5</div><h2><span lang="tr">Rüzgâr santrali</span><span lang="en">The wind power plant</span></h2><p><span lang="tr">On türbin, bir trafo merkezi, bir bağlantı noktası.</span><span lang="en">Ten turbines, one substation, one connection point.</span></p></div>
+</section>
+
+<!-- 32 -->
+<section class="slide split" data-time="110">
+  <div>
+    <div class="kicker"><span lang="tr">Yerleşim ve Q dengesi</span><span lang="en">Layout and Q balance</span></div>
+    <h2><span lang="tr">İz kayıpları ve santralin reaktif dengesi</span><span lang="en">Wake losses and the plant's reactive balance</span></h2>
+    <ul>
+      <li><span lang="tr">Arka sıra, öndeki türbinlerin izinde: hız açığı Jensen modeliyle.</span><span lang="en">The back row sits in the wakes of the front row: velocity deficit from the Jensen model.</span></li>
+      <li><span lang="tr">34,5 kV kablolar kapasitif Q üretir (12 km için ≈ 0,94 Mvar, tipik kablo).</span><span lang="en">34.5 kV cables produce capacitive Q (≈ 0.94 Mvar for 12 km, typical cable).</span></li>
+      <li><span lang="tr">Trafolar yükle karesel artan endüktif Q çeker.</span><span lang="en">Transformers absorb inductive Q that grows with the square of load.</span></li>
+      <li><span lang="tr">Türbinlerin vermediği fark, trafo merkezindeki STATCOM / bankla kapatılır.</span><span lang="en">What the turbines cannot cover is supplied by the STATCOM / bank at the substation.</span></li>
+    </ul>
+    <div class="stat">
+      <div><b>94,1 %</b><span lang="tr">dizi verimi</span><span lang="en">array efficiency</span></div>
+      <div><b>97,3 GWh</b><span lang="tr">yıllık enerji</span><span lang="en">annual energy</span></div>
+      <div><b>±16 Mvar</b><span lang="tr">önerilen STATCOM</span><span lang="en">proposed STATCOM</span></div>
+    </div>
+    <p class="small"><span lang="tr">Yönetmelik zarfı (Ek-18, Şekil E.18.3, P ≥ 0,5 pu): ±0,33 pu → bu santral için ±9,86 Mvar. En kötü durum 0,9 pu gerilimde ortaya çıkıyor.</span><span lang="en">Grid-code envelope (Annex 18, Fig. E.18.3, P ≥ 0.5 pu): ±0.33 pu → ±9.86 Mvar for this plant. The worst case appears at 0.9 pu voltage.</span></p>
+  </div>
+  <div class="vis"><div data-sim="farm"></div></div>
+  <aside class="notes" lang="tr">Rüzgâr yönünü döndür; dizi verimi değişir. Alt grafikte santral Q dengesi P'ye göre: boşta kablolar kapasitif, tam yükte trafolar endüktif baskın.</aside>
+  <aside class="notes" lang="en">Turn the wind direction; the array efficiency changes. The lower plot shows the plant Q balance versus P: capacitive cables dominate at no load, inductive transformers at full load.</aside>
+</section>
+
+<!-- 33 -->
+<section class="slide full" data-steps data-time="120">
+  <div data-model="farm"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T10</span><span lang="en">3-D teardown · T10</span></div><h2><span lang="tr">30 MW KMSG rüzgâr santrali</span><span lang="en">The 30 MW PMSG wind power plant</span></h2></div>
+  <aside class="notes" lang="tr">Arazi → türbinler → izler → kablolar → trafo merkezi → bağlantı noktası → reaktif güç akışları. Bu, bütün sunumun bir araya geldiği yer.</aside>
+  <aside class="notes" lang="en">Terrain → turbines → wakes → cables → substation → connection point → reactive-power flows. This is where the whole talk comes together.</aside>
+</section>
+
+<!-- 34 -->
+<section class="slide full" data-steps data-time="70">
+  <div data-model="transformer"></div>
+  <div class="over"><div class="kicker"><span lang="tr">3B sökme · T9</span><span lang="en">3-D teardown · T9</span></div><h2><span lang="tr">Güç trafosu: Q tüketicisi</span><span lang="en">The power transformer: a Q consumer</span></h2></div>
+  <aside class="notes" lang="tr">Trafonun kaçak reaktansı (u<sub>k</sub> = %12) yük akımıyla reaktif güç çeker: Q ≈ u<sub>k</sub>·S²/S<sub>n</sub>. Kademe değiştirici gerilimi ayarlar ama Q üretmez.</aside>
+  <aside class="notes" lang="en">The transformer's leakage reactance (u<sub>k</sub> = 12 %) absorbs reactive power with load current: Q ≈ u<sub>k</sub>·S²/S<sub>n</sub>. The tap changer sets the voltage but makes no Q.</aside>
+</section>
+
+<!-- 35 -->
+<section class="slide split even" data-time="120">
+  <div>
+    <div class="kicker"><span lang="tr">Sonuç</span><span lang="en">Conclusions</span></div>
+    <h2><span lang="tr">Ne öğrendik</span><span lang="en">What we learnt</span></h2>
+    <ol>
+      <li><span lang="tr">Doğrudan sürüşlü KMSG, düşük devirde büyük torku dişli kutusu olmadan elektriğe çevirir; bedeli çap, kütle ve mıknatıs.</span><span lang="en">A direct-drive PMSG turns a large, slow torque into electricity without a gearbox; the price is diameter, mass and magnets.</span></li>
+      <li><span lang="tr">Tam ölçekli dönüştürücü türbini şebekeden ayırır: P rüzgârdan, Q ise yalnızca dönüştürücünün akım ve gerilim sınırlarından gelir.</span><span lang="en">The full-scale converter decouples the turbine from the grid: P comes from the wind, Q only from the converter's current and voltage limits.</span></li>
+      <li><span lang="tr">Reaktif güç gerilimi belirler; santral düzeyinde kablolar, trafolar ve türbinlerin dengesi hesaplanıp eksik kalan STATCOM ya da bankla kapatılır.</span><span lang="en">Reactive power sets voltage; at plant level the balance of cables, transformers and turbines is computed and the gap closed with a STATCOM or a bank.</span></li>
+      <li><span lang="tr">Dikey eksen: yönden bağımsız, bakımı kolay; ama düşük C<sub>P</sub> ve tork dalgalanması onu küçük güçlerde tutar.</span><span lang="en">Vertical axis: direction-independent, easy maintenance; but lower C<sub>P</sub> and torque ripple keep it at small ratings.</span></li>
+    </ol>
+  </div>
+  <div>
+    <table class="t">
+      <tr><th></th><th><span lang="tr">Yatay eksen</span><span lang="en">Horizontal</span></th><th><span lang="tr">Dikey eksen</span><span lang="en">Vertical</span></th></tr>
+      <tr><td><span lang="tr">Anma gücü</span><span lang="en">Rating</span></td><td class="n">3 MW</td><td class="n">50 kW</td></tr>
+      <tr><td><span lang="tr">Rotor</span><span lang="en">Rotor</span></td><td class="n">D = 110 m</td><td class="n">R = 6,5 m · H = 13 m</td></tr>
+      <tr><td><span lang="tr">Anma devri</span><span lang="en">Rated speed</span></td><td class="n">15 <span lang="tr">d/dk</span><span lang="en">rpm</span></td><td class="n">67 <span lang="tr">d/dk</span><span lang="en">rpm</span></td></tr>
+      <tr><td>λ<sub>opt</sub></td><td class="n">≈ 8</td><td class="n">≈ 3,8</td></tr>
+      <tr><td><span lang="tr">Generatör</span><span lang="en">Generator</span></td><td><span lang="tr">radyal akı, dış rotor, 96 kutup</span><span lang="en">radial flux, outer rotor, 96 poles</span></td><td><span lang="tr">eksenel akı, çekirdeksiz, 32 kutup</span><span lang="en">axial flux, coreless, 32 poles</span></td></tr>
+      <tr><td><span lang="tr">Frekans</span><span lang="en">Frequency</span></td><td class="n">12 Hz</td><td class="n">17,9 Hz</td></tr>
+      <tr><td><span lang="tr">Dönüştürücü</span><span lang="en">Converter</span></td><td colspan="2"><span lang="tr">tam ölçekli, sırt sırta; Q şebeke tarafında</span><span lang="en">full-scale, back-to-back; Q on the grid side</span></td></tr>
+    </table>
+  </div>
+  <aside class="notes" lang="tr">Dört cümlelik özet. Ayrıntılar ve tüm türetmeler tasarım dosyasında; link üst menüde.</aside>
+  <aside class="notes" lang="en">Four-sentence summary. Details and all derivations are in the design dossier; link in the top bar.</aside>
+</section>
+
+<!-- 36 -->
+<section class="slide center" data-time="40">
+  <div>
+    <div class="kicker"><span lang="tr">Kaynaklar</span><span lang="en">References</span></div>
+    <h2><span lang="tr">Teşekkürler — sorular?</span><span lang="en">Thank you — questions?</span></h2>
+    <ul class="small" style="max-width:52em">
+      <li>T. Burton, N. Jenkins, D. Sharpe, E. Bossanyi, <i>Wind Energy Handbook</i>, Wiley.</li>
+      <li>J. F. Manwell, J. G. McGowan, A. L. Rogers, <i>Wind Energy Explained: Theory, Design and Application</i>, Wiley.</li>
+      <li>I. Paraschivoiu, <i>Wind Turbine Design: With Emphasis on Darrieus Concept</i>, Polytechnic International Press.</li>
+      <li>J. Pyrhönen, T. Jokinen, V. Hrabovcová, <i>Design of Rotating Electrical Machines</i>, Wiley.</li>
+      <li>J. F. Gieras, R.-J. Wang, M. J. Kamper, <i>Axial Flux Permanent Magnet Brushless Machines</i>, Springer.</li>
+      <li>A. Yazdani, R. Iravani, <i>Voltage-Sourced Converters in Power Systems</i>, Wiley.</li>
+      <li>B. Wu, Y. Lang, N. Zargari, S. Kouro, <i>Power Conversion and Control of Wind Energy Systems</i>, Wiley.</li>
+      <li>N. G. Hingorani, L. Gyugyi, <i>Understanding FACTS</i>, IEEE Press.</li>
+      <li>P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill.</li>
+      <li>T. Ackermann (ed.), <i>Wind Power in Power Systems</i>, Wiley.</li>
+    </ul>
+    <p class="small"><span lang="tr">Şebeke yönetmeliği kaynakları ve tüm türetmeler: Tasarım dosyası, Bölüm 5.</span><span lang="en">Grid-code sources and every derivation: design dossier, chapter 5.</span></p>
+  </div>
+</section>
+
+</div>
+<script type="module" src="../lib/deck.js"></script>
+</body>
+</html>

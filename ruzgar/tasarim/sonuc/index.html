@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonuç ve karşılaştırma — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="sonuc">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 7 · Tasarım dosyası</span><span lang="en">Chapter 7 · Design dossier</span></div>
+  <h1><span lang="tr">Sonuç ve karşılaştırma</span><span lang="en">Conclusions and comparison</span></h1>
+  <p class="dek" lang="tr">Zincirin sonunda elimizde ne var, hesaplar nerede birbirini düzeltti ve hangi varsayımlar sonucu belirliyor.</p>
+  <p class="dek" lang="en">What we have at the end of the chain, where the calculations corrected one another, and which assumptions decide the result.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+<div class="col">
+  <div class="summary"><div class="kicker"><span lang="tr">Nihai tasarım noktası</span><span lang="en">Final design point</span></div><dl>
+    <div><dt><span lang="tr">Türbin</span><span lang="en">Turbine</span></dt><dd>3 MW · D 110 m</dd></div>
+    <div><dt><span lang="tr">Anma noktası</span><span lang="en">Rated point</span></dt><dd><span lang="tr">10,5 m/s · 14–15 d/dk</span><span lang="en">10.5 m/s · 14–15 rpm</span></dd></div>
+    <div><dt><span lang="tr">Generatör</span><span lang="en">Generator</span></dt><dd><span lang="tr">96 kutup · η %95,9</span><span lang="en">96 poles · η 95.9 %</span></dd></div>
+    <div><dt><span lang="tr">Santral</span><span lang="en">Plant</span></dt><dd>10 × 3 MW · 154 kV</dd></div>
+    <div><dt><span lang="tr">Yıllık enerji</span><span lang="en">Annual energy</span></dt><dd><span lang="tr">97,3 GWh</span><span lang="en">97.3 GWh</span></dd></div>
+    <div><dt><span lang="tr">Kompanzasyon</span><span lang="en">Compensation</span></dt><dd>±16 Mvar STATCOM</dd></div>
+  </dl></div>
+
+  <h2><span lang="tr">Zincir boyunca sayılar</span><span lang="en">The numbers along the chain</span></h2>
+  <table class="t">
+    <tr><th><span lang="tr">Halka</span><span lang="en">Link</span></th><th><span lang="tr">Sonuç</span><span lang="en">Result</span></th><th><span lang="tr">Bölüm</span><span lang="en">Chapter</span></th></tr>
+    <tr><td><span lang="tr">Rüzgâr (örnek saha, 100 m)</span><span lang="en">Wind (example site, 100 m)</span></td><td>k = 2, c = 8 m/s · v̄ = 7,09 m/s · 417 W/m²</td><td class="n"><a href="../kaynak/">0</a></td></tr>
+    <tr><td><span lang="tr">Yatay eksen rotoru (BEM)</span><span lang="en">Horizontal-axis rotor (BEM)</span></td><td>C<sub>P,max</sub> = 0,472 · λ<sub>opt</sub> = 7,7</td><td class="n"><a href="../aerodinamik/">1</a></td></tr>
+    <tr><td><span lang="tr">Dikey eksen rotoru (DMST)</span><span lang="en">Vertical-axis rotor (DMST)</span></td><td><span lang="tr">C<sub>P</sub> (ham) 0,42 · kayıplarla 0,34 · tork dalgalanması %36</span><span lang="en">C<sub>P</sub> (raw) 0.42 · with losses 0.34 · torque ripple 36 %</span></td><td class="n"><a href="../aerodinamik/">1</a></td></tr>
+    <tr><td><span lang="tr">3 MW türbin</span><span lang="en">3 MW turbine</span></td><td><span lang="tr">10,3 GWh/yıl · kapasite faktörü %39</span><span lang="en">10.3 GWh/yr · capacity factor 39 %</span></td><td class="n"><a href="../turbin/">2</a></td></tr>
+    <tr><td><span lang="tr">50 kW türbin (20 m)</span><span lang="en">50 kW turbine (20 m)</span></td><td><span lang="tr">85 MWh/yıl · kapasite faktörü %19</span><span lang="en">85 MWh/yr · capacity factor 19 %</span></td><td class="n"><a href="../turbin/">2</a></td></tr>
+    <tr><td><span lang="tr">Radyal KMSG</span><span lang="en">Radial PMSG</span></td><td><span lang="tr">σ = 42 kPa · B<sub>g</sub> = 0,87 T · ψ<sub>f</sub> = 6,93 Wb · η = %95,9 · mıknatıs 1,6 t</span><span lang="en">σ = 42 kPa · B<sub>g</sub> = 0.87 T · ψ<sub>f</sub> = 6.93 Wb · η = 95.9 % · magnets 1.6 t</span></td><td class="n"><a href="../generator/">3</a></td></tr>
+    <tr><td><span lang="tr">Eksenel KMSG</span><span lang="en">Axial PMSG</span></td><td><span lang="tr">T = 8,1 kN·m · η = %86,9 · mıknatıs 124 kg</span><span lang="en">T = 8.1 kN·m · η = 86.9 % · magnets 124 kg</span></td><td class="n"><a href="../generator/">3</a></td></tr>
+    <tr><td><span lang="tr">Dönüştürücü</span><span lang="en">Converter</span></td><td><span lang="tr">3,3 MVA · 1100 V DA · LCL rezonansı 1,59 kHz</span><span lang="en">3.3 MVA · 1100 V DC · LCL resonance 1.59 kHz</span></td><td class="n"><a href="../donusturucu/">4</a></td></tr>
+    <tr><td><span lang="tr">Santral Q dengesi (türbinler cos φ = 1)</span><span lang="en">Plant Q balance (turbines at cos φ = 1)</span></td><td><span lang="tr">boşta +0,66 Mvar · tam yükte −3,83 Mvar</span><span lang="en">no load +0.66 Mvar · full load −3.83 Mvar</span></td><td class="n"><a href="../reaktif/">5</a></td></tr>
+    <tr><td><span lang="tr">Santral</span><span lang="en">Plant</span></td><td><span lang="tr">dizi verimi %94,1 · 97,3 GWh/yıl · kapasite faktörü %37</span><span lang="en">array efficiency 94.1 % · 97.3 GWh/yr · capacity factor 37 %</span></td><td class="n"><a href="../santral/">6</a></td></tr>
+  </table>
+
+  <h2><span lang="tr">Hesapların birbirini düzelttiği yerler</span><span lang="en">Where the calculations corrected one another</span></h2>
+  <p lang="tr">Tasarım tek bir sayılar dosyasından başladı; her bölüm o sayıları kendi denklemleriyle yeniden hesapladı. Uyuşmayan yerler tasarımın kendisiyle ilgili bulgulardır, bu yüzden burada saklanmadan listeleniyor.</p>
+  <p lang="en">The design started from one file of numbers; each chapter recomputed them with its own equations. Where they disagreed, the disagreement is a finding about the design itself, so it is listed here rather than hidden.</p>
+  <ol>
+    <li><p lang="tr"><b>Anma noktası.</b> C<sub>P</sub> = 0,47 ve η = 0,94 ile 110 m'lik rotor 3 MW'a 11 m/s'de değil 10,5 m/s'de ve 14 d/dk'da ulaşır. 15 d/dk'ya ancak 11,3 m/s'de, kanat açısı devreye girdikten sonra çıkılır. En büyük tork bu yüzden 15 d/dk'daki 2,03 MN·m değil, 14 d/dk'daki ≈ 2,18 MN·m'dir (%7 fazla). Generatörün akım yoğunluğu (3 A/mm²) bunu ısıl olarak taşır; boyutlandırma 15 d/dk'ya göre yapılıp bu fark not edildi.</p>
+        <p lang="en"><b>Rated point.</b> With C<sub>P</sub> = 0.47 and η = 0.94 the 110 m rotor reaches 3 MW at 10.5 m/s and 14 rpm, not at 11 m/s. 15 rpm is reached only at 11.3 m/s, after pitch has started. The largest torque is therefore ≈ 2.18 MN·m at 14 rpm rather than 2.03 MN·m at 15 rpm (7 % more). The generator's current density (3 A/mm²) carries it thermally; sizing was done at 15 rpm and the difference is noted.</p></li>
+    <li><p lang="tr"><b>Generatör parametreleri.</b> Başlangıçtaki L<sub>d</sub> = 1,9 mH ve R<sub>s</sub> = 1,4 mΩ geometriden türetilen 0,82 mH ve 4,1 mΩ ile değiştirildi; 1,4 mΩ, 3 A/mm²'de ≈ 98 kW bakır kaybıyla bağdaşmaz. Kontrol bölümü türetilen değerleri kullanır.</p>
+        <p lang="en"><b>Generator parameters.</b> The initial L<sub>d</sub> = 1.9 mH and R<sub>s</sub> = 1.4 mΩ were replaced by the 0.82 mH and 4.1 mΩ derived from the geometry; 1.4 mΩ is incompatible with ≈ 98 kW of copper loss at 3 A/mm². The control chapter uses the derived values.</p></li>
+    <li><p lang="tr"><b>Generatörün kendi reaktif gücü.</b> i<sub>d</sub> = 0 kontrolünde makine anma noktasında ≈ 1,48 Mvar reaktif güç çeker (3XI²); makine tarafı dönüştürücü ≈ 3,35–3,37 MVA görür — 3,3 MVA anma değerinin biraz üstünde. Bu Q dönüştürücünün içinde kalır, şebekeye ulaşmaz — tam ölçekli dönüştürücünün şebeke tarafını generatörden ayırmasının bir örneği.</p>
+        <p lang="en"><b>The generator's own reactive power.</b> Under i<sub>d</sub> = 0 control the machine absorbs ≈ 1.48 Mvar at rated point (3XI²); the machine-side converter sees ≈ 3.35–3.37 MVA — slightly above its 3.3 MVA rating. This Q stays inside the converter and never reaches the grid — one example of the full-scale converter decoupling the grid side from the generator.</p></li>
+    <li><p lang="tr"><b>DA bara gerilimi Q yeteneğini sınırlar.</b> 1100 V'luk DA bara ve LCL filtreyle türbin başına kapasitif Q, 1 pu gerilimde boşta +0,72 Mvar, 3 MW'ta yalnızca +0,29 Mvar; 1,1 pu'da sıfırdır. DA bara 1200 V'a çıkarılırsa 1 pu'daki STATCOM ihtiyacı 11,3 Mvar'dan 1,4 Mvar'a düşer; ama 0,9 pu'daki en kötü durum (15,7 Mvar) akım sınırından geldiği için değişmez.</p>
+        <p lang="en"><b>The DC-link voltage limits the Q capability.</b> With a 1100 V DC link and the LCL filter, the capacitive Q per turbine at 1 pu is +0.72 Mvar at no load and only +0.29 Mvar at 3 MW; at 1.1 pu it is zero. Raising the DC link to 1200 V cuts the STATCOM need at 1 pu from 11.3 to 1.4 Mvar; but the worst case at 0.9 pu (15.7 Mvar) comes from the current limit and does not change.</p></li>
+    <li><p lang="tr"><b>Şebeke yönetmeliği zarfı.</b> Elektrik Şebeke Yönetmeliği Ek-18'deki önerilen yetenek eğrisi bu 30 MW santral için P ≥ 15 MW'ta ±9,86 Mvar ister. Türbinlerin yeteneği ve santralin kendi dengesiyle birlikte gereken kompanzasyon, ±16 Mvar STATCOM olarak boyutlandırıldı (santral gücünün %53'ü).</p>
+        <p lang="en"><b>The grid-code envelope.</b> The recommended capability curve in Annex 18 of the Turkish Grid Code asks this 30 MW plant for ±9.86 Mvar at P ≥ 15 MW. Together with the turbines' capability and the plant's own balance, the required compensation was sized as a ±16 Mvar STATCOM (53 % of plant power).</p></li>
+    <li><p lang="tr"><b>LCL rezonansı.</b> Verilen filtre değerleriyle rezonans 1,59 kHz'tir; anahtarlama frekansının yarısının (1,25 kHz) üstünde. Pasif sönümleme dirençleri bu yüzden gereklidir. Filtrenin toplam reaktansı 0,327 pu; yaygın ≲ 0,10 pu kuralının üç katı, ve kapasitif Q yeteneğini daraltan da bu reaktanstır. C<sub>f</sub> ≈ 490 µF rezonansı sınırın altına indirir. 690 V çıkış 1100 V DA baradan ancak SVPWM ile (m = 1,024 &gt; 1) elde edilir.</p>
+        <p lang="en"><b>LCL resonance.</b> With the given filter values the resonance is at 1.59 kHz, above half the switching frequency (1.25 kHz). Passive damping resistors are therefore required. The total filter reactance is 0.327 pu, three times the common ≲ 0.10 pu rule, and it is this reactance that narrows the capacitive Q capability. C<sub>f</sub> ≈ 490 µF would bring the resonance below the limit. A 690 V output from the 1100 V DC link is reachable only with SVPWM (m = 1.024 &gt; 1).</p></li>
+    <li><p lang="tr"><b>Vuruntu torku.</b> q = 1 ve açık oluklarla vuruntu torku anma torkunun ≈ %6'sı (eleme amaçlı tahmin). Eğik oluk, kesirli oluk sargısı ya da mıknatıs yayı ayarı gerekir.</p>
+        <p lang="en"><b>Cogging torque.</b> With q = 1 and open slots the cogging torque is ≈ 6 % of rated torque (a screening estimate). Skew, a fractional-slot winding or magnet-arc tuning is needed.</p></li>
+    <li><p lang="tr"><b>Dikey eksenli makine.</b> Ham DMST C<sub>P</sub>'si 0,42; tasarımda 0,34 kullanıldı (belgelenmiş bir kalibrasyon). Rotor kendi kendine kalkmaz. Anmanın üstünde yalnız stall gücü tutmaz; dönüştürücü 50 kW'ı tutar ve rotor stall'a yavaşlar. Eksenel makinenin verimi 12 mm mıknatısla %86,9; 20 mm ile ≈ %90 ve 207 kg mıknatıs.</p>
+        <p lang="en"><b>The vertical-axis machine.</b> The raw DMST C<sub>P</sub> is 0.42; the design uses 0.34 (a documented calibration). The rotor does not self-start. Above rated, stall alone does not hold the power; the converter holds 50 kW and the rotor slows into stall. The axial machine's efficiency is 86.9 % with 12 mm magnets; with 20 mm it is ≈ 90 % with 207 kg of magnets.</p></li>
+  </ol>
+
+  <h2><span lang="tr">Karşılaştırmalar</span><span lang="en">Comparisons</span></h2>
+  <h3><span lang="tr">Yatay eksen ve dikey eksen</span><span lang="en">Horizontal and vertical axis</span></h3>
+  <table class="t">
+    <tr><th></th><th><span lang="tr">3 MW yatay</span><span lang="en">3 MW horizontal</span></th><th><span lang="tr">50 kW dikey</span><span lang="en">50 kW vertical</span></th></tr>
+    <tr><td>C<sub>P</sub></td><td class="n">0,47</td><td class="n">0,34</td></tr>
+    <tr><td>λ<sub>opt</sub></td><td class="n">7,7</td><td class="n">3,8</td></tr>
+    <tr><td><span lang="tr">Kapasite faktörü (örnek saha)</span><span lang="en">Capacity factor (example site)</span></td><td class="n">%39</td><td class="n"><span lang="tr">%19 (20 m)</span><span lang="en">19 % (20 m)</span></td></tr>
+    <tr><td><span lang="tr">Yön takibi</span><span lang="en">Yaw</span></td><td><span lang="tr">gerekli</span><span lang="en">needed</span></td><td><span lang="tr">gereksiz</span><span lang="en">not needed</span></td></tr>
+    <tr><td><span lang="tr">Tork dalgalanması</span><span lang="en">Torque ripple</span></td><td><span lang="tr">küçük</span><span lang="en">small</span></td><td class="n">%36</td></tr>
+    <tr><td><span lang="tr">Bakım erişimi</span><span lang="en">Maintenance access</span></td><td><span lang="tr">100 m yükseklikte</span><span lang="en">at 100 m height</span></td><td><span lang="tr">yere yakın</span><span lang="en">near the ground</span></td></tr>
+    <tr><td><span lang="tr">30 MW için</span><span lang="en">For 30 MW</span></td><td><span lang="tr">10 makine, 97,3 GWh/yıl</span><span lang="en">10 machines, 97.3 GWh/yr</span></td><td><span lang="tr">600 makine, ≈ 36–48 GWh/yıl (kaba)</span><span lang="en">600 machines, ≈ 36–48 GWh/yr (rough)</span></td></tr>
+  </table>
+  <h3><span lang="tr">Radyal akı ve eksenel akı</span><span lang="en">Radial and axial flux</span></h3>
+  <table class="t">
+    <tr><th></th><th><span lang="tr">Radyal, dış rotor</span><span lang="en">Radial, outer rotor</span></th><th><span lang="tr">Eksenel, çekirdeksiz</span><span lang="en">Axial, coreless</span></th></tr>
+    <tr><td><span lang="tr">Stator demiri</span><span lang="en">Stator iron</span></td><td><span lang="tr">var (sac paket)</span><span lang="en">yes (laminated stack)</span></td><td><span lang="tr">yok</span><span lang="en">none</span></td></tr>
+    <tr><td><span lang="tr">Vuruntu torku</span><span lang="en">Cogging torque</span></td><td><span lang="tr">var, önlem gerekir</span><span lang="en">present, needs measures</span></td><td><span lang="tr">yok</span><span lang="en">none</span></td></tr>
+    <tr><td><span lang="tr">Mıknatıs kullanımı</span><span lang="en">Magnet use</span></td><td><span lang="tr">daha verimli (küçük aralık)</span><span lang="en">more efficient (small gap)</span></td><td><span lang="tr">daha fazla (büyük manyetik aralık)</span><span lang="en">more (large magnetic gap)</span></td></tr>
+    <tr><td><span lang="tr">Uygun olduğu yer</span><span lang="en">Fits</span></td><td><span lang="tr">MW sınıfı, düşük devir</span><span lang="en">MW class, low speed</span></td><td><span lang="tr">kW sınıfı, kısa eksenli yapı</span><span lang="en">kW class, short axial build</span></td></tr>
+  </table>
+  <h3><span lang="tr">KMSG ve çift beslemeli asenkron generatör (DFIG): reaktif güç açısından</span><span lang="en">PMSG and doubly-fed induction generator (DFIG): from the reactive-power side</span></h3>
+  <table class="t">
+    <tr><th></th><th><span lang="tr">KMSG + tam ölçekli dönüştürücü</span><span lang="en">PMSG + full-scale converter</span></th><th>DFIG</th></tr>
+    <tr><td><span lang="tr">Dönüştürücü gücü</span><span lang="en">Converter rating</span></td><td><span lang="tr">tam güç</span><span lang="en">full power</span></td><td><span lang="tr">kayma gücü (tipik ≈ %30)</span><span lang="en">slip power (typical ≈ 30 %)</span></td></tr>
+    <tr><td><span lang="tr">Mıknatıslanma</span><span lang="en">Magnetisation</span></td><td><span lang="tr">mıknatıstan, şebekeden Q çekmez</span><span lang="en">from magnets, draws no Q from the grid</span></td><td><span lang="tr">rotor dönüştürücüsü üzerinden</span><span lang="en">through the rotor converter</span></td></tr>
+    <tr><td><span lang="tr">Q yeteneği</span><span lang="en">Q capability</span></td><td><span lang="tr">dönüştürücü akım ve DA gerilim sınırları; rüzgârsız da</span><span lang="en">converter current and DC-voltage limits; also without wind</span></td><td><span lang="tr">rotor akımı sınırı; stator doğrudan şebekede</span><span lang="en">rotor-current limit; stator directly on the grid</span></td></tr>
+    <tr><td><span lang="tr">Arıza sırasında</span><span lang="en">In faults</span></td><td><span lang="tr">generatör şebekeden ayrık; kıyıcı enerjiyi yakar</span><span lang="en">generator decoupled; chopper burns the energy</span></td><td><span lang="tr">stator akımı rotora yansır; crowbar gerekir</span><span lang="en">stator transients reflect into the rotor; crowbar needed</span></td></tr>
+  </table>
+
+  <h2><span lang="tr">Varsayımlar ve sınırlar</span><span lang="en">Assumptions and limits</span></h2>
+  <ul>
+    <li lang="tr">Rüzgâr verisi ve rüzgâr gülü örnektir; ölçüm değildir.</li><li lang="en">The wind data and the rose are an example, not a measurement.</li>
+    <li lang="tr">Kanat profili kutupsalları NACA 4412 ve 0018'e ayarlanmış yaklaşık modellerdir.</li><li lang="en">The aerofoil polars are approximate models tuned to NACA 4412 and 0018.</li>
+    <li lang="tr">Generatör alanı doğrusal demirle hesaplandı (doyma yok); vuruntu torku eleme amaçlı tahmindir.</li><li lang="en">The generator field uses linear iron (no saturation); the cogging torque is a screening estimate.</li>
+    <li lang="tr">Dönüştürücü ortalama değer modeliyle simüle edildi; anahtarlama dalgalanması ayrı gösterildi.</li><li lang="en">The converter is simulated with an average-value model; switching ripple is shown separately.</li>
+    <li lang="tr">İz modeli Jensen/Park'tır (k = 0,075, tipik karasal değer); arazi etkisi ve atmosferik kararlılık yoktur.</li><li lang="en">The wake model is Jensen/Park (k = 0.075, a typical onshore value); terrain and atmospheric stability are not included.</li>
+    <li lang="tr">Şebeke yönetmeliği değerleri resmî olmayan bir derlemeden okundu; güncel Resmî Gazete / EPDK metniyle doğrulanmalıdır.</li><li lang="en">The grid-code values were read from an unofficial consolidated copy; they must be checked against the current Official Gazette / EPDK text.</li>
+    <li lang="tr">Kompanzatör tepki süreleri tipik büyüklük mertebeleridir, üretici verisi değildir.</li><li lang="en">Compensator response times are typical orders of magnitude, not manufacturer data.</li>
+  </ul>
+  <p class="note" lang="tr">Her bölümdeki hesaplar <code>tools/tests</code> altındaki Node testleri ve <code>dogrulama/</code> altındaki bağımsız Python betikleriyle çapraz kontrol edildi. Bu kontroller kodun denklemleri doğru çözdüğünü gösterir; denklemlerin ve varsayımların gerçeği ne kadar iyi temsil ettiğini göstermez.</p>
+  <p class="note" lang="en">The calculations of every chapter were cross-checked with the Node tests in <code>tools/tests</code> and independent Python scripts in <code>dogrulama/</code>. These checks show that the code solves its equations correctly; they do not show how well the equations and assumptions represent reality.</p>
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

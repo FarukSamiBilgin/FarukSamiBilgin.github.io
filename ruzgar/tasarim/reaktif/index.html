@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaktif güç: kompanzasyon ve kontrol — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="reaktif">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 5 · Tasarım dosyası</span><span lang="en">Chapter 5 · Design dossier</span></div>
+  <h1><span lang="tr">Reaktif güç: kompanzasyon ve kontrol</span><span lang="en">Reactive power: compensation and control</span></h1>
+  <p class="dek" lang="tr">Reaktif gücün ne olduğu, gerilimi neden belirlediği; kompanzasyon cihazları, türbinin P–Q yeteneği, santral kontrol modları ve şebeke yönetmeliğinin istedikleri.</p>
+  <p class="dek" lang="en">What reactive power is and why it sets the voltage; the compensation devices, the turbine’s P–Q capability, the plant control modes and what the grid code requires.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary"><div class="kicker"><span lang="tr">Bu bölümün sabitlediği sayılar</span><span lang="en">Numbers this chapter fixes</span></div><dl>
+    <div><dt><span lang="tr">Türbin dönüştürücüsü</span><span lang="en">Turbine converter</span></dt><dd>3,3 MVA, 690 V</dd></div>
+    <div><dt><span lang="tr">Q, rüzgârsız, V = 1</span><span lang="en">Q at no wind, V = 1</span></dt><dd>+0,72 / −3,30 Mvar</dd></div>
+    <div><dt><span lang="tr">Q, 3 MW’ta, V = 1</span><span lang="en">Q at 3 MW, V = 1</span></dt><dd>+0,29 / −1,38 Mvar</dd></div>
+    <div><dt><span lang="tr">Yönetmelik zarfı (30 MW)</span><span lang="en">Grid-code envelope (30 MW)</span></dt><dd>±9,86 Mvar (cos φ 0,95)</dd></div>
+    <div><dt><span lang="tr">Santral Q, P = 0</span><span lang="en">Plant Q, P = 0</span></dt><dd>+0,66 Mvar</dd></div>
+    <div><dt><span lang="tr">Santral Q, P = 30 MW</span><span lang="en">Plant Q, P = 30 MW</span></dt><dd>−3,83 Mvar</dd></div>
+    <div><dt><span lang="tr">Gereken STATCOM (V = 1)</span><span lang="en">STATCOM needed (V = 1)</span></dt><dd>11,3 Mvar</dd></div>
+    <div><dt><span lang="tr">Gereken STATCOM (0,9–1,1 pu)</span><span lang="en">STATCOM needed (0.9–1.1 pu)</span></dt><dd>15,7 Mvar</dd></div>
+  </dl></div>
+  <h2><span lang="tr">Reaktif güç nedir</span><span lang="en">What reactive power is</span></h2>
+  <p lang="tr">Sinüsoidal gerilim \(v = \sqrt2\,V\sin\omega t\) ve \(\varphi\) kadar geride kalan akım \(i = \sqrt2\,I\sin(\omega t-\varphi)\) için ani güç iki parçaya ayrılır:</p>
+  <p lang="en">For a sinusoidal voltage \(v = \sqrt2\,V\sin\omega t\) and a current lagging by \(\varphi\), \(i = \sqrt2\,I\sin(\omega t-\varphi)\), the instantaneous power splits into two parts:</p>
+  <div class="eq">$$p(t) = v\,i = \underbrace{VI\cos\varphi\,(1-\cos 2\omega t)}_{\text{ortalaması } P \,/\, \text{mean } P} \;-\; \underbrace{VI\sin\varphi\,\sin 2\omega t}_{\text{ortalaması sıfır, genliği } Q \,/\, \text{zero mean, amplitude } Q}$$</div>
+  <p lang="tr">İlk terim her zaman pozitiftir ve işe dönüşür; ortalaması \(P = VI\cos\varphi\)’dir. İkinci terim şebeke frekansının iki katında işaret değiştirir, ortalaması sıfırdır, genliği \(Q = VI\sin\varphi\)’dir: enerji kaynaktan indüktansa ya da kapasitansa gider ve geri döner. İndüktansta depolanan enerji \(\tfrac12 L i^2\), kapasitansta \(\tfrac12 C v^2\)’dir; ikisi birbirinin zıt fazındadır, bu yüzden bir kondansatör ile bir reaktör aralarında enerji değiş tokuş ederek şebekeden çekilen salınımı azaltır.</p>
+  <p lang="en">The first term is never negative and does work; its mean is \(P = VI\cos\varphi\). The second term changes sign at twice the grid frequency, has zero mean and amplitude \(Q = VI\sin\varphi\): energy goes from the source into an inductance or a capacitance and comes back. The energy stored in an inductance is \(\tfrac12 L i^2\), in a capacitance \(\tfrac12 C v^2\); the two are in antiphase, so a capacitor and a reactor exchange energy between themselves and reduce the oscillation drawn from the grid.</p>
+  <div class="eq">$$\underline S = \underline V\,\underline I^{*} = P + jQ,\qquad |S| = VI,\qquad \cos\varphi = \frac{P}{|S|},\qquad Q_L = \omega L I^2,\quad Q_C = -\omega C V^2$$</div>
+  <p lang="tr">İşaret kuralı iki yerde farklıdır ve bölümde ikisi de kullanılır. İki bara modelinde (aşağıda) \((P, Q)\) <i>yükün çektiği</i> güçtür: endüktif yük \(Q>0\) çeker. Türbin ve santral grafiklerinde \(Q>0\) <i>şebekeye verilen</i> güçtür (aşırı uyarılı, kapasitif): jeneratör kuralı. Yönetmelik de “aşırı ikazlı / düşük ikazlı” diye aynı jeneratör kuralını kullanır.</p>
+  <p lang="en">The sign convention differs in two places, and the chapter uses both. In the two-bus model (below) \((P, Q)\) is the power <i>drawn by the load</i>: an inductive load draws \(Q>0\). In the turbine and plant charts \(Q>0\) is the power <i>delivered to the grid</i> (over-excited, capacitive): the generator convention. The regulation uses the same generator convention (“over-excited / under-excited”).</p>
+  <h2><span lang="tr">Reaktif güç gerilimi neden belirler</span><span lang="en">Why reactive power sets the voltage</span></h2>
+  <p lang="tr">Kaynak gerilimi \(V_s\) ile alıcı bara gerilimi \(V_r\) arasında \(Z = R + jX\) empedansı var; alıcı baradan \(S = P + jQ\) çekiliyor. Referansı \(V_r\)’ye alırsak akım \(I = (P - jQ)/V_r\) olur ve</p>
+  <p lang="en">Between the source voltage \(V_s\) and the receiving-bus voltage \(V_r\) sits the impedance \(Z = R + jX\); the bus draws \(S = P + jQ\). Taking \(V_r\) as the reference, the current is \(I = (P - jQ)/V_r\) and</p>
+  <div class="eq">$$V_s - V_r = (R + jX)\,\frac{P - jQ}{V_r} = \underbrace{\frac{RP + XQ}{V_r}}_{\Delta V\ (\text{boyuna / in phase})} + j\,\underbrace{\frac{XP - RQ}{V_r}}_{\delta V\ (\text{dikey / quadrature})}$$</div>
+  <p lang="tr">Açı \(\delta\) küçükse gerilim <i>büyüklüğündeki</i> düşüş \(\Delta V \approx (RP + XQ)/V_r\)’dir. İletim şebekesinde \(X \gg R\) olduğundan \(\Delta V \approx XQ/V_r\): gerilimi esas olarak reaktif güç akışı belirler; \(\delta \approx (XP - RQ)/V_r^2\) ise aktif güç akışını (yük açısını) belirler. Bu yüzden reaktif güç uzağa taşınmaz, yük yakınında üretilir.</p>
+  <p lang="en">If the angle \(\delta\) is small, the drop in voltage <i>magnitude</i> is \(\Delta V \approx (RP + XQ)/V_r\). In a transmission network \(X \gg R\), so \(\Delta V \approx XQ/V_r\): the voltage is set mainly by reactive power flow, while \(\delta \approx (XP - RQ)/V_r^2\) is set by active power flow (the load angle). That is why reactive power is not carried far; it is produced near the load.</p>
+  <p lang="tr">Santralin bağlantı noktasında kısa devre gücü \(S_{sc}\) ise \(X \approx V^2/S_{sc}\) olur ve birim Q değişimi başına gerilim değişimi \(\Delta V \approx \Delta Q / S_{sc}\)’dir. Tasarım noktasında \(S_{sc} = 1500\) MVA olduğundan 10 Mvar yaklaşık %0,67 gerilim oynatır. Tam çözüm için \(x = V_r^2\) ile ikinci dereceden</p>
+  <p lang="en">At the plant’s connection point with short-circuit power \(S_{sc}\), \(X \approx V^2/S_{sc}\) and the voltage change per reactive power change is \(\Delta V \approx \Delta Q / S_{sc}\). With \(S_{sc} = 1500\) MVA at the design point, 10 Mvar moves the voltage by about 0.67 %. The exact solution is the quadratic in \(x = V_r^2\)</p>
+  <div class="eq">$$x^2 + \bigl(2(RP + XQ) - V_s^2\bigr)\,x + (R^2 + X^2)(P^2 + Q^2) = 0$$</div>
+  <p lang="tr">İki kök vardır; büyük olanı normal işletme noktasıdır. Ayırt edici sıfırlandığında iki kök birleşir: bu P–V eğrisinin “burnu”dur ve ötesinde çözüm yoktur (gerilim çöküşü). Aşağıdaki şekilde varsayılan ayarlar 154 kV’luk 60 km’lik bir hattı (\(x\prime = 0{,}40\ \Omega/\mathrm{km}\), tipik) 60 MW + 20 Mvar ile yükler: tam gerilim 0,969 pu, \(-(RP+XQ)/V\) yaklaşımı %2,87, tam değer %3,05 düşüş verir. Kondansatör kaydırıcısı burnu sağa iter; negatif P (santral güç basıyor) gerilimi yükseltir.</p>
+  <p lang="en">There are two roots; the larger is the normal operating point. When the discriminant vanishes the two roots merge: this is the “nose” of the P–V curve and beyond it there is no solution (voltage collapse). In the figure below the default settings load a 154 kV, 60 km line (\(x\prime = 0.40\ \Omega/\mathrm{km}\), typical) with 60 MW + 20 Mvar: the exact receiving voltage is 0.969 pu, the approximation gives a 2.87 % drop, the exact value 3.05 %. The capacitor slider pushes the nose to the right; a negative P (the plant injects) raises the voltage.</p>
+  <div data-sim="phasor"></div>
+<details class="code"><summary><span lang="tr">Kod: iki bara çözümü (lib/physics/grid.js)</span><span lang="en">Code: two-bus solution (lib/physics/grid.js)</span></summary><pre><code>/**
+ * Source Vs behind Z = R + jX feeding a load S = P + jQ at the receiving bus.
+ * |Vr|² solves  x² + (2(RP + XQ) − Vs²) x + (R² + X²)(P² + Q²) = 0,  x = |Vr|².
+ * Both roots are returned; the larger one is the stable (normal) operating point.
+ * Returns null beyond the nose (no real solution).
+ */
+export function twoBus({ Vs = 1, R, X, P, Q }) {
+  const a = Vs * Vs - 2 * (R * P + X * Q), z2 = R * R + X * X, s2 = P * P + Q * Q;
+  const disc = a * a - 4 * z2 * s2;
+  if (disc &lt; 0) return null;
+  const rt = Math.sqrt(disc), x1 = (a + rt) / 2, x2 = (a - rt) / 2;
+  if (x1 &lt;= 0) return null;
+  const V = Math.sqrt(x1), Vr = [V, 0], I = [P / V, -Q / V];      // I = conj(S / Vr)
+  const Vsp = cadd(Vr, cmul([R, X], I));
+  return { V, Vlow: x2 &gt; 0 ? Math.sqrt(x2) : 0, I, Vr, Vs: Vsp, delta: carg(Vsp), Iabs: cabs(I), loss: R * (I[0] ** 2 + I[1] ** 2), qloss: X * (I[0] ** 2 + I[1] ** 2), dV: V - Vs, dVapprox: (R * P + X * Q) / V };
+}
+
+/** Largest P (at a fixed ratio Q = P tanφ − Qinj0·0) before the discriminant turns negative. */
+export function noseP({ Vs = 1, R, X, tanphi = 0, Qinj = 0 }) {
+  const ok = P =&gt; twoBus({ Vs, R, X, P, Q: P * tanphi - Qinj });
+  let lo = 0, hi = 1; while (ok(hi) &amp;&amp; hi &lt; 1e3) hi *= 2;
+  for (let i = 0; i &lt; 60; i++) { const m = (lo + hi) / 2; ok(m) ? lo = m : hi = m; }
+  return lo;
+}</code></pre></details>
+  <h2><span lang="tr">Güç sistemi reaktif güce neden ihtiyaç duyar</span><span lang="en">Why a power system needs reactive power</span></h2>
+  <p lang="tr"><b>Hatlar.</b> Seri reaktans \(X\), \(Q_{kayıp} = 3 X I^2\) tüketir; kablo ve hatların şönt kapasitansı \(Q_C = V^2\omega C\) üretir. Santralin 34,5 kV toplama kablosu için (12 km, 0,21 µF/km, tipik) \(Q_C = 0{,}94\) Mvar’dır. <b>Transformatörler.</b> Kısa devre gerilimi \(u_k\) ve boşta akımı \(i_0\) ile</p>
+  <p lang="en"><b>Lines.</b> The series reactance \(X\) consumes \(Q_{loss} = 3 X I^2\); the shunt capacitance of cables and lines produces \(Q_C = V^2\omega C\). For the plant’s 34.5 kV collector cable (12 km, 0.21 µF/km, typical) \(Q_C = 0.94\) Mvar. <b>Transformers.</b> With short-circuit voltage \(u_k\) and no-load current \(i_0\)</p>
+  <div class="eq">$$Q_T \approx u_k\,\frac{S^2}{S_n} + i_0\,S_n$$</div>
+  <p lang="tr">3,3 MVA’lık türbin trafosu (\(u_k = 0{,}06\)) 3 MW’ta \(0{,}06\cdot 3^2/3{,}3 = 0{,}16\) Mvar çeker; 40 MVA’lık ana trafo (\(u_k = 0{,}12\)) 30 MW’ta 2,7 Mvar. Yük trafoları, indüksiyon motorları ve ark ocakları da reaktif güç çeker; sistemin toplam talebi gerilim düzeyine bağlı olduğundan, reaktif güç dengesi kurulmazsa baralar gerilim kaybeder ve burun eğrisine yaklaşılır. Aşağıdaki 3B model trafoyu açar: Q’yu belirleyen \(u_k\) sargı aralığındaki kaçak akıdan, \(i_0\) çekirdeğin mıknatıslanmasından gelir.</p>
+  <p lang="en">The 3.3 MVA turbine transformer (\(u_k = 0.06\)) draws \(0.06\cdot 3^2/3.3 = 0.16\) Mvar at 3 MW; the 40 MVA main transformer (\(u_k = 0.12\)) 2.7 Mvar at 30 MW. Load transformers, induction motors and arc furnaces draw reactive power too; since the system demand depends on voltage, if the reactive balance is not made the buses lose voltage and move toward the nose. The 3-D model below opens a transformer: \(u_k\), which sets Q, comes from the leakage flux in the gap between windings, \(i_0\) from the magnetisation of the core.</p>
+</div>
+<div data-model="transformer" class="bleed"></div>
+<div class="col">
+  <h2><span lang="tr">Kompanzasyon araçları</span><span lang="en">Compensation devices</span></h2>
+  <h3><span lang="tr">Kondansatör bankası ve reaktör</span><span lang="en">Capacitor bank and reactor</span></h3>
+  <p lang="tr">Bir kondansatör bankası \(Q_C = V^2\omega C\) üretir: gerilimin <i>karesiyle</i> değişir, yani gerilim 0,9 pu’ya düştüğünde en çok ihtiyaç duyulan anda anma değerinin %81’ini verir. Kademelerle anahtarlanır (kademe sayısı kadar çözünürlük), tepkisi anahtarlama ve ölü zamanla saniye mertebesindedir (tipik). Bankanın kısa devre gücüne karşı rezonansı \(h_r = \sqrt{S_{sc}/Q_C}\) harmoniğindedir: 1500 MVA’ya bağlı 12 Mvar’lık bir banka \(h_r = 11{,}2\) verir, yani 11. harmonikte rezonansa yakındır; bu yüzden pratikte seri reaktörle sönümlü/ayarlı yapılır. Şönt reaktör aynı biçimde \(Q_L = V^2/(\omega L)\) çeker ve hafif yüklü kabloların gerilim yükselmesini bastırır.</p>
+  <p lang="en">A capacitor bank produces \(Q_C = V^2\omega C\): it varies with the <i>square</i> of the voltage, so when the voltage falls to 0.9 pu, just when it is most needed, it gives 81 % of its rating. It is switched in steps (resolution equals the number of steps) and its response is of the order of seconds because of switching and dead time (typical). Against the short-circuit power the bank resonates at harmonic \(h_r = \sqrt{S_{sc}/Q_C}\): a 12 Mvar bank on 1500 MVA gives \(h_r = 11.2\), near resonance with the 11th harmonic; in practice it is therefore built detuned, with a series reactor. A shunt reactor draws \(Q_L = V^2/(\omega L)\) in the same way and suppresses the voltage rise of lightly loaded cables.</p>
+</div>
+<div data-model="capbank" class="bleed"></div>
+<div class="col">
+  <h3><span lang="tr">SVC: tristör kontrollü reaktör ve tristör anahtarlamalı kondansatör</span><span lang="en">SVC: thyristor-controlled reactor and thyristor-switched capacitor</span></h3>
+  <p lang="tr">TCR, anti-paralel tristörlerle seri bir reaktördür; ateşleme açısı \(\alpha\) (gerilimin sıfır geçişinden, \(\pi/2 \le \alpha \le \pi\)) iletim açısını ve temel bileşen susceptansını belirler:</p>
+  <p lang="en">A TCR is a reactor in series with anti-parallel thyristors; the firing angle \(\alpha\) (from the voltage zero crossing, \(\pi/2 \le \alpha \le \pi\)) sets the conduction angle and the fundamental susceptance:</p>
+  <div class="eq">$$B_{TCR}(\alpha) = \frac{2\pi - 2\alpha + \sin 2\alpha}{\pi\,\omega L}$$</div>
+  <p lang="tr">Tam iletimde (\(\alpha = \pi/2\)) \(B = 1/\omega L\), \(\alpha = \pi\)’de sıfırdır. Kondansatör kademeleri (TSC) kademeli olarak devreye girer; TCR aradaki farkı sürekli düzgünler. Net susceptans \(B = B_{TSC} - B_{TCR}\)’dir. Kararlı hâl V–I karakteristiği, kontrol aralığında eğimli (\(X_s\), tipik %1–5), sınırlarda sabit susceptans doğrusudur: sınırda \(I = B V\), yani \(Q = B V^2\) kondansatör gibi gerilimin karesiyle düşer. Tepki yaklaşık 1–3 periyottur (tipik). TCR harmonik üretir; süzgeç gerekir.</p>
+  <p lang="en">At full conduction (\(\alpha = \pi/2\)) \(B = 1/\omega L\), at \(\alpha = \pi\) it is zero. The capacitor steps (TSC) are switched in discretely; the TCR smooths the difference continuously. The net susceptance is \(B = B_{TSC} - B_{TCR}\). The steady-state V–I characteristic is a line with slope (\(X_s\), typically 1–5 %) in the control range and a constant-susceptance line at the limits: at the limit \(I = B V\), so \(Q = B V^2\) falls with the square of the voltage like a capacitor. The response is about 1–3 cycles (typical). A TCR generates harmonics; filters are needed.</p>
+  <h3><span lang="tr">STATCOM</span><span lang="en">STATCOM</span></h3>
+  <p lang="tr">STATCOM, kuplaj reaktansı \(X\) üzerinden şebekeye bağlı bir gerilim kaynaklı dönüştürücüdür; DA tarafında yalnızca bir kondansatör vardır, enerji deposu gerekmez. Dönüştürücü gerilimi \(V_c\), açısı \(\delta\) olan şebeke gerilimi \(V\) ile</p>
+  <p lang="en">A STATCOM is a voltage-source converter connected to the grid through a coupling reactance \(X\); on the DC side there is only a capacitor, no energy store is needed. With converter voltage \(V_c\) at angle \(\delta\) to the grid voltage \(V\)</p>
+  <div class="eq">$$P = \frac{V V_c \sin\delta}{X},\qquad Q = \frac{V\,(V_c\cos\delta - V)}{X}$$</div>
+  <p lang="tr">\(\delta \approx 0\) iken \(Q \approx V(V_c - V)/X\): \(V_c\) büyüklüğü ayarlanarak Q sürekli ve her iki yönde değiştirilir. Akım \(I_{max}\) ile sınırlıdır; sınırda \(Q = V I_{max}\) gerilimle <i>doğrusal</i> azalır (kondansatör ve SVC’de karesiyle). Bu yüzden gerilim çukurunda STATCOM en iyi akım verendir ve tepkisi bir periyodun altındadır (tipik). Santral içi 34,5 kV barada bir STATCOM, türbinin kendi şebeke tarafı dönüştürücüsüyle aynı devredir; ikisi arasındaki fark yalnızca yanında güç çeken bir generatörün olup olmadığıdır. 3B model bir STATCOM’u modüllerine kadar açar.</p>
+  <p lang="en">With \(\delta \approx 0\), \(Q \approx V(V_c - V)/X\): by adjusting the magnitude \(V_c\), Q is varied continuously in both directions. The current is limited to \(I_{max}\); at the limit \(Q = V I_{max}\) falls <i>linearly</i> with voltage (with the square for capacitors and SVCs). That is why in a voltage dip the STATCOM is the best current source, and its response is under one cycle (typical). A STATCOM on the plant’s 34.5 kV bus is the same circuit as the turbine’s own grid-side converter; the difference is only whether a generator feeds power next to it. The 3-D model opens a STATCOM down to its modules.</p>
+</div>
+<div data-model="statcom" class="bleed"></div>
+<div class="col">
+  <h3><span lang="tr">Senkron kompanzatör</span><span lang="en">Synchronous condenser</span></h3>
+  <p lang="tr">Yüksüz çalışan aşırı uyarılı senkron makine \(Q = V(E - V)/X_d\) verir; uyartım akımı \(E\)’yi, dolayısıyla Q’yu belirler. Dönen kütlesi sistem ataleti ve kısa devre gücü katar; sınırlı süre için aşırı yüklenebilir (tipik). Karşılığında bakım, kayıp ve yer ister, devreye alınması uzundur. Kararlı hâl V–I eğrisi, uyartım sınırlarıyla \(I \in [-(V - E_{min})/X_d,\ (E_{max} - V)/X_d]\) aralığındadır; gerilim düşerken akım <i>artar</i>.</p>
+  <p lang="en">An over-excited synchronous machine running unloaded gives \(Q = V(E - V)/X_d\); the field current sets \(E\) and thus Q. Its rotating mass adds system inertia and short-circuit power; it can be overloaded for a limited time (typical). In return it needs maintenance, has losses and takes space, and starting it is slow. The steady-state V–I curve is bounded by the field limits, \(I \in [-(V - E_{min})/X_d,\ (E_{max} - V)/X_d]\); as the voltage falls the current <i>rises</i>.</p>
+  <p lang="tr">Şekil dört cihazı karşılaştırır: solda kararlı hâl V–I karakteristikleri, sağda 30 Mvar’lık cihazın 400 MVA’lık kaynak bağlantısındaki gerilim çukurunda Q yanıtı. Yanıtın zaman sabitleri ve ölü süreler tipik değerlerdir (Hingorani ve Gyugyi gibi ders kitaplarındaki mertebeler); bir üreticinin verisi değildir.</p>
+  <p lang="en">The figure compares the four devices: on the left the steady-state V–I characteristics, on the right the Q response of a 30 Mvar device to a voltage dip on a 400 MVA source. The time constants and dead times are typical values (orders of magnitude as in textbooks such as Hingorani and Gyugyi); they are not any manufacturer’s data.</p>
+  <div data-sim="compensators"></div>
+<details class="code"><summary><span lang="tr">Kod: karakteristikler ve TCR (lib/physics/grid.js)</span><span lang="en">Code: characteristics and TCR (lib/physics/grid.js)</span></summary><pre><code>export const tcrB = (alpha, XL) =&gt; (2 * Math.PI - 2 * alpha + Math.sin(2 * alpha)) / (Math.PI * XL);
+
+/** Current limits [lowest (inductive), highest (capacitive)] of a device at voltage V (pu of its rating). */
+export function compLimits(type, V, o = {}) {
+  switch (type) {
+    case &#x27;cap&#x27;: return [0, (o.Qn ?? 1) * V];
+    case &#x27;svc&#x27;: return [-(o.Bl ?? 1) * V, (o.Bc ?? 1) * V];
+    case &#x27;statcom&#x27;: return [-(o.Imax ?? 1), o.Imax ?? 1];
+    case &#x27;syncon&#x27;: { const Xd = o.Xd ?? 1.7, Emax = o.Emax ?? 1 + Xd, Emin = o.Emin ?? 1 - 0.6 * Xd; return [-(V - Emin) / Xd, (Emax - V) / Xd]; }
+  }
+  return [0, 0];
+}
+
+/**
+ * Steady-state V–I characteristics. I &gt; 0 capacitive (current delivered to the bus), V in pu, I in pu of device rating.
+ *  &#x27;cap&#x27;     I = Qn V                                   (straight line through the origin)
+ *  &#x27;svc&#x27;     I = clamp((Vref − V)/Xs, −Bl V, +Bc V)     (control range with slope Xs, then constant susceptance)
+ *  &#x27;statcom&#x27; I = clamp((Vref − V)/Xs, −Imax, +Imax)     (current limit: Q ∝ V at the limit)
+ *  &#x27;syncon&#x27;  I = clamp((Vref − V)/Xs, −(V − Emin)/Xd, (Emax − V)/Xd)   (limits from the field current)
+ */
+export function compCurrent(type, V, o = {}) {
+  if (type === &#x27;cap&#x27;) return (o.Qn ?? 1) * V;
+  const [a, b] = compLimits(type, V, o);
+  return clamp(((o.Vref ?? 1) - V) / (o.Xs ?? 0.03), a, b);
+}</code></pre></details>
+  <h2><span lang="tr">Rüzgâr türbinlerinde reaktif güç</span><span lang="en">Reactive power in wind turbines</span></h2>
+  <p lang="tr"><b>Sabit hızlı asenkron generatör.</b> Mıknatıslanma akımını şebekeden çeker, reaktif güç tüketir; tipik olarak her türbine kondansatör bankası eklenerek ve yumuşak yolverici ile kompanze edilir; Q’yu kontrol edemez. <b>DFIG.</b> Stator şebekeye doğrudan, rotor kısmi güçlü bir dönüştürücü üzerinden bağlıdır; reaktif güç yeteneği rotor dönüştürücünün akımı ve rotor gerilimiyle sınırlıdır, dolayısıyla kısmidir. <b>Tam dönüştürücülü KMSG.</b> Üretilen güç şebekeye tam güçlü dönüştürücüden geçer; şebeke tarafı dönüştürücü generatörden bağımsız bir STATCOM gibi davranır ve Q, rüzgâr olmasa bile (P = 0) verilebilir. Tasarım türbini bu sonuncusudur.</p>
+  <p lang="en"><b>Fixed-speed induction generator.</b> It draws its magnetising current from the grid and consumes reactive power; it is typically compensated by capacitor banks at each turbine and a soft starter, and cannot control Q. <b>DFIG.</b> The stator is connected directly to the grid and the rotor through a partially rated converter; its reactive capability is limited by the rotor converter current and voltage, hence partial. <b>Full-converter PMSG.</b> All the power passes through a full-rated converter; the grid-side converter behaves like a STATCOM independent of the generator, and Q can be delivered even with no wind (P = 0). The design turbine is the last.</p>
+  <p lang="tr">Şebeke tarafı dönüştürücü, terminal gerilimi \(V\) ile dönüştürücü gerilimi \(V_c = V + jX I\) arasındaki filtre reaktansı \(X\) üzerinden çalışır (LCL’nin \(L_{f1} + L_{f2}\) = 0,15 mH’i, 50 Hz’de 3,3 MVA / 690 V tabanında \(X = 0{,}327\) pu). İki sınır vardır:</p>
+  <p lang="en">The grid-side converter works through the filter reactance \(X\) between the terminal voltage \(V\) and the converter voltage \(V_c = V + jX I\) (the 0.15 mH of \(L_{f1} + L_{f2}\) of the LCL, \(X = 0.327\) pu on a 3.3 MVA / 690 V base at 50 Hz). There are two limits:</p>
+  <div class="eq">$$\text{akım / current:}\quad P^2 + Q^2 \le (V I_{max})^2 \qquad\qquad \text{gerilim / voltage:}\quad P^2 + \Bigl(Q + \frac{V^2}{X}\Bigr)^2 \le \Bigl(\frac{V\,V_{c,max}}{X}\Bigr)^2$$</div>
+  <div class="eq">$$V_{c,max} = k_m\,\frac{V_{dc}}{\sqrt2}\quad(\text{line-to-line rms, SVPWM, linear range})$$</div>
+  <p lang="tr">Uzay vektörü PWM’in doğrusal aralığında ulaşılabilir hat gerilimi \(V_{dc}/\sqrt2\)’dir (sinüs PWM’de \(0{,}612\,V_{dc}\)). Akım denetleyicisine pay bırakmak için \(k_m = 0{,}95\) alındı: \(V_{dc} = 1100\) V’ta \(V_{c,max} = 739\) V = 1,071 pu. Q > 0 (şebekeye ver) için \(V_c = V + XQ/V\) yükselmesi gerektiğinden gerilim sınırı, Q < 0 için ise akım sınırı bağlar. Sonuçlar (3,3 MVA tabanında, \(V = 1\) pu): rüzgârsız (P = 0) \(+0{,}72 / -3{,}30\) Mvar; 3 MW’ta \(+0{,}29 / -1{,}38\) Mvar. Şebeke gerilimi 1,1 pu’da dönüştürücü kapasitif Q <i>veremez</i> (\(V_{c,max}\) < 1,1 pu), 0,9 pu’da ise akım sınırı \(V I_{max}\) = 2,97 MW’ı aşan P’yi keser. Kapasitif aralığı büyüten iki tasarım kolu vardır: \(V_{dc}\)’yi 1200 V’a çıkarmak (\(V_{c,max} = 1{,}168\) pu; 3 MW’ta +1,31 Mvar) ya da filtre reaktansını azaltmak (0,10 mH’te 0,218 pu; 3 MW’ta +0,79 Mvar). Her ikisi 4. bölümün tasarım değişkenleridir; bu bölüm onları değiştirmez, yalnızca sonuçlarını gösterir.</p>
+  <p lang="en">In the linear range of space-vector PWM the reachable line voltage is \(V_{dc}/\sqrt2\) (with sinusoidal PWM \(0.612\,V_{dc}\)). To leave room for the current controller \(k_m = 0.95\) was taken: at \(V_{dc} = 1100\) V, \(V_{c,max} = 739\) V = 1.071 pu. For Q > 0 (deliver) the converter voltage must rise by \(V_c = V + XQ/V\), so the voltage limit binds; for Q < 0 the current limit binds. Results (3.3 MVA base, \(V = 1\) pu): at no wind (P = 0) \(+0.72 / -3.30\) Mvar; at 3 MW \(+0.29 / -1.38\) Mvar. At a grid voltage of 1.1 pu the converter <i>cannot</i> deliver capacitive Q (\(V_{c,max}\) < 1.1 pu), and at 0.9 pu the current limit \(V I_{max}\) = 2.97 MW cuts any P above it. Two design levers enlarge the capacitive range: raising \(V_{dc}\) to 1200 V (\(V_{c,max} = 1.168\) pu; +1.31 Mvar at 3 MW) or reducing the filter reactance (0.218 pu at 0.10 mH; +0.79 Mvar at 3 MW). Both are design variables of chapter 4; this chapter does not change them, it only shows their consequences.</p>
+  <p lang="tr">Şekilde çalışma noktasını sürükleyin; sınırlar şebeke gerilimiyle, \(V_{dc}\) ile ve rüzgârla (yatay altın çizgi: o rüzgâr hızında çıkabilen P) değişir. Yeşil çizgi, yönetmeliğin santral düzeyindeki zarfının tek türbine ölçeklenmiş hâlidir; türbinin tek başına bu zarfı karşılayamadığı yer, bölüm 6’da STATCOM’la kapatılır. Nokta \(\texttt{pq-point}\) olayıyla dönüştürücü modeline gider.</p>
+  <p lang="en">Drag the operating point in the figure; the limits move with grid voltage, with \(V_{dc}\) and with the wind (horizontal gold line: the P available at that wind speed). The green line is the plant-level envelope of the regulation scaled to one turbine; where a turbine alone cannot meet it, a STATCOM closes the gap in chapter 6. The point is sent to the converter model through the \(\texttt{pq-point}\) event.</p>
+  <div data-sim="pq"></div>
+<details class="code"><summary><span lang="tr">Kod: dönüştürücü yeteneği (lib/physics/grid.js)</span><span lang="en">Code: converter capability (lib/physics/grid.js)</span></summary><pre><code>/**
+ * Spec of the grid-side converter of the 3 MW turbine from DESIGN.conv. Base: Sn = 3.3 MVA, Vb = 690 V.
+ * Reachable converter line voltage with space-vector PWM in the linear range:  V_LL,max = km · Vdc / √2
+ * (km ≤ 1 is the modulation margin kept for the current controller). X is the converter-to-terminal
+ * reactance (LCL inductances Lf1 + Lf2 at grid frequency; the filter capacitor is neglected).
+ */
+export function converterSpec(o = {}) {
+  const c = DESIGN.conv, Vb = DESIGN.pmsgR.VLL, Sn = c.Smax, f = o.f ?? 50, Zb = Vb * Vb / Sn;
+  const Vdc = o.Vdc ?? c.Vdc, km = o.km ?? 0.95, L = o.L ?? (c.Lf1 + c.Lf2);
+  return { Sn, Vb, Vdc, km, Imax: o.Imax ?? 1, X: o.X ?? 2 * Math.PI * f * L / Zb, Vcmax: km * Vdc / Math.SQRT2 / Vb, Pn: DESIGN.hawt.P / Sn };
+}
+
+/**
+ * Capability at terminal voltage V (pu). Convention: P ≥ 0 generated, Q &gt; 0 delivered to the grid (over-excited / capacitive).
+ * Converter voltage Vc = V + jX·I:  P = V Vc sinδ / X,  Q = (V Vc cosδ − V²)/X
+ *   current limit      P² + Q² ≤ (V Imax)²
+ *   voltage limit      P² + (Q + V²/X)² ≤ (V Vcmax / X)²
+ */
+export function capability(spec, V, P) {
+  const cur2 = (V * spec.Imax) ** 2 - P * P, vol2 = (V * spec.Vcmax / spec.X) ** 2 - P * P;
+  if (cur2 &lt; 0 || vol2 &lt; 0) return { qmax: NaN, qmin: NaN, feasible: false, qcur: NaN, qvol: NaN };
+  const qcur = Math.sqrt(cur2), qvol = -V * V / spec.X + Math.sqrt(vol2);
+  return { qmax: Math.min(qcur, qvol), qmin: -qcur, qcur, qvol, feasible: true };
+}</code></pre></details>
+  <h2><span lang="tr">Kontrol modları ve santral hiyerarşisi</span><span lang="en">Control modes and the plant hierarchy</span></h2>
+  <p lang="tr">Santral denetleyicisi bağlantı noktasında (PCC) dört moddan birini uygular:</p>
+  <p lang="en">The plant controller applies one of four modes at the connection point (PCC):</p>
+  <table class="t"><thead><tr><th><span lang="tr">Mod</span><span lang="en">Mode</span></th><th><span lang="tr">Referans</span><span lang="en">Reference</span></th><th><span lang="tr">Kullanım</span><span lang="en">Use</span></th></tr></thead><tbody>
+    <tr><td><span lang="tr">Sabit Q</span><span lang="en">Constant Q</span></td><td>\(Q_{ref} = Q_0\)</td><td><span lang="tr">İşletmecinin verdiği Mvar</span><span lang="en">A Mvar set by the operator</span></td></tr>
+    <tr><td><span lang="tr">Sabit cos φ</span><span lang="en">Constant cos φ</span></td><td>\(Q_{ref} = P\tan\varphi\)</td><td><span lang="tr">Q, P ile orantılı; gerilimi dikkate almaz</span><span lang="en">Q proportional to P; ignores voltage</span></td></tr>
+    <tr><td>Q(U)</td><td>\(Q_{ref} = -Q_{max}\,\mathrm{sat}\bigl((|U-U_{set}|-U_{db})\,\mathrm{sgn}(U-U_{set})/\varepsilon\bigr)\)</td><td><span lang="tr">Gerilim düzenleme; ε = droop</span><span lang="en">Voltage regulation; ε = droop</span></td></tr>
+    <tr><td>Q(P)</td><td>\(Q_{ref} = q_p\max\bigl(0,\,(P/P_n - 0{,}3)/0{,}7\bigr)\)</td><td><span lang="tr">Yüke bağlı program (örn. yüksek P’de gerilim yükselmesini önleme)</span><span lang="en">Load-dependent schedule (e.g. to limit voltage rise at high P)</span></td></tr>
+  </tbody></table>
+  <p lang="tr">Q(U) modunda droop, yönetmeliğin tanımıyla \(\varepsilon = (\Delta U/U_{nom})/(\Delta Q/Q_{max})\)’dir: üretim tesisinin Q’sunu 0’dan \(Q_{max}\)’a çıkaran gerilim değişimidir. Santral denetleyicisi referansı türbinlere ve STATCOM’a <b>yeteneklerine orantılı</b> dağıtır; yeteneği yetmeyen ünite doyar, kalanı diğerleri taşır. Hiyerarşi: sistem işletmecisi gerilim ayar değerini uzaktan gönderir (Madde 109(5)); santral denetleyicisi (yüzlerce ms – s) PCC gerilimini ve Q’yu düzenler; her türbinin şebeke tarafı dönüştürücüsü (iç akım çevrimi, onlarca ms; bölüm 4) kendi Q referansını izler; STATCOM aynı düzeyde hızlıdır. Şekilde rüzgâr gürültülü, şebeke gerilimi 30–60 s arası düşüyor, 60–90 s arası yükseliyor; modları değiştirerek PCC gerilimine etkilerini karşılaştırın. Zayıf şebekede (kısa devre gücünü düşürün) Q(U) belirgin fark yaratır.</p>
+  <p lang="en">In Q(U) mode the droop, in the regulation’s definition, is \(\varepsilon = (\Delta U/U_{nom})/(\Delta Q/Q_{max})\): the voltage change that takes the plant’s Q from 0 to \(Q_{max}\). The plant controller shares the reference among the turbines and the STATCOM <b>in proportion to their capability</b>; a unit that lacks capability saturates and the others carry the rest. Hierarchy: the system operator sends the voltage set point remotely (Madde 109(5)); the plant controller (hundreds of ms to s) regulates the PCC voltage and Q; each turbine’s grid-side converter (inner current loop, tens of ms; chapter 4) follows its own Q reference; the STATCOM is as fast at that level. In the figure the wind is noisy and the grid voltage sags between 30–60 s and rises between 60–90 s; change the mode to compare the effect on the PCC voltage. In a weak grid (lower the short-circuit power) Q(U) makes a clear difference.</p>
+  <div data-sim="qmodes"></div>
+<details class="code"><summary><span lang="tr">Kod: Q kontrolü ve dağıtım (lib/physics/plantq.js)</span><span lang="en">Code: Q control and dispatch (lib/physics/plantq.js)</span></summary><pre><code>/** Reference Q at the PCC (Mvar, + delivered) for the four modes. par: { Q, tanphi, Uset, db, droop, Qmax, qp }. */
+export function qReference(mode, par, { P, U }) {
+  switch (mode) {
+    case &#x27;q&#x27;: return par.Q;
+    case &#x27;pf&#x27;: return P * par.tanphi;
+    case &#x27;qu&#x27;: {
+      const u = U - par.Uset, a = Math.max(0, Math.abs(u) - par.db);
+      return Math.max(-par.Qmax, Math.min(par.Qmax, -Math.sign(u) * a / par.droop * par.Qmax));
+    }
+    case &#x27;qp&#x27;: return par.qp * Math.max(0, (P / PLANT.Pn - 0.3) / 0.7);
+  }
+  return 0;
+}
+
+/** Share a total Q reference among units in proportion to the available capability. caps: [{ min, max }]. */
+export function dispatchQ(Q, caps) {
+  const side = Q &gt;= 0 ? &#x27;max&#x27; : &#x27;min&#x27;, tot = caps.reduce((s, c) =&gt; s + c[side], 0);
+  if (!tot) return caps.map(() =&gt; 0);
+  const k = Math.min(1, Q / tot);
+  return caps.map(c =&gt; c[side] * k);
+}
+
+/** PCC voltage (pu) for plant injection (P, Q) in MW/Mvar, grid voltage Vg behind Ssc (MVA) with X/R. */
+export function pccVoltage({ P, Q, Vg = 1, Ssc = F.pcc.Ssc / 1e6, XR = F.pcc.XR, Sb = PLANT.Pn }) {
+  const z = Sb / Ssc, R = z / Math.sqrt(1 + XR * XR), X = XR * R;
+  const r = twoBus({ Vs: Vg, R, X, P: -P / Sb, Q: -Q / Sb });
+  return r ? r.V : 0;
+}</code></pre></details>
+  <h2><span lang="tr">Arızada sürme: reaktif akım</span><span lang="en">Fault ride-through: reactive current</span></h2>
+  <p lang="tr">Şebeke geriliminde ani çukur sırasında türbinler bağlı kalmalı (bölüm 4’teki LVRT) ve gerilimi desteklemelidir. Yönetmelik (Ek-18, E.18.2) bağlantı noktasındaki gerilim sapması ±%10’dan büyükse her türbin generatörünün, tasarlanmış geçici anma değerlerini aşmadan, gerekirse anma akımının %100’üne varan, endüktif veya kapasitif yönde azami reaktif akım vermesini ister; bu değere %10 hata payıyla 60 ms içinde ulaşılmalı ve 1,5 s sürdürülmelidir. Arıza temizlendikten sonra aktif güç, bölgeye göre saniyede anma gücünün en az %20’si ya da %5’i oranında artırılarak geri alınır. Bölüm 4’teki sonuç burada bağlanır: şebeke tarafı dönüştürücü çukurda akımının tamamını reaktif eksene ayırır, DA bara kıyıcısı (chopper) generatörden gelen enerjiyi atar.</p>
+  <p lang="en">During a sudden dip of the grid voltage the turbines must stay connected (LVRT in chapter 4) and support the voltage. The regulation (Ek-18, E.18.2) requires, when the voltage deviation at the connection point is larger than ±10 %, each wind-turbine generator to deliver maximum reactive current, inductive or capacitive, up to 100 % of rated current if necessary without exceeding its designed transient ratings; this value must be reached within 60 ms with a 10 % tolerance and sustained for 1.5 s. After the fault is cleared the active power is restored at a rate of at least 20 % or 5 % of rated power per second, depending on the region. The result of chapter 4 connects here: in the dip the grid-side converter gives its whole current to the reactive axis while the DC-link chopper dumps the energy coming from the generator.</p>
+  <h2><span lang="tr">Şebeke yönetmeliği gereksinimleri</span><span lang="en">Grid-code requirements</span></h2>
+  <p lang="tr">Aşağıdaki değerler Elektrik Şebeke Yönetmeliği’nin (28/5/2014, 29013 sayılı Resmî Gazete) 21/1/2025 tarihli ve 32789 sayılı değişikliğe kadar birleştirilmiş metninden, Madde 109 ve Ek-18’den okunmuştur; Şekil E.18.3 ve E.18.5–E.18.7’deki sayılar şekil görüntüsünden okunmuştur. Metin, yönetmeliğin kendisinin yeniden yayımlanmış bir kopyasından açılmıştır (aşağıdaki kaynaklar); <b>güncel Resmî Gazete / EPDK metniyle karşılaştırılmalıdır</b>. Şekil E.18.3’ün başlığı “Önerilen Rüzgâr Santralı Reaktif Güç Kapasite Eğrisi”dir.</p>
+  <p lang="en">The values below were read from the consolidated text of the Elektrik Şebeke Yönetmeliği (Resmî Gazete 28/5/2014, No. 29013) as amended up to No. 32789 of 21/1/2025, Madde 109 and Ek-18; the numbers in Figures E.18.3 and E.18.5–E.18.7 were read from the figure image. The text was opened from a republished copy of the regulation itself (sources below); <b>it must be checked against the current Resmî Gazete / EPDK text</b>. The title of Figure E.18.3 is “Önerilen Rüzgâr Santralı Reaktif Güç Kapasite Eğrisi” (recommended wind-plant reactive-power capability curve).</p>
+  <table class="t"><thead><tr><th><span lang="tr">Konu</span><span lang="en">Subject</span></th><th><span lang="tr">Gereksinim</span><span lang="en">Requirement</span></th><th><span lang="tr">Yer</span><span lang="en">Clause</span></th></tr></thead><tbody>
+    <tr><td><span lang="tr">Kapsam</span><span lang="en">Scope</span></td><td><span lang="tr">İletim sistemine bağlı, kurulu gücü ≥ 30 MW üretim tesisleri reaktif güç kontrolüne katılır; rüzgâr için Ek-18 sınırları. Tasarım santrali tam 30 MW’tır.</span><span lang="en">Grid-connected plants of installed power ≥ 30 MW take part in reactive-power control; for wind the limits of Ek-18. The design plant is exactly 30 MW.</span></td><td>Madde 109(1)(b)</td></tr>
+    <tr><td><span lang="tr">Kapasite eğrisi</span><span lang="en">Capability curve</span></td><td><span lang="tr">Bağlantı noktasında, toplam aktif gücün (pu) 0,5–1,0 aralığında ± 0,33 pu Q (cos φ 0,95 kapasitif/endüktif); 0,1–0,5 aralığında cos φ 0,835 doğruları; 0,1 pu altında reaktif destek aranmaz. Sürekli çalışabilir olmalıdır.</span><span lang="en">At the connection point, ±0.33 pu Q (power factor 0.95 capacitive/inductive) for total active power (pu) between 0.5 and 1.0; power-factor-0.835 lines between 0.1 and 0.5; no reactive support below 0.1 pu. Must be continuously operable.</span></td><td>E.18.5, Şekil E.18.3</td></tr>
+    <tr><td><span lang="tr">Gerilime bağlılık</span><span lang="en">Voltage dependence</span></td><td><span lang="tr">Zorunlu Q değerlerine bağlantı noktası gerilimine bağlı olarak (0,9–1,1 pu normal işletme) ulaşılabilmelidir.</span><span lang="en">The mandatory Q values must be reachable as a function of the connection-point voltage (0.9–1.1 pu is normal operation).</span></td><td>E.18.5, Şekil E.18.5</td></tr>
+    <tr><td><span lang="tr">Gerilim düzenleme</span><span lang="en">Voltage regulation</span></td><td><span lang="tr">Gerilim ayar değeri TEİAŞ tarafından verilir; Q, gerilimle orantılı (droop) tepki verir; droop %2–%7 aralığında TEİAŞ belirler.</span><span lang="en">The voltage set point is given by TEİAŞ; Q responds proportionally to voltage (droop); the droop lies between 2 % and 7 %, fixed by TEİAŞ.</span></td><td>E.18.6, Şekil E.18.6</td></tr>
+    <tr><td><span lang="tr">Tepki süresi</span><span lang="en">Response time</span></td><td><span lang="tr">Gerilimde basamak değişiminden sonra en geç 200 ms’de tepki başlamalı, en geç 1 s’de denge değerinin %90’ına ulaşılmalı, en geç 2 s’de oturmalı; salınımın tepe değeri değişimin %2’sini geçmemeli.</span><span lang="en">After a step in voltage the response must start within 200 ms, reach 90 % of the equilibrium value within 1 s and settle within 2 s; the peak of the oscillation must not exceed 2 % of the change.</span></td><td>E.18.6, Şekil E.18.7</td></tr>
+    <tr><td><span lang="tr">Arıza sırasında</span><span lang="en">During faults</span></td><td><span lang="tr">Gerilim sapması ±%10’dan büyükse azami reaktif akım (gerekirse anma akımının %100’üne kadar), %10 hata payıyla 60 ms içinde, 1,5 s boyunca.</span><span lang="en">For a voltage deviation larger than ±10 %: maximum reactive current (up to 100 % of rated current if necessary), within 60 ms with 10 % tolerance, held for 1.5 s.</span></td><td>E.18.2</td></tr>
+    <tr><td><span lang="tr">Bağlantı trafosu</span><span lang="en">Connection transformer</span></td><td><span lang="tr">İletim sistemine doğrudan bağlı rüzgâr santrallarının bağlantı trafoları yük altında otomatik kademe değiştirmelidir.</span><span lang="en">The connection transformers of wind plants connected directly to the transmission system must have automatic on-load tap changing.</span></td><td>E.18.7</td></tr>
+  </tbody></table>
+  <p lang="tr">Bölüm 6, bu zarfı tasarım santraline uygular: P = 0,5–1,0 pu’da ±9,86 Mvar (0,329 × 30 MW), P = 0,1–0,5 pu’da \(0{,}659\,P\). Zarf bağlantı noktasında (154 kV tarafı) aranır; santral içi kayıplar ve kablo şarjı bu yüzden bilanço olarak hesaplanır.</p>
+  <p lang="en">Chapter 6 applies this envelope to the design plant: ±9.86 Mvar (0.329 × 30 MW) for P = 0.5–1.0 pu, \(0.659\,P\) for P = 0.1–0.5 pu. The envelope is required at the connection point (the 154 kV side); that is why the plant’s internal losses and cable charging are computed as a balance.</p>
+  <h2><span lang="tr">Kaynaklar</span><span lang="en">Sources</span></h2>
+  <ol style="font:400 15px/1.5 var(--sans);color:var(--muted)">
+    <li><span lang="tr"><i>Elektrik Şebeke Yönetmeliği</i>, Resmî Gazete 28/5/2014, 29013 (21/1/2025 tarihli 32789 sayılı değişikliğe kadar birleştirilmiş metin; Madde 109, Ek-18 E.18.1–E.18.7, Şekiller E.18.3, E.18.5–E.18.7). Okunan kopya: <a href="https://www.alomaliye.com/wp-content/uploads/2014/05/elektrik-sebeke-221-01-2025.pdf">alomaliye.com/…/elektrik-sebeke-221-01-2025.pdf</a>; değişikliğin özeti: <a href="https://www.hukukihaber.net/elektrik-sebeke-yonetmeliginde-degisiklik-1">hukukihaber.net/elektrik-sebeke-yonetmeliginde-degisiklik-1</a>. Her ikisi de resmî olmayan yeniden yayımdır; resmî metin EPDK / Resmî Gazete’dedir.</span><span lang="en"><i>Elektrik Şebeke Yönetmeliği</i>, Resmî Gazete 28/5/2014, No. 29013 (consolidated text up to the amendment No. 32789 of 21/1/2025; Madde 109, Ek-18 E.18.1–E.18.7, Figures E.18.3, E.18.5–E.18.7). Copy read: <a href="https://www.alomaliye.com/wp-content/uploads/2014/05/elektrik-sebeke-221-01-2025.pdf">alomaliye.com/…/elektrik-sebeke-221-01-2025.pdf</a>; summary of the amendment: <a href="https://www.hukukihaber.net/elektrik-sebeke-yonetmeliginde-degisiklik-1">hukukihaber.net/elektrik-sebeke-yonetmeliginde-degisiklik-1</a>. Both are unofficial republications; the official text is at EPDK / Resmî Gazete.</span></li>
+    <li><span lang="tr">P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill, 1994 (gerilim kararlılığı, reaktif güç iletimi).</span><span lang="en">P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill, 1994 (voltage stability, reactive-power transmission).</span></li>
+    <li><span lang="tr">N. G. Hingorani, L. Gyugyi, <i>Understanding FACTS</i>, IEEE Press, 2000 (SVC, STATCOM, V–I karakteristikleri).</span><span lang="en">N. G. Hingorani, L. Gyugyi, <i>Understanding FACTS</i>, IEEE Press, 2000 (SVC, STATCOM, V–I characteristics).</span></li>
+    <li><span lang="tr">T. J. E. Miller (ed.), <i>Reactive Power Control in Electric Systems</i>, Wiley, 1982.</span><span lang="en">T. J. E. Miller (ed.), <i>Reactive Power Control in Electric Systems</i>, Wiley, 1982.</span></li>
+    <li><span lang="tr">T. Ackermann (ed.), <i>Wind Power in Power Systems</i>, Wiley, 2005 (rüzgâr türbini tipleri ve şebeke bağlantısı).</span><span lang="en">T. Ackermann (ed.), <i>Wind Power in Power Systems</i>, Wiley, 2005 (wind-turbine types and grid connection).</span></li>
+  </ol>
+</div>
+
+<div class="col">
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rüzgâr santrali — Kalıcı mıknatıslı rüzgâr santrali</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="../../lib/style.css">
+</head>
+<body data-page="tasarim" data-chapter="santral">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Bölüm 6 · Tasarım dosyası</span><span lang="en">Chapter 6 · Design dossier</span></div>
+  <h1><span lang="tr">Rüzgâr santrali</span><span lang="en">The wind power plant</span></h1>
+  <p class="dek" lang="tr">Saha ve rüzgâr gülü, yerleşim ve iz kayıpları, AEP, 34,5 kV toplama şebekesi, trafo merkezi ve santralin reaktif güç dengesi ile STATCOM boyutu.</p>
+  <p class="dek" lang="en">Site and wind rose, layout and wake losses, AEP, the 34.5 kV collector system, the substation, and the plant reactive-power balance with the STATCOM size.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">Aralık 2026</span><span lang="en">December 2026</span></div>
+</header>
+
+<div class="col">
+  <div class="summary"><div class="kicker"><span lang="tr">Bu bölümün sabitlediği sayılar</span><span lang="en">Numbers this chapter fixes</span></div><dl>
+    <div><dt><span lang="tr">Santral</span><span lang="en">Plant</span></dt><dd>10 × 3 MW = 30 MW</dd></div>
+    <div><dt><span lang="tr">Yerleşim</span><span lang="en">Layout</span></dt><dd>2 sıra × 5; 4 D × 7 D</dd></div>
+    <div><dt><span lang="tr">Dizi verimi</span><span lang="en">Array efficiency</span></dt><dd>%94,1</dd></div>
+    <div><dt><span lang="tr">Yıllık enerji (AEP)</span><span lang="en">Annual energy (AEP)</span></dt><dd>97,3 GWh</dd></div>
+    <div><dt><span lang="tr">Kapasite faktörü</span><span lang="en">Capacity factor</span></dt><dd>%37,0</dd></div>
+    <div><dt><span lang="tr">Toplama şebekesi</span><span lang="en">Collector system</span></dt><dd>34,5 kV, 2 hat × 5 türbin</dd></div>
+    <div><dt><span lang="tr">Santral Q, P = 0 / 30 MW</span><span lang="en">Plant Q, P = 0 / 30 MW</span></dt><dd>+0,66 / −3,83 Mvar</dd></div>
+    <div><dt><span lang="tr">Kompanzatör (V = 1 / bant)</span><span lang="en">Compensator (V = 1 / band)</span></dt><dd>11,3 / 15,7 Mvar</dd></div>
+  </dl></div>
+  <h2><span lang="tr">Saha ve rüzgâr gülü</span><span lang="en">Site and wind rose</span></h2>
+  <p lang="tr">Saha, bölüm 1’deki örnek rüzgâr gülüyle tanımlıdır (ölçüm değil, örnek): 16 sektörün yüzdeleri aşağıdadır; hâkim yön batı-güneybatıdır (270° sektörü %13,4, 247,5° sektörü %12,6, 292,5° sektörü %10,2). Hız dağılımı tüm sektörlerde aynı Weibull’dur, \(k = 2\), \(c = 8\) m/s (göbek yüksekliğinde); gülde sektöre özel hız verilmediğinden bu varsayım gerekçelidir ve AEP’yi sektör ağırlıklarıyla yalnızca yön bakımından ayırır.</p>
+  <p lang="en">The site is defined by the example wind rose of chapter 1 (an example, not a measurement): the 16 sector percentages are shown below; the prevailing direction is west-southwest (the 270° sector 13.4 %, 247.5° 12.6 %, 292.5° 10.2 %). The speed distribution is the same Weibull in every sector, \(k = 2\), \(c = 8\) m/s (at hub height); since the rose carries no per-sector speeds, this assumption is the justified one, and the AEP differs between sectors only through the direction weights.</p>
+  <figure class="fig"><div class="figbox"><svg viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="wind rose" style="display:block;margin:0 auto"><circle cx="130" cy="130" r="26.0" fill="none" stroke="#e8e8e2"/><circle cx="130" cy="130" r="52.0" fill="none" stroke="#e8e8e2"/><circle cx="130" cy="130" r="78.0" fill="none" stroke="#e8e8e2"/><circle cx="130" cy="130" r="104.0" fill="none" stroke="#e8e8e2"/><path d="M130,130 L126.0,106.3 A24.1,24.1 0 0 1 134.0,106.3 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L134.2,111.9 A18.6,18.6 0 0 1 139.9,114.2 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L139.0,117.4 A15.5,15.5 0 0 1 142.6,121.0 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L147.1,119.3 A20.2,20.2 0 0 1 149.7,125.5 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L162.1,124.6 A32.6,32.6 0 0 1 162.1,135.4 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L167.8,138.7 A38.8,38.8 0 0 1 162.9,150.6 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L159.1,150.7 A35.7,35.7 0 0 1 150.7,159.1 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L145.6,155.0 A29.5,29.5 0 0 1 136.6,158.7 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L135.6,163.7 A34.1,34.1 0 0 1 124.4,163.7 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L118.1,181.4 A52.8,52.8 0 0 1 102.0,174.8 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L87.2,190.0 A73.7,73.7 0 0 1 70.0,172.8 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L47.1,181.8 A97.8,97.8 0 0 1 34.7,152.0 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L27.4,147.2 A104.0,104.0 0 0 1 27.4,112.8 Z" fill="#da291c" fill-opacity=".78"/><path d="M130,130 L52.9,112.2 A79.2,79.2 0 0 1 62.9,88.0 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L73.8,89.9 A69.1,69.1 0 0 1 89.9,73.8 Z" fill="#3d6a99" fill-opacity=".78"/><path d="M130,130 L103.3,87.2 A50.4,50.4 0 0 1 118.7,80.8 Z" fill="#3d6a99" fill-opacity=".78"/><text x="130.0" y="16.0" text-anchor="middle" font-size="12" fill="#5c5c57" font-family="Archivo,sans-serif">N</text><text x="248.0" y="134.0" text-anchor="middle" font-size="12" fill="#5c5c57" font-family="Archivo,sans-serif">E</text><text x="130.0" y="252.0" text-anchor="middle" font-size="12" fill="#5c5c57" font-family="Archivo,sans-serif">S</text><text x="12.0" y="134.0" text-anchor="middle" font-size="12" fill="#5c5c57" font-family="Archivo,sans-serif">W</text></svg></div><figcaption><span lang="tr"><b>Rüzgâr gülü.</b> Dilim uzunluğu, rüzgârın o yönden esme yüzdesi (kırmızı: en sık, %13,4). Örnek veri.</span><span lang="en"><b>Wind rose.</b> Wedge length is the percentage of time the wind blows from that direction (red: the most frequent, 13.4 %). Example data.</span></figcaption></figure>
+  <h2><span lang="tr">Yerleşim ve iz etkisi</span><span lang="en">Layout and wakes</span></h2>
+  <p lang="tr">Türbinler hâkim rüzgâra dik iki sıra hâlinde dizilir: sırada türbinler arası 4 D = 440 m (rüzgâra dik), sıralar arası 7 D = 770 m (rüzgâr yönünde); \(D = 110\) m. Dizi 5 türbinlik iki sıradır; her sıra bir toplama hattı olur.</p>
+  <p lang="en">The turbines are arranged in two rows perpendicular to the prevailing wind: 4 D = 440 m between turbines in a row (crosswind) and 7 D = 770 m between rows (downwind); \(D = 110\) m. The array is two rows of five; each row becomes one collector feeder.</p>
+  <p lang="tr"><b>Jensen / Park modeli.</b> Bir türbinin arkasında iz, \(r_w(x) = r_0 + kx\) yarıçaplı bir koni, hız açığı koni içinde düzgündür (Jensen 1983; Katić, Højstrup ve Jensen 1986):</p>
+  <p lang="en"><b>Jensen / Park model.</b> Behind a turbine the wake is a cone of radius \(r_w(x) = r_0 + kx\) with a uniform velocity deficit inside (Jensen 1983; Katić, Højstrup and Jensen 1986):</p>
+  <div class="eq">$$\delta(x) = \frac{1 - \sqrt{1 - C_T}}{\bigl(1 + k\,x/r_0\bigr)^2},\qquad r_0 = \frac D2,\qquad k = 0{,}075\ \text{(kara, tipik / onshore, typical)}$$</div>
+  <p lang="tr">İtki katsayısı \(C_T\): nominal hızın altında 0,79 (ideal rotor, \(C_p \approx 0{,}47\): \(a = 0{,}27\), \(C_T = 4a(1-a)\)), üstünde pitch ile \(0{,}79\,(v_r/v)^{2{,}5}\) (tipik). \(x = 7D\)’de \(\delta = 0{,}129\), \(4D\)’de 0,212, \(10D\)’de 0,087. Birden çok iz karelerin toplamıyla birleştirilir; iz, aşağı akıştaki rotor diskini kısmen kapsıyorsa açığı \(A_{ort}/A_{rotor}\) ile çarpılır (iki dairenin kesişim alanı):</p>
+  <p lang="en">Thrust coefficient \(C_T\): 0.79 below rated speed (ideal rotor, \(C_p \approx 0.47\): \(a = 0.27\), \(C_T = 4a(1-a)\)) and \(0.79\,(v_r/v)^{2.5}\) above it with pitch (typical). At \(x = 7D\), \(\delta = 0.129\); at \(4D\) 0.212; at \(10D\) 0.087. Several wakes combine by the sum of squares; if the wake covers the downstream rotor disc only partly, the deficit is multiplied by \(A_{ov}/A_{rotor}\) (the intersection area of two circles):</p>
+  <div class="eq">$$\Bigl(1 - \frac{u_j}{v}\Bigr)^2 = \sum_{i} \Bigl(\delta_{ij}\,\frac{A_{ov,ij}}{A_{rotor}}\Bigr)^2$$</div>
+  <p lang="tr">Güç eğrisi bölüm 2’deki BEM tabanlı eğrinin kendisidir (0,1 m/s aralıklarla tablolanır; anma gücüne 10,6 m/s’de ulaşılır). İtki katsayısı anmanın altında sabit \(C_T = 0{,}79\), üstünde kanat açısıyla \(C_T (v_r/v)^{2,5}\) diye azalır (tipik). Aşağıdaki simülasyonda türbinleri sürükleyip rüzgâr yönünü çevirin: gölgeli bölgeler Jensen konileridir, çubuklar her türbinin o andaki gücüdür.</p>
+  <p lang="en">The power curve is the BEM-based curve of chapter 2 itself (tabulated every 0.1 m/s; rated power is reached at 10.6 m/s). The thrust coefficient is a constant \(C_T = 0.79\) below rated and falls as \(C_T (v_r/v)^{2.5}\) above it with pitch (typical). In the simulation below drag the turbines and turn the wind direction: the shaded regions are the Jensen cones, the bars are the power of each turbine at that moment.</p>
+  <div data-sim="farm"></div>
+<details class="code"><summary><span lang="tr">Kod: iz modeli (lib/physics/wake.js)</span><span lang="en">Code: wake model (lib/physics/wake.js)</span></summary><pre><code>export const jensenDeficit = (x, Ct, D = H.D, k = WAKE_K) =&gt; x &lt;= 0 ? 0 : (1 - Math.sqrt(1 - Ct)) / (1 + k * x / (D / 2)) ** 2;
+
+/** Area of the intersection of two discs (radii r1, r2) whose centres are d apart. */
+export function discOverlap(r1, r2, d) {
+  if (d &gt;= r1 + r2) return 0;
+  if (d &lt;= Math.abs(r1 - r2)) return Math.PI * Math.min(r1, r2) ** 2;
+  const a = Math.acos((d * d + r1 * r1 - r2 * r2) / (2 * d * r1)), b = Math.acos((d * d + r2 * r2 - r1 * r1) / (2 * d * r2));
+  return r1 * r1 * (a - Math.sin(2 * a) / 2) + r2 * r2 * (b - Math.sin(2 * b) / 2);
+}
+
+/**
+ * Wind speed at every turbine for wind FROM direction theta (deg, clockwise from north) at free speed v.
+ * pos: [[east, north], ...] in metres. Returns { u: [m/s], deficit: [fraction], pairs: [{from, to, x, y, d}] }.
+ * Superposition (Katić): (1 − u_j/v)² = Σ_i (δ_ij · A_overlap/A_rotor)².
+ */
+export function wakeField(pos, theta, v, { D = H.D, k = WAKE_K } = {}) {
+  const th = theta * Math.PI / 180, fx = -Math.sin(th), fy = -Math.cos(th);   // unit vector of the flow (toward which the wind blows)
+  const Ct = thrustCoef(v), r0 = D / 2, A0 = Math.PI * r0 * r0, n = pos.length, sum = new Array(n).fill(0), pairs = [];
+  for (let i = 0; i &lt; n; i++) for (let j = 0; j &lt; n; j++) {
+    if (i === j) continue;
+    const dx = pos[j][0] - pos[i][0], dy = pos[j][1] - pos[i][1], x = dx * fx + dy * fy, y = Math.abs(dx * fy - dy * fx);
+    if (x &lt;= 1e-6) continue;
+    const rw = r0 + k * x, ov = discOverlap(rw, r0, y) / A0;
+    if (ov &lt;= 0) continue;
+    const d = jensenDeficit(x, Ct, D, k) * ov;
+    sum[j] += d * d; pairs.push({ from: i, to: j, x, y, d });
+  }
+  const u = sum.map(s =&gt; v * (1 - Math.sqrt(s)));
+  return { u, deficit: sum.map(s =&gt; Math.sqrt(s)), pairs };
+}</code></pre></details>
+  <h2><span lang="tr">Yıllık enerji ve dizi verimi</span><span lang="en">Annual energy and array efficiency</span></h2>
+  <p lang="tr">Her sektör için 22,5°’lik genişliğinde 3 yön, 0,5 m/s’lik hız aralıkları alınır:</p>
+  <p lang="en">For each sector three directions across its 22.5° width and speed bins of 0.5 m/s are used:</p>
+  <div class="eq">$$E = 8760\sum_{s} w_s \int f(v;k,c)\,\sum_{j=1}^{N} P\bigl(u_j(v,\theta_s)\bigr)\,dv,\qquad \eta_{array} = \frac{E}{N\,E_1}$$</div>
+  <p lang="tr">Sonuç: serbest tek türbin \(E_1 = 10{,}34\) GWh/yıl (kapasite faktörü %39,3), on türbinin iz olmadan toplamı 103,4 GWh, izli toplam <b>97,3 GWh/yıl</b>; <b>dizi verimi %94,1</b> (iz kaybı 6,1 GWh/yıl), santral kapasite faktörü %37,0. Sektöre göre verim: rüzgâr 5 türbinlik sıra boyunca (0° ve 180°) estiğinde %74,9; rüzgâr sıralara dik, yani sıralar arası 7 D’lik düzende estiğinde (90° ve 270°) %92,3; çapraz yönlerde %96,1–97,5. Yerleşim bu yüzden hâkim rüzgâra dik, sıra boyunca 4 D’ye açılmıştır: sıra yönünde rüzgâr az eser (%3,1 ve %4,4), ama estiğinde kayıp büyüktür. Python bağımsız uygulaması aynı sayıları verir (dogrulama/wake.py).</p>
+  <p lang="en">Result: a free single turbine gives \(E_1 = 10.34\) GWh/yr (capacity factor 39.3 %), ten turbines without wakes 103.4 GWh, with wakes <b>97.3 GWh/yr</b>; <b>array efficiency 94.1 %</b> (wake loss 6.1 GWh/yr), plant capacity factor 37.0 %. By sector the efficiency is 74.9 % when the wind blows along the five-turbine row (0° and 180°), 92.3 % when the wind blows across the rows, that is along the 7 D spacing (90° and 270°), and 96.1–97.5 % in the diagonal directions. That is why the layout is perpendicular to the prevailing wind and opened to 4 D along the row: the wind blows rarely along the row (3.1 % and 4.4 %), but when it does the loss is large. An independent Python implementation gives the same numbers (dogrulama/wake.py).</p>
+  <h2><span lang="tr">Toplama sistemi</span><span lang="en">Collector system</span></h2>
+  <p lang="tr">Her sıra 34,5 kV’luk ışınsal bir hat olarak trafo merkezine bağlanır (iki hat, her hatta 5 türbin). Türbin trafosu 690 V / 34,5 kV, 3,3 MVA’dır. Hattın kesiti akımdan seçilir; bir türbinin akımı \(I_t = 3\ \text{MW}/(\sqrt3\cdot 34{,}5\ \text{kV}) = 50{,}2\) A, hat başında 5 türbin toplanınca 251 A olur:</p>
+  <p lang="en">Each row is connected to the substation as a 34.5 kV radial feeder (two feeders of five turbines each). The turbine transformer is 690 V / 34.5 kV, 3.3 MVA. The cable section is chosen from the current; one turbine carries \(I_t = 3\ \text{MW}/(\sqrt3\cdot 34.5\ \text{kV}) = 50.2\) A, and after five turbines have joined, the feeder head carries 251 A:</p>
+  <table class="t"><thead><tr><th><span lang="tr">Hat kesimi</span><span lang="en">Feeder segment</span></th><th><span lang="tr">Türbin sayısı</span><span lang="en">Turbines carried</span></th><th><span lang="tr">Akım (A)</span><span lang="en">Current (A)</span></th></tr></thead><tbody>
+    <tr><td><span lang="tr">Son türbin → 4. türbin</span><span lang="en">Last → 4th turbine</span></td><td>1</td><td class="n">50</td></tr>
+    <tr><td><span lang="tr">4. → 3.</span><span lang="en">4th → 3rd</span></td><td>2</td><td class="n">100</td></tr>
+    <tr><td><span lang="tr">3. → 2.</span><span lang="en">3rd → 2nd</span></td><td>3</td><td class="n">151</td></tr>
+    <tr><td><span lang="tr">2. → 1.</span><span lang="en">2nd → 1st</span></td><td>4</td><td class="n">201</td></tr>
+    <tr><td><span lang="tr">1. türbin → trafo merkezi</span><span lang="en">1st turbine → substation</span></td><td>5</td><td class="n">251</td></tr>
+  </tbody></table>
+  <p lang="tr">Kesit, bu akımları ısıl sınırın altında taşıyan kademeli seçilir (üç damarlı XLPE, alüminyum iletken; gömülü bir 240 mm² kablo tipik olarak 300–350 A mertebesinde taşır, ancak bu bir standart tablosundan değil tipik bir mertebedir, ayrıntı tasarımda kablo üreticisinin ve standardın tablosuyla, toprak ısıl direnci ve gruplama düşümüyle doğrulanır). Hat 12 km’lik toplam kablo uzunluğu ile (tasarım noktası; yerleşim şemasından en kısa yol ≈ 5–6 km çıkar, fark yedek hat ve ihracat bağlantısıdır) şu sayıları verir: kablo şarjı \(Q_C = V^2\omega C\ell = 0{,}94\) Mvar; seri \(3 X\!\sum \ell I^2 = 0{,}22\) Mvar; tam güçte \(3 R\!\sum \ell I^2 = 0{,}14\) MW (santral gücünün %0,48’i); hat sonunda gerilim düşümü yaklaşık %0,5. Hepsi küçüktür: 34,5 kV’ta akım küçük olduğu için toplama şebekesi Q dengesinde baskın değildir, trafolar baskındır.</p>
+  <p lang="en">The section is chosen in steps so that these currents stay below the thermal limit (three-core XLPE, aluminium conductor; a buried 240 mm² cable typically carries on the order of 300–350 A, but this is a typical order, not a standard’s table; in detailed design it is verified against the cable maker’s and the standard’s table, the soil thermal resistivity and grouping derating). With a total cable length of 12 km (the design-point figure; the shortest routing from the layout sketch gives ≈ 5–6 km, the difference being spare circuits and the export connection) the numbers are: cable charging \(Q_C = V^2\omega C\ell = 0.94\) Mvar; series \(3 X\!\sum \ell I^2 = 0.22\) Mvar; at full power \(3 R\!\sum \ell I^2 = 0.14\) MW (0.48 % of the plant power); voltage drop at the end of the feeder about 0.5 %. All are small: since the current at 34.5 kV is small, the collector system does not dominate the Q balance; the transformers do.</p>
+  <h2><span lang="tr">Trafo merkezi ve bağlantı noktası</span><span lang="en">Substation and connection point</span></h2>
+  <p lang="tr">Trafo merkezinde 40 MVA, 34,5/154 kV, \(u_k = 0{,}12\) ana transformatör bulunur (yük altında kademe değiştirici, E.18.7). Bağlantı noktası (PCC) 154 kV tarafıdır: kısa devre gücü 1500 MVA, X/R = 8 (örnek). Kısa devre oranı 1500/30 = 50 olduğundan şebeke güçlüdür: 10 Mvar yaklaşık %0,67 gerilim değiştirir (bölüm 5). Bu yüzden Q(U) modunun etkisi zayıf şebekede (kısa devre gücü düşürüldüğünde) görülür.</p>
+  <p lang="en">The substation holds a 40 MVA, 34.5/154 kV, \(u_k = 0.12\) main transformer (on-load tap changer, E.18.7). The connection point (PCC) is the 154 kV side: short-circuit power 1500 MVA, X/R = 8 (example). With a short-circuit ratio of 1500/30 = 50 the grid is strong: 10 Mvar changes the voltage by about 0.67 % (chapter 5). That is why the effect of the Q(U) mode shows in a weak grid (when the short-circuit power is lowered).</p>
+  <h2><span lang="tr">Santralin reaktif güç dengesi</span><span lang="en">Reactive-power balance of the plant</span></h2>
+  <p lang="tr">Bilanço türbin uçlarından PCC’ye doğru kurulur: türbin trafosu, toplama kablosu (şarj, seri), STATCOM’un bağlı olduğu 34,5 kV bara, ana trafo. Trafo için \(Q = u_k S^2/(S_n V^2) + i_0 S_n V^2\) alınır; boşta akımı \(i_0\) tasarım dosyasında yoktur, tipik %0,5 (türbin trafosu) ve %0,3 (ana trafo) kabul edildi. Türbinler \(\cos\varphi = 1\)’de iken PCC’de (Mvar, + şebekeye):</p>
+  <p lang="en">The balance is built from the turbine terminals toward the PCC: turbine transformer, collector cable (charging, series), the 34.5 kV bus where the STATCOM connects, main transformer. For transformers \(Q = u_k S^2/(S_n V^2) + i_0 S_n V^2\) is used; the no-load current \(i_0\) is not in the design file, so typical 0.5 % (turbine transformer) and 0.3 % (main transformer) were assumed. With the turbines at \(\cos\varphi = 1\) the PCC sees (Mvar, + to the grid):</p>
+  <table class="t"><thead><tr><th><span lang="tr">P (MW)</span><span lang="en">P (MW)</span></th><th><span lang="tr">Kablo şarjı</span><span lang="en">Cable charging</span></th><th><span lang="tr">Türbin trafoları</span><span lang="en">Turbine trafos</span></th><th><span lang="tr">Kablo seri</span><span lang="en">Cable series</span></th><th><span lang="tr">Ana trafo</span><span lang="en">Main trafo</span></th><th><span lang="tr">Q (PCC)</span><span lang="en">Q (PCC)</span></th><th><span lang="tr">Yönetmelik ±Q</span><span lang="en">Code ±Q</span></th></tr></thead><tbody>
+    <tr><td class="n">0</td><td class="n">+0,94</td><td class="n">−0,17</td><td class="n">0,00</td><td class="n">−0,12</td><td class="n">+0,66</td><td class="n">0</td></tr>
+    <tr><td class="n">7,5</td><td class="n">+0,94</td><td class="n">−0,27</td><td class="n">−0,01</td><td class="n">−0,29</td><td class="n">+0,37</td><td class="n">4,94</td></tr>
+    <tr><td class="n">15</td><td class="n">+0,94</td><td class="n">−0,57</td><td class="n">−0,05</td><td class="n">−0,78</td><td class="n">−0,47</td><td class="n">9,86</td></tr>
+    <tr><td class="n">22,5</td><td class="n">+0,94</td><td class="n">−1,09</td><td class="n">−0,12</td><td class="n">−1,61</td><td class="n">−1,87</td><td class="n">9,86</td></tr>
+    <tr><td class="n">30</td><td class="n">+0,94</td><td class="n">−1,80</td><td class="n">−0,21</td><td class="n">−2,75</td><td class="n">−3,83</td><td class="n">9,86</td></tr>
+  </tbody></table>
+  <p lang="tr">Rüzgârsız santral kablo şarjı yüzünden +0,66 Mvar <i>üretir</i> (yönetmelik 0,1 pu altında Q istemez); tam güçte ise türbin ve ana trafo ağırlığıyla 3,83 Mvar <i>çeker</i>. Oysa yönetmelik 15 MW üzerinde PCC’de her iki yönde ±9,86 Mvar ister. Gereken kompanzasyonu bulmak için her P noktasında türbinlerin yeteneği (bölüm 5’teki dönüştürücü sınırları; \(V = 1\) pu’da 3 MW’ta türbin başına +0,29 / −1,38 Mvar) en fazla Q’ya ayarlanır ve PCC’de zarfa ulaşmak için 34,5 kV baradaki kompanzatörün ne kadar eklemesi gerektiği ikiye bölme ile çözülür.</p>
+  <p lang="en">With no wind the plant <i>produces</i> +0.66 Mvar because of the cable charging (the regulation asks no Q below 0.1 pu); at full power, dominated by the turbine and main transformers, it <i>draws</i> 3.83 Mvar. Yet above 15 MW the regulation asks ±9.86 Mvar at the PCC in both directions. To find the compensation needed, at each P the turbines are set to the maximum of their capability (the converter limits of chapter 5; +0.29 / −1.38 Mvar per turbine at 3 MW and \(V = 1\) pu) and the amount the compensator on the 34.5 kV bus must add to reach the envelope at the PCC is solved by bisection.</p>
+  <table class="t"><thead><tr><th><span lang="tr">PCC gerilimi</span><span lang="en">PCC voltage</span></th><th><span lang="tr">Kapasitif gereken</span><span lang="en">Capacitive need</span></th><th><span lang="tr">STATCOM anma (I sınırlı)</span><span lang="en">STATCOM rating (current-limited)</span></th><th><span lang="tr">Sabit banka anma (Q ∝ V²)</span><span lang="en">Fixed bank rating (Q ∝ V²)</span></th><th><span lang="tr">Endüktif gereken</span><span lang="en">Inductive need</span></th></tr></thead><tbody>
+    <tr><td class="n">0,9 pu</td><td class="n">14,1 Mvar</td><td class="n">15,7 Mvar</td><td class="n">17,4 Mvar</td><td class="n">3,5 Mvar</td></tr>
+    <tr><td class="n">1,0 pu</td><td class="n">11,3 Mvar</td><td class="n">11,3 Mvar</td><td class="n">11,3 Mvar</td><td class="n">0</td></tr>
+    <tr><td class="n">1,1 pu</td><td class="n">13,2 Mvar</td><td class="n">12,0 Mvar</td><td class="n">10,9 Mvar</td><td class="n">0</td></tr>
+  </tbody></table>
+  <p lang="tr">V = 1 pu’da en kötü nokta tam güçtür: PCC’de +9,86 Mvar için türbinler dönüştürücü sınırı yüzünden yalnızca 2,9 Mvar verebilir, <b>11,3 Mvar</b> trafo merkezindeki cihazdan gelmelidir; türbinler olmasa 14,2 Mvar gerekirdi. 0,9–1,1 pu bandının tamamında yönetmelik zarfı istenirse (E.18.5, Şekil E.18.5 zorunlu değerlerin gerilimle değiştiğini gösterir; burada muhafazakâr olarak zarfın tamamı alındı) STATCOM’un akım sınırı yüzünden anma değeri <b>15,7 Mvar</b>’a çıkar: 0,9 pu’da \(Q = V I_{max}\) ve türbinlerin kendisi de akım sınırında kalır, 1,1 pu’da ise türbinler hiç kapasitif Q veremez. Tasarım önerisi: ±16 Mvar’lık STATCOM (santral gücünün %53’ü; endüktif yönde türbinler zaten 13,7 Mvar’a kadar çeker). Sabit kondansatör bankası yalnızca kapasitif yönü karşılar ve gerilim düştüğünde Q’su karesiyle azalır; aynı güvenceyi vermek için 0,9 pu’da 17,4 Mvar’lık bir banka gerekir ve bu banka 1,1 pu’da 21 Mvar üretir; bu yüzden banka tek başına uygun değildir, ancak STATCOM’un taban yükünü azaltan kademeli bir tamamlayıcı olabilir.</p>
+  <p lang="en">At V = 1 pu the worst point is full power: for +9.86 Mvar at the PCC the turbines can give only 2.9 Mvar because of the converter limits, so <b>11.3 Mvar</b> must come from the device at the substation; without the turbines 14.2 Mvar would be needed. If the full envelope is demanded over the whole 0.9–1.1 pu band (E.18.5; Figure E.18.5 shows the mandatory values varying with voltage; the full envelope was taken here, conservatively) the rating of the STATCOM rises to <b>15.7 Mvar</b> because of its current limit: at 0.9 pu \(Q = V I_{max}\) and the turbines themselves stay at their current limit, and at 1.1 pu the turbines can deliver no capacitive Q at all. Design recommendation: a ±16 Mvar STATCOM (53 % of the plant power; in the inductive direction the turbines already absorb up to 13.7 Mvar). A fixed capacitor bank covers only the capacitive direction and its Q falls with the square of the voltage when the voltage falls; to give the same assurance a bank of 17.4 Mvar would be needed at 0.9 pu, and that bank would produce 21 Mvar at 1.1 pu; a bank alone is therefore unsuitable, but it can be a stepped complement that relieves the STATCOM base load.</p>
+  <p class="note" lang="tr"><b>Tasarım bulgusu.</b> Türbinin kapasitif aralığını 4. bölümün iki sayısı sınırlıyor: V_dc = 1100 V ve LCL’nin 0,327 pu’luk toplam reaktansı. V_dc = 1200 V olsaydı V = 1 pu’da gereken kompanzatör 11,3 Mvar’dan 1,4 Mvar’a düşerdi (0,9 pu bandındaki 15,7 Mvar akım sınırından geldiği için değişmez). Bu bölüm tasarım sayılarını değiştirmedi; karar, dönüştürücü bölümünün sorumluluğundadır.</p>
+  <p class="note" lang="en"><b>Design finding.</b> Two numbers of chapter 4 limit the turbine’s capacitive range: V_dc = 1100 V and the total LCL reactance of 0.327 pu. With V_dc = 1200 V the compensator needed at V = 1 pu would fall from 11.3 Mvar to 1.4 Mvar (the 15.7 Mvar in the 0.9 pu band would not change, since it comes from the current limit). This chapter did not change the design numbers; the decision belongs to the converter chapter.</p>
+</div>
+<div data-model="farm" class="bleed"></div>
+<div class="col">
+  <p lang="tr">Yukarıdaki 3B model santrali arazi, rüzgâr gülü, iz bulutları, toplama kabloları, trafo merkezi ve STATCOM sırasıyla açar; sayılar bu bölümdeki hesaplardan gelir.</p>
+  <p lang="en">The 3-D model above takes the plant apart in turn: terrain, wind rose, wake clouds, collector cables, substation and STATCOM; the numbers come from the calculations of this chapter.</p>
+<details class="code"><summary><span lang="tr">Kod: santral bilançosu ve boyutlandırma (lib/physics/plantq.js)</span><span lang="en">Code: plant balance and sizing (lib/physics/plantq.js)</span></summary><pre><code>export function codeEnvelope(p, g = GRID_CODE) {
+  if (p &lt; g.pMin) return { over: 0, under: 0 };
+  const q = p &lt; g.pKnee ? p * Math.tan(Math.acos(g.pfLow)) : Math.tan(Math.acos(g.pfHigh));
+  return { over: q, under: -q };
+}
+
+/**
+ * Plant balance. P: total active power at the turbine terminals (MW); Qt: total turbine Q at the terminals (Mvar);
+ * Qs: compensator at the MV bus (Mvar, + capacitive); V: voltage in pu (the same everywhere — drops inside the plant are neglected).
+ * Transformer: Q = u_k S²/(S_n V²) + i_0 S_n V²  (series + magnetising), P_loss = P0 + Pk (S/S_n)².
+ */
+export function plantBalance({ P, Qt = 0, Qs = 0, V = 1, p = PLANT }) {
+  const n = p.nT, S1 = Math.hypot(P / n, Qt / n);
+  const qTt = n * (p.ukT * S1 * S1 / (p.St * V * V) + p.i0T * p.St * V * V), pTt = n * (p.P0T + p.PkT * (S1 / p.St) ** 2);
+  const Pm = P - pTt, Qm = Qt - qTt, cab = cableQ({ S: Math.hypot(Pm, Qm), V, p });
+  const Pmv = Pm - cab.pser, Qmv = Qm + cab.qchg - cab.qser + Qs, Smv = Math.hypot(Pmv, Qmv);
+  const qM = p.ukM * Smv * Smv / (p.Sm * V * V) + p.i0M * p.Sm * V * V, pM = 0.0035 * p.Sm * (Smv / p.Sm) ** 2 + 0.0008 * p.Sm;   // main trafo losses: 0.35 % copper, 0.08 % iron (typical)
+  return { Ppcc: Pmv - pM, Qpcc: Qmv - qM, qTrT: qTt, qTrM: qM, qChg: cab.qchg, qSer: cab.qser, Qt, Qs, Pmv, Qmv };
+}
+
+/**
+ * Compensator needed at the MV bus so that the PCC meets the grid-code envelope with the turbines at their capability.
+ * Returns the per-P need (Mvar, ≥ 0 over-excited / ≤ 0 under-excited) and the sizes at voltage V.
+ */
+export function sizeCompensation({ V = 1, step = 0.05, spec = converterSpec(), p = PLANT, useTurbines = true } = {}</code></pre></details>
+  <h2><span lang="tr">Aynı 30 MW, 50 kW’lık dikey eksenli türbinlerle</span><span lang="en">The same 30 MW with 50 kW vertical-axis turbines</span></h2>
+  <p lang="tr">Karşılaştırma kabadır ve öyle işaretlenmiştir: dikey eksenli makine için bölüm 2’deki eğri yerine basit bir kübik eğri (\(v_{in} = 3{,}5\), \(v_r = 12\), \(v_{out} = 22\) m/s), iz kaybı <i>hiç alınmadan</i> (iyimser), göbek yüksekliği \(H/2 + 3 = 9{,}5\) m ve hız üstel yasayla (\(\alpha = 0{,}14\)) 100 m’den düşürülerek (\(c = 5{,}75\) m/s). Aralık her yönde 5 rotor çapı (65 m).</p>
+  <p lang="en">The comparison is rough and marked so: for the vertical-axis machine a simple cubic curve (\(v_{in} = 3.5\), \(v_r = 12\), \(v_{out} = 22\) m/s) instead of the curve of chapter 2, <i>no</i> wake loss (optimistic), hub height \(H/2 + 3 = 9.5\) m and speed reduced from 100 m by the power law (\(\alpha = 0.14\)) (\(c = 5.75\) m/s). Spacing is 5 rotor diameters (65 m) in both directions.</p>
+  <table class="t"><thead><tr><th><span lang="tr">Büyüklük</span><span lang="en">Quantity</span></th><th><span lang="tr">3 MW yatay eksen</span><span lang="en">3 MW horizontal axis</span></th><th><span lang="tr">50 kW dikey eksen (kaba)</span><span lang="en">50 kW vertical axis (rough)</span></th></tr></thead><tbody>
+    <tr><td><span lang="tr">Makine sayısı</span><span lang="en">Number of machines</span></td><td class="n">10</td><td class="n">600</td></tr>
+    <tr><td><span lang="tr">Makine başına taranan alan</span><span lang="en">Swept area per machine</span></td><td class="n">9 503 m²</td><td class="n">169 m² (2RH)</td></tr>
+    <tr><td><span lang="tr">Toplam taranan alan</span><span lang="en">Total swept area</span></td><td class="n">95 033 m²</td><td class="n">101 400 m²</td></tr>
+    <tr><td><span lang="tr">Hız dağılımı ölçeği c</span><span lang="en">Speed scale c</span></td><td class="n">8,0 m/s (100 m)</td><td class="n">5,75 m/s (9,5 m)</td></tr>
+    <tr><td><span lang="tr">Tek makine kapasite faktörü</span><span lang="en">Single-machine capacity factor</span></td><td class="n">%39,3 (iz yok)</td><td class="n">%13,9</td></tr>
+    <tr><td><span lang="tr">Yıllık enerji</span><span lang="en">Annual energy</span></td><td class="n">97,3 GWh (iz dahil)</td><td class="n">36,5 GWh (iz yok)</td></tr>
+    <tr><td><span lang="tr">Taranan alan başına enerji</span><span lang="en">Energy per swept area</span></td><td class="n">1024 kWh/m²/yıl</td><td class="n">360 kWh/m²/yıl</td></tr>
+    <tr><td><span lang="tr">Arazi (aralığa göre)</span><span lang="en">Land (by spacing)</span></td><td class="n">3,39 km² (7D × 4D)</td><td class="n">2,54 km² (5D × 5D)</td></tr>
+    <tr><td><span lang="tr">Dönüştürücü / trafo sayısı</span><span lang="en">Converters / transformers</span></td><td class="n">10</td><td class="n">600 (400 V düzeyi)</td></tr>
+  </tbody></table>
+  <p lang="tr">Aynı kurulu gücün taranan alanı benzerdir (%7 fark); ama dikey eksenli makineler 9,5 m’de, kayma yüzünden 100 m’deki rüzgârın %72’sini görür ve kapasite faktörü %13,9’a düşer, AEP yaklaşık %38’e iner. Göbek yüksekliği 20 m’ye çıkarılsa (\(c = 6{,}39\) m/s) bile kapasite faktörü %18,4, AEP 48,3 GWh olur, yani yine %50. Üstelik 600 makine, 600 dönüştürücü ve bağlantı demektir. Dikey eksenli makinenin güçlü yanları (yön bağımsızlığı, düşük gürültü, kentsel yerleşim) bu karşılaştırmanın dışındadır; kaba sonuç, bu rüzgâr kaynağında 30 MW’lık bir santralin yatay eksenli türbinlerle kurulması gerektiğidir.</p>
+  <p lang="en">The swept area for the same installed power is similar (a 7 % difference); but at 9.5 m the vertical-axis machines see only 72 % of the wind at 100 m because of shear, their capacity factor falls to 13.9 % and the AEP to about 38 %. Even with the hub raised to 20 m (\(c = 6.39\) m/s) the capacity factor is 18.4 % and the AEP 48.3 GWh, still 50 %. And 600 machines mean 600 converters and connections. The strengths of the vertical-axis machine (direction independence, low noise, urban siting) lie outside this comparison; the rough conclusion is that at this wind resource a 30 MW plant should be built with horizontal-axis turbines.</p>
+  <h2><span lang="tr">Kaynaklar</span><span lang="en">Sources</span></h2>
+  <ol style="font:400 15px/1.5 var(--sans);color:var(--muted)">
+    <li><span lang="tr">I. Katić, J. Højstrup, N. O. Jensen, “A simple model for cluster efficiency”, <i>European Wind Energy Association Conference and Exhibition</i>, Roma, 1986.</span><span lang="en">I. Katić, J. Højstrup, N. O. Jensen, “A simple model for cluster efficiency”, <i>European Wind Energy Association Conference and Exhibition</i>, Rome, 1986.</span></li>
+    <li><span lang="tr">N. O. Jensen, “A note on wind generator interaction”, Risø-M-2411, Risø National Laboratory, 1983.</span><span lang="en">N. O. Jensen, “A note on wind generator interaction”, Risø-M-2411, Risø National Laboratory, 1983.</span></li>
+    <li><span lang="tr"><i>Elektrik Şebeke Yönetmeliği</i>, Resmî Gazete 28/5/2014, 29013 (21/1/2025 tarihli 32789 sayılı değişikliğe kadar birleştirilmiş metin), Madde 109, Ek-18: bkz. 5. bölüm kaynakları; PCC’deki zarf Şekil E.18.3’ten okunmuştur.</span><span lang="en"><i>Elektrik Şebeke Yönetmeliği</i>, Resmî Gazete 28/5/2014, No. 29013 (consolidated text up to amendment No. 32789 of 21/1/2025), Madde 109, Ek-18: see the sources of chapter 5; the envelope at the PCC was read from Figure E.18.3.</span></li>
+    <li><span lang="tr">T. Ackermann (ed.), <i>Wind Power in Power Systems</i>, Wiley, 2005.</span><span lang="en">T. Ackermann (ed.), <i>Wind Power in Power Systems</i>, Wiley, 2005.</span></li>
+    <li><span lang="tr">P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill, 1994.</span><span lang="en">P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill, 1994.</span></li>
+  </ol>
+</div>
+
+<div class="col">
+  <nav data-pager></nav>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="../../lib/page.js"></script>
+</body>
+</html>

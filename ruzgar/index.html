@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalıcı mıknatıslı rüzgâr santrali — Faruk Sami Bilgin</title>
+<meta name="description" content="Kalıcı mıknatıslı senkron generatörler, reaktif güç kompanzasyonu ve kontrolü, kalıcı mıknatıslı rüzgâr santrali: etkileşimli tasarım dosyası ve seminer sunumu.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M16 16 L16 5 M16 16 L25.5 21.5 M16 16 L6.5 21.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23da291c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="lib/style.css">
+</head>
+<body data-page="home">
+<article>
+<header class="head col">
+  <div class="kicker"><span lang="tr">Tasarım dosyası ve seminer · Aralık 2026</span><span lang="en">Design dossier and seminar · December 2026</span></div>
+  <h1><span lang="tr">Kalıcı mıknatıslı rüzgâr santrali</span><span lang="en">A permanent-magnet wind power plant</span></h1>
+  <p class="dek" lang="tr">Kalıcı mıknatıslı senkron generatörler, reaktif güç kompanzasyonu ve reaktif güç kontrolü — rüzgârdan şebekeye kadar uçtan uca bir tasarım. İki türbin, iki generatör, dönüştürücü, kompanzasyon cihazları ve santral; her biri tarayıcıda hesaplanıyor ve 3B olarak parça parça sökülebiliyor.</p>
+  <p class="dek" lang="en">Permanent-magnet synchronous generators, reactive-power compensation and reactive-power control — an end-to-end design from the wind to the grid. Two turbines, two generators, the converter, the compensation devices and the plant; each computed in your browser and taken apart in 3-D, piece by piece.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span lang="tr">16 Aralık 2026 semineri için</span><span lang="en">for the seminar of 16 December 2026</span></div>
+</header>
+<div class="col">
+  <ol class="chapters">
+    <li><a href="tasarim/"><span class="num">A</span><span class="tt"><span lang="tr">Tasarım dosyası</span><span lang="en">Design dossier</span></span><span class="ds"><span lang="tr">Sekiz bölüm: rüzgâr kaynağı, aerodinamik, türbinler, KMSG, güç elektroniği ve kontrol, reaktif güç, santral, sonuç. Tam türetmeler, 14 simülasyon, 10 sökme modeli, kodlar.</span><span lang="en">Eight chapters: wind resource, aerodynamics, turbines, PMSG, power electronics and control, reactive power, plant, conclusions. Full derivations, 14 simulations, 10 teardown models, the code.</span></span></a></li>
+    <li><a href="sunum/"><span class="num">B</span><span class="tt"><span lang="tr">Sunum</span><span lang="en">Slides</span></span><span class="ds"><span lang="tr">30–40 dakikalık seminer: aynı modeller ve simülasyonlar, slayt başına bir fikir. ← → ile gezin, F tam ekran, N sunucu notları, P sunucu penceresi.</span><span lang="en">A 30–40 minute seminar: the same models and simulations, one idea per slide. ← → to move, F full screen, N speaker notes, P presenter window.</span></span></a></li>
+  </ol>
+  <h2><span lang="tr">Sökülebilen cihazlar</span><span lang="en">The devices you can take apart</span></h2>
+  <table class="t">
+    <tr><th>#</th><th><span lang="tr">Cihaz</span><span lang="en">Device</span></th><th><span lang="tr">Bölüm</span><span lang="en">Chapter</span></th></tr>
+    <tr><td>T1</td><td><span lang="tr">3 MW yatay eksenli türbin</span><span lang="en">3 MW horizontal-axis turbine</span></td><td><a href="tasarim/turbin/">2</a></td></tr>
+    <tr><td>T2</td><td><span lang="tr">50 kW dikey eksenli (H-Darrieus) türbin</span><span lang="en">50 kW vertical-axis (H-Darrieus) turbine</span></td><td><a href="tasarim/turbin/">2</a></td></tr>
+    <tr><td>T3</td><td><span lang="tr">Kanat</span><span lang="en">Blade</span></td><td><a href="tasarim/turbin/">2</a></td></tr>
+    <tr><td>T4</td><td><span lang="tr">Radyal akılı doğrudan sürüşlü KMSG</span><span lang="en">Radial-flux direct-drive PMSG</span></td><td><a href="tasarim/generator/">3</a></td></tr>
+    <tr><td>T5</td><td><span lang="tr">Eksenel akılı KMSG</span><span lang="en">Axial-flux PMSG</span></td><td><a href="tasarim/generator/">3</a></td></tr>
+    <tr><td>T6</td><td><span lang="tr">Tam ölçekli sırt sırta dönüştürücü</span><span lang="en">Full-scale back-to-back converter</span></td><td><a href="tasarim/donusturucu/">4</a></td></tr>
+    <tr><td>T7</td><td>STATCOM</td><td><a href="tasarim/reaktif/">5</a></td></tr>
+    <tr><td>T8</td><td><span lang="tr">Kondansatör bankası ve SVC</span><span lang="en">Capacitor bank and SVC</span></td><td><a href="tasarim/reaktif/">5</a></td></tr>
+    <tr><td>T9</td><td><span lang="tr">Güç trafosu</span><span lang="en">Power transformer</span></td><td><a href="tasarim/reaktif/">5</a></td></tr>
+    <tr><td>T10</td><td><span lang="tr">30 MW rüzgâr santrali</span><span lang="en">30 MW wind power plant</span></td><td><a href="tasarim/santral/">6</a></td></tr>
+  </table>
+  <p class="note" lang="tr">Her şekil ve model, yanındaki denklemlerden tarayıcınızda hesaplanır; sabit resim yoktur. Sayılar ya hesaplanmış ya kaynaklıdır ya da "tipik" / "örnek" diye işaretlenmiştir. Modeller genel sınıf temsilleridir; herhangi bir üreticinin ürünü değildir.</p>
+  <p class="note" lang="en">Every figure and model is computed in your browser from the equations beside it; there are no static pictures. Numbers are computed, cited, or marked "typical" / "example". The models represent generic classes of equipment, not any maker's product.</p>
+</div>
+</article>
+<footer><div class="in">
+  <p lang="tr">Faruk Sami Bilgin — kalıcı mıknatıslı rüzgâr santrali tasarım dosyası. Her şekil ve model tarayıcınızda yanındaki denklemlerden hesaplanır. "Tipik" ya da "örnek" diye işaretlenen değerler ölçüm değildir.</p>
+  <p lang="en">Faruk Sami Bilgin — design dossier of a permanent-magnet wind power plant. Every figure and model is computed in your browser from the equations beside it. Values marked "typical" or "example" are not measurements.</p>
+</div></footer>
+<script type="module" src="lib/page.js"></script>
+</body>
+</html>
