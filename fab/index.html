@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making a qubit, layer by layer — Faruk Sami Bilgin</title>
+<meta name="description" content="An interactive three-dimensional clean room: sputtering, film growth atom by atom, spin coating, lithography, CVD, PECVD, ALD and the two-angle evaporation of a Josephson junction, animated step by step.">
+<meta property="og:title" content="Making a qubit, layer by layer">
+<meta property="og:description" content="Gases in, atoms stick, layers grow: the processes that turn a silicon wafer into a superconducting qubit, simulated in 3D.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg fill='%23f2f2f0'%3E%3Ccircle cx='9' cy='11' r='1.8'/%3E%3Ccircle cx='16' cy='11' r='1.8'/%3E%3Ccircle cx='23' cy='11' r='1.8'/%3E%3Ccircle cx='12.5' cy='17' r='1.8'/%3E%3Ccircle cx='19.5' cy='17' r='1.8'/%3E%3Ccircle cx='9' cy='23' r='1.8'/%3E%3Ccircle cx='16' cy='23' r='1.8'/%3E%3Ccircle cx='23' cy='23' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --sans:"Archivo",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Archivo",Georgia,"Times New Roman",serif;
+  --mono:"Archivo",ui-monospace,Consolas,Menlo,monospace;
+  --bg:#f4f4f1;--fg:#121212;--muted:#5c5c57;--faint:#93938d;--line:#dbdbd5;--line2:#c4c4bd;--accent:#da291c;
+  --ink:#0a0a0a;--dfg:#ecebe6;--dmu:#a6a59e;--dfa:#6c6b66;--dline:#262624;--gold:#e2b65c;
+  --bar:52px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 19px/1.65 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.top{position:fixed;inset:0 0 auto 0;z-index:20;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 40px;font:500 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f2f2f0;background:#0a0a0a;border-bottom:1px solid #262626}
+.top a{text-decoration:none}
+
+.col{max-width:728px;margin:0 auto;padding:0 24px}
+.head{padding-top:148px;padding-bottom:20px}
+.kicker{font:500 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(40px,8.2vw,64px)/1.02 var(--sans);letter-spacing:-.035em;margin:22px 0 22px}
+.dek{font-size:21px;line-height:1.5;color:var(--muted);margin:0 0 26px}
+.by{font:400 15px var(--sans);color:var(--muted);padding-bottom:30px;border-bottom:1px solid var(--line)}
+.by b{font-weight:500;color:var(--fg)}
+article p{margin:0 0 1.05em}
+.intro{padding-top:28px;padding-bottom:40px}
+.hint{font:400 15px/1.55 var(--sans);color:var(--muted)}
+.hint kbd{font:500 12.5px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--fg)}
+
+/* the teardown: a tall scroll track with a sticky, full-viewport stage */
+.tear{position:relative;background:var(--ink)}
+.stage{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));overflow:hidden;color:var(--dfg);
+  background:radial-gradient(110% 85% at 40% 42%,#151514 0%,#0d0d0c 55%,#0a0a0a 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none}
+.stage canvas:active{cursor:grabbing}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ov text{font:400 12.5px var(--sans);fill:#e9e8e2}
+.ov .m{font-family:var(--mono);font-size:12px}
+.ov .g{fill:var(--gold)}
+.ov .b{font-weight:500;fill:#fbfaf6}
+.ov .t{font:500 12.5px var(--mono);fill:var(--gold)}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;font:400 15px var(--sans);color:var(--dmu);text-align:center}
+
+.scale{position:absolute;left:22px;top:18px;font:500 12px var(--mono);color:#dcdad3;pointer-events:none;letter-spacing:.02em}
+.scale .sb{display:block;height:7px;border:1.5px solid #dcdad3;border-top:0;margin-top:5px;width:80px;transition:width .12s linear}
+.scale .sl{font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dfa);display:block;margin-bottom:3px}
+
+.steps{position:absolute;top:14px;right:14px;bottom:76px;width:262px;display:flex;flex-direction:column;pointer-events:none}
+.steps .sh{font:500 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dfa);padding:6px 10px 6px;pointer-events:auto}
+.stoggle{display:none}
+.steps ol{list-style:none;margin:0;padding:4px;overflow:auto;pointer-events:auto;background:rgba(12,12,11,.62);border:1px solid var(--dline);border-radius:10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);scrollbar-width:thin;scrollbar-color:#333 transparent}
+.sbtn{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:6px;color:var(--dmu);font:400 13px/1.3 var(--sans);padding:5.5px 9px;cursor:pointer}
+.sbtn .n{font:500 11px var(--mono);color:var(--dfa);min-width:1.7em}
+.sbtn:hover{color:#f5f4ef;background:rgba(255,255,255,.04)}
+.sbtn.done{color:#cfcdc6}
+.sbtn[aria-current=step]{background:rgba(226,182,92,.14);color:#fbfaf6}
+.sbtn[aria-current=step] .n{color:var(--gold)}
+.sbtn:focus-visible,.dbtn:focus-visible,.stoggle:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+
+.cap{position:absolute;left:18px;bottom:76px;width:min(410px,calc(100% - 320px));background:rgba(12,12,11,.74);border:1px solid var(--dline);border-radius:10px;padding:14px 17px 15px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cap .ck{font:500 11px/1.3 var(--mono);letter-spacing:.05em;color:var(--gold)}
+.cap .ck span{color:var(--dfa)}
+.cap h2{font:600 19px/1.22 var(--sans);letter-spacing:-.012em;margin:5px 0 6px;color:#fbfaf6}
+.cap p{font:400 14.2px/1.52 var(--sans);color:#cbc9c2;margin:0}
+
+.ctl{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:12px;padding:0 18px;background:linear-gradient(to top,rgba(10,10,10,.96),rgba(10,10,10,.78));border-top:1px solid #1d1d1b}
+.ctl .lab{font:500 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dmu);white-space:nowrap}
+.ctl input[type=range]{flex:1;min-width:60px;accent-color:var(--gold);height:22px;margin:0}
+.ctl input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ctl .pos{font:500 12px var(--mono);color:var(--gold);min-width:4.6em;text-align:right}
+.dbtn{font:500 13px/1 var(--sans);color:#ecebe6;background:transparent;border:1px solid #3a3a37;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.dbtn:hover{border-color:#8d8b84}
+.dbtn:disabled{opacity:.35;cursor:default;border-color:#3a3a37}
+.dbtn .i{font-family:var(--mono)}
+
+.after{padding-top:56px}
+.further{margin-top:48px;border-top:1px solid var(--line2);padding-top:22px}
+.further h3{font:500 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.further ul{list-style:none;margin:0;padding:0}
+.further li{padding:11px 0;border-bottom:1px solid var(--line);font:400 15.5px/1.5 var(--sans);color:var(--muted)}
+.further li a{color:var(--fg);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line2)}
+.further li a:hover{border-color:var(--accent)}
+
+footer{margin-top:90px;background:#0a0a0a;color:#9b9b96;font:400 14.5px/1.6 var(--sans);padding:60px 0 90px;border-top:1px solid #262626}
+footer .in{max-width:1028px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1fr auto;gap:24px 48px}
+footer p{margin:0 0 8px;max-width:42em}
+footer a{color:#f2f2f0;text-decoration-color:#3a3a38}
+footer .r{text-align:right}
+
+@media (max-width:980px){
+  .steps{width:224px}
+  .cap{width:min(380px,calc(100% - 272px))}
+}
+@media (max-width:720px){
+  .top{padding:0 16px;letter-spacing:.1em}
+  .top .long{display:none}
+  body{font-size:18px}
+  .col{padding-left:16px;padding-right:16px}
+  .head{padding-top:110px}
+  .dek{font-size:19px}
+  .scale{left:14px;top:58px}
+  .steps{left:10px;right:10px;top:10px;bottom:auto;width:auto;max-height:calc(100% - 90px)}
+  .steps .sh{display:none}
+  .stoggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;pointer-events:auto;font:500 13px/1.2 var(--sans);color:#f3f2ed;background:rgba(12,12,11,.8);border:1px solid var(--dline);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .stoggle .n{font:500 11.5px var(--mono);color:var(--gold);margin-right:8px}
+  .stoggle .chev{font:500 12px var(--mono);color:var(--dmu)}
+  .steps ol{display:none;margin-top:6px;max-height:min(58vh,440px);background:rgba(12,12,11,.92)}
+  .steps.open ol{display:block}
+  .cap{left:8px;right:8px;bottom:60px;width:auto;padding:8px 11px 9px}
+  .cap .ck{font-size:10.5px}
+  .cap h2{font-size:15px;margin:2px 0 3px}
+  .cap p{font-size:12.5px;line-height:1.42}
+  .ov text{font-size:11px}
+  .ov .m,.ov .t{font-size:10.5px}
+  .ctl{height:56px;gap:7px;padding:0 10px}
+  .ctl .lab,.ctl .pos{display:none}
+  .dbtn{padding:8px 11px}
+  .dbtn .w{display:none}
+  footer .in{grid-template-columns:1fr}
+  footer .r{text-align:left}
+}
+
+/* ---- Typography system (Archivo, Ferrari-like restraint) ---- */
+:root{--rosso:#da291c}
+.light,.dark,:root{--accent:#da291c}
+body{font-family:"Archivo",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-stretch:100%;font-weight:400;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.003em}
+h1{font-weight:300!important;font-stretch:112%!important;letter-spacing:-.025em!important}
+h2{font-weight:350!important;font-stretch:108%!important;letter-spacing:-.018em!important}
+h3{font-weight:500!important;font-stretch:104%!important;letter-spacing:-.005em!important}
+.label,.top,.cbar,nav,summary,.eyebrow,.kicker{font-stretch:125%!important;letter-spacing:.2em!important}
+.label{font-size:11px!important;font-weight:500!important}
+.top,.cbar{font-size:11px!important;font-weight:500!important}
+.chead .n,.num,.contents .num{font-weight:200!important;font-stretch:100%!important}
+output,dd,.mono,code,kbd{font-family:"Archivo",sans-serif!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+figcaption,.links,.row p,.ctl label{font-stretch:100%}
+.prose p,article p{font-weight:400}
+.top a,.top span{white-space:nowrap}
+@media (max-width:900px){.top span a:not(:last-child){display:none}}
+
+/* fab: a black cut between stations, and the play button */
+.cut{position:absolute;inset:0;background:#0a0a0a;opacity:0;pointer-events:none}
+.dbtn[aria-pressed=true]{border-color:var(--gold);color:#fbfaf6}
+</style>
+</head>
+<body>
+
+<div class="top"><a href="../">Faruk Sami Bilgin</a><a href="../#contents">Notes<span class="long"> on quantum devices</span></a></div>
+
+<article>
+<header class="head col">
+  <div class="kicker">A clean room in 3D · Notes on quantum devices</div>
+  <h1>Making a qubit, layer by layer</h1>
+  <p class="dek">A superconducting qubit is a few thin films on a slice of silicon. Each film is grown from a gas or a vapour, atom by atom, in a machine built for that one job. Here are those machines, opened up and running: argon plasma knocking atoms off a target, resist flung across a spinning wafer, gases taking turns on a surface, and aluminium evaporated twice through a bridge of plastic to make a Josephson junction.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · December 2026</div>
+</header>
+<div class="col intro">
+  <p>The steps follow one chip from a bare wafer to a finished junction, with three detours that compare the ways a film can be grown: from a line-of-sight vapour, from a gas that reacts on the surface, and from a gas whose reaction is split into halves. Watch what the atoms do in each one, because that decides what the film can and cannot cover.</p>
+  <p class="hint">Scroll, drag the slider at the bottom of the figure, use <kbd>←</kbd> <kbd>→</kbd> to step, or press <b>Play</b> to watch it run. Drag the model to turn it.</p>
+</div>
+
+<section class="tear" id="tear" aria-label="Interactive clean-room process for a superconducting qubit">
+  <div class="stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Three-dimensional model of a silicon wafer."></canvas>
+    <div class="cut" id="cut" aria-hidden="true"></div>
+    <svg class="ov" id="ov" aria-hidden="true"></svg>
+    <div class="scale" id="scale" aria-hidden="true"><span class="sl">Scale</span><span id="scaleT">1 cm</span><span class="sb" id="scaleB"></span></div>
+    <nav class="steps" id="steps" aria-label="Process steps">
+      <div class="sh">Process</div>
+      <button class="stoggle" id="stoggle" type="button" aria-expanded="false" aria-controls="slist"><span><span class="n" id="stogN">01</span><span id="stogT">A silicon wafer</span></span><span class="chev" aria-hidden="true">▾</span></button>
+      <ol id="slist"></ol>
+    </nav>
+    <div class="cap" id="cap" aria-live="polite">
+      <div class="ck" id="capK">Step 1 of 18</div>
+      <h2 id="capT">A silicon wafer</h2>
+      <p id="capP"></p>
+    </div>
+    <div class="ctl">
+      <button class="dbtn" id="prev" type="button" aria-label="Previous step"><span class="i" aria-hidden="true">←</span><span class="w"> Previous</span></button>
+      <button class="dbtn" id="play" type="button" aria-pressed="false" aria-label="Play"><span class="i" id="playI" aria-hidden="true">▶</span><span class="w" id="playW"> Play</span></button>
+      <label class="lab" for="master">Process</label>
+      <input type="range" id="master" min="0" max="1" step="0.0005" value="0" aria-label="Process">
+      <output class="pos" id="pos" for="master">1 / 18</output>
+      <button class="dbtn" id="next" type="button" aria-label="Next step"><span class="w">Next </span><span class="i" aria-hidden="true">→</span></button>
+      <button class="dbtn" id="reset" type="button">Reset<span class="w"> view</span></button>
+    </div>
+  </div>
+</section>
+
+<div class="col after">
+  <p>Every film on the chip was chosen for what its machine does well. Niobium is sputtered because it melts at 2477 °C and would be hard to evaporate cleanly; the circuit is etched because a plasma can cut metal faster than any stencil; the junction is evaporated because only a vapour that travels in straight lines can be steered through a bridge. Where the chip needs a film to follow three-dimensional shapes, or a dielectric a few atoms thick, chemistry takes over: CVD, PECVD and ALD grow films from gases that react where they land.</p>
+  <p>The same two ideas run through all of it. What reaches the surface — a beam, a vapour or a gas — sets which surfaces get covered. What happens after an atom lands — how far it wanders, what it reacts with, whether it stops by itself — sets how smooth, dense and clean the film is. A qubit needs both to go right, because its energy leaks into exactly the places where films meet.</p>
+  <section class="further" aria-labelledby="further-h">
+    <h3 id="further-h">Further in my notes</h3>
+    <ul>
+      <li><a href="../teardown/">Taking a quantum computer apart</a> — the finished chip inside its cryostat, from the vacuum can down to the atoms of the barrier.</li>
+      <li><a href="../josephson/">The Josephson junction</a> — what the junction made here does, from phase to the transmon.</li>
+      <li><a href="../cryostat/">The machine around a qubit</a> — the dilution refrigerator, its wiring and the sample box.</li>
+      <li><a href="../">Notes on quantum devices</a> — the contents page.</li>
+    </ul>
+  </section>
+</div>
+</article>
+
+<footer>
+  <div class="in">
+    <div>
+      <p>Faruk Sami Bilgin — independent researcher in quantum devices.</p>
+      <p>Every machine, film and atom on this page is modelled in your browser. Sizes are not to scale between steps: each step is drawn at its own scale, shown by the scale bar, and thin films are drawn thicker than they are. Pressures, rates and temperatures are typical values; every recipe differs. The atoms of the growth and ALD steps are cartoons of the mechanism, not molecular dynamics.</p>
+    </div>
+    <div class="r">
+      <p><a href="../">Notes on quantum devices</a></p>
+      <p><a href="../teardown/">Taking a quantum computer apart</a></p>
+      <p><a href="../josephson/">The Josephson junction</a></p>
+    </div>
+  </div>
+</footer>
+<noscript><p style="text-align:center;font:400 15px sans-serif">This page needs JavaScript and WebGL.</p></noscript>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ====================================================================================
+   The steps. Each owns one window of the master value [0, 1]. Each step belongs to a
+   station (a machine or a zoom level); the view cuts to black between stations.
+   ==================================================================================== */
+const STEPS = [
+  { st: 'wafer', title: 'A silicon wafer', meta: '100 mm across · 525 µm thick · > 10 kΩ·cm',
+    text: 'Every chip starts as a slice of one silicon crystal, polished to a mirror. For qubits the silicon is left almost free of dopants, above ten thousand ohm-centimetres, so that it does not soak up the microwaves that will run across it. The flat on the edge marks the direction of the crystal.' },
+  { st: 'wafer', title: 'Stripping the native oxide', meta: 'dilute HF, about 2 % · one minute',
+    text: 'Left in air, silicon grows about 1.5 nm of amorphous oxide, and that layer is full of the two-level defects that steal energy from a qubit. A dip in dilute hydrofluoric acid dissolves it and leaves the surface capped with hydrogen. The sign that it worked: the wafer comes out dry, because a hydrogen-terminated surface repels water.' },
+  { st: 'sputter', title: 'Into the sputter chamber', meta: 'base pressure ≈ 10⁻⁸ mbar',
+    text: 'The wafer goes in through a load lock, so that the main chamber never sees air, and lands on a platen that can turn. Above it hangs the target, a disc of niobium on a magnetron: magnets behind the disc that trap electrons near its face. A shutter covers the wafer until the target is clean.' },
+  { st: 'sputter', title: 'Sputtering niobium', meta: 'argon ≈ 3 mTorr · DC magnetron · ≈ 0.5 nm/s',
+    text: 'A few hundred volts on the target light an argon plasma in a ring where the magnets hold the electrons. Argon ions hit the niobium and knock atoms out of it: no melting, only momentum. The atoms fly in straight lines to the turning wafer, which goes from dark silicon to bright metal as the film reaches about 150 nm. Niobium superconducts below 9.2 K.' },
+  { st: 'atoms', title: 'How a film grows, atom by atom', meta: 'one atom ≈ 0.3 nm · the first two layers',
+    text: 'Seen up close, the film is not poured on, it is built. An atom lands and wanders across the surface until it meets another; two or three together are a nucleus. Nuclei that reach a critical size stop dissolving and grow into islands, the islands spread and merge, and a few atoms start the next layer before the first is done. How far each atom wanders, set by temperature and rate, decides whether the film comes out smooth or grainy.' },
+  { st: 'spin', title: 'Spin coating', meta: 'photoresist · ≈ 4000 rpm · ≈ 1 µm',
+    text: 'To cut a circuit into the film we first need a stencil. A few millilitres of photoresist, a light-sensitive polymer in solvent, land on the centre; then the chuck spins the wafer at a few thousand revolutions per minute. Almost all of the liquid flies off the edge. What stays thins until the solvent is gone, at a thickness that falls as one over the square root of the spin speed.' },
+  { st: 'die', title: 'Exposure', meta: 'UV, 365 nm · through a chrome mask · one die, ≈ 1.2 mm',
+    text: 'A quartz plate carrying the circuit in chrome is brought over the wafer and flooded with ultraviolet light. Where light gets through, it breaks bonds in the resist and makes it soluble; under the chrome the resist is untouched. Nothing has moved yet: the image is latent. From here on we watch one die, with the layers drawn far thicker than they are.' },
+  { st: 'die', title: 'Develop, then etch', meta: 'developer bath · SF₆ plasma etch',
+    text: 'A developer washes the exposed resist away, leaving resist only where the circuit should be. In a plasma etcher, fluorine radicals turn the uncovered niobium into a volatile gas that is pumped out; the resist shields the metal beneath it.' },
+  { st: 'die', title: 'The circuit', meta: 'niobium on silicon',
+    text: 'A solvent strips the last of the resist and the circuit is left in niobium on bare silicon: the two capacitor pads of the qubit, a quarter-wave resonator to read it out, the feedline that carries the readout signal and a line to drive it. One piece is missing, in the gap between the pads: the junction, which is smaller than anything this light can draw.' },
+  { st: 'trench', title: 'Why some films come out better with CVD', meta: 'trench 1 µm wide, 3 µm deep · same amount deposited',
+    text: 'Not every surface is flat. Here the same amount of film goes into a trench in two ways. Sputtered or evaporated atoms arrive in straight lines, so the rim thickens, overhangs and shades the walls and the floor (left). In CVD and ALD the film grows from a gas that reaches every surface and reacts there, so walls and floor get the same coat as the top (right). For a flat metal film, line of sight is enough; for three-dimensional shapes, chemistry wins.' },
+  { st: 'pecvd', title: 'PECVD: a plasma instead of heat', meta: '13.56 MHz · SiH₄ + NH₃ · ≈ 300 °C',
+    text: 'Plain CVD needs heat, often 700 °C or more, to break its gases apart. Here a plasma does it: radio-frequency power between two plates heats the electrons and not the gas, and the electrons crack silane and ammonia into radicals that build silicon nitride at a few hundred degrees. The film changes colour as it thickens, by interference. The price: it is amorphous and holds hydrogen, so it is kept away from where a qubit’s fields are strong.' },
+  { st: 'ald', title: 'ALD: one layer at a time', meta: 'TMA and H₂O, in turns · ≈ 1.1 Å per cycle',
+    text: 'Atomic layer deposition splits the reaction into halves. Trimethylaluminium is let in; each molecule bonds to a hydroxyl group on the surface and gives off methane, and once every site is taken the rest have nowhere to go. Argon sweeps them out. Water then turns the remaining methyl groups into fresh hydroxyls, and the surface is ready again. Each cycle adds the same sliver of aluminium oxide, so thickness is set by counting cycles.' },
+  { st: 'jj', title: 'A bridge of resist', meta: 'MMA under PMMA · electron-beam lithography',
+    text: 'The junction is made in one go, through a stencil with a trick built in. Two resists are spun on, the lower one more sensitive. An electron beam writes two slots end to end with a thin bar between them; the developer clears the slots and eats further into the lower resist, so the bar is left hanging as a bridge about 250 nm wide.' },
+  { st: 'evap', title: 'The electron-beam evaporator', meta: '≈ 10⁻⁷ mbar · aluminium · tilting stage',
+    text: 'An electron beam, bent through 270° by a magnet, melts aluminium in a water-cooled copper hearth. In high vacuum the vapour travels in straight lines to the wafer, which hangs face down on a stage that can tilt. A quartz crystal beside the wafer weighs the film as it grows, to a fraction of a nanometre.' },
+  { st: 'jj', title: 'First aluminium, tilted one way', meta: '+20° · ≈ 30 nm',
+    text: 'With the stage tilted, aluminium coming through each slot lands shifted sideways, partly under the bridge. The strip under the left slot will be the bottom electrode. Aluminium also lands on top of the resist; it will leave with it.' },
+  { st: 'jj', title: 'Growing the barrier', meta: 'pure O₂ · 1–100 mbar · minutes',
+    text: 'Without breaking vacuum, oxygen is let into the chamber. The aluminium surface oxidises and stops by itself after one or two nanometres of AlOx. The product of pressure and time sets how thick the barrier gets, and through it the junction’s resistance and critical current.' },
+  { st: 'jj', title: 'Second aluminium, the other way', meta: '−20° · ≈ 60 nm',
+    text: 'The stage tilts the other way and a thicker layer goes down. Its image is shifted the opposite way, so under the bridge it lands on the oxidised end of the first strip. That overlap, a patch a couple of hundred nanometres across, is the Josephson junction: aluminium, a few atoms of oxide, aluminium.' },
+  { st: 'jj', title: 'Lift-off: the junction', meta: 'hot solvent, ≈ 80 °C',
+    text: 'Solvent dissolves the resist and everything on top of it floats away. Two aluminium strips are left, overlapping under where the bridge was. The second film also lies on the first in a long stretch on each side, but there both films belong to the same lead, so those overlaps do nothing. Connected between the capacitor pads, this one overlap turns the circuit into a qubit.' }
+];
+const N = STEPS.length;
+const REST = i => i === N - 1 ? 1 : (i + 0.965) / N;     // where a step's motion has finished
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const TAU = Math.PI * 2, D2R = Math.PI / 180;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const frac = x => x - Math.floor(x);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V3(0, 1, 0);
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- geometry helpers (shared with the teardown) ---------- */
+function prep(g) {
+  if (g.index) { const n = g.toNonIndexed(); g.dispose(); g = n; }
+  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  g.morphAttributes = {}; return g;
+}
+class Bucket {           // collects geometry per material and merges it into one mesh per material
+  constructor() { this.m = new Map(); }
+  add(mat, g) { g = prep(g); if (!this.m.has(mat)) this.m.set(mat, []); this.m.get(mat).push(g); return this; }
+  build(parent, { cast = true, recv = true } = {}) {
+    const out = [];
+    for (const [mat, list] of this.m) {
+      const g = mergeGeometries(list); g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, mat); mesh.castShadow = cast; mesh.receiveShadow = recv; parent.add(mesh); out.push(mesh);
+      for (const x of list) x.dispose();
+    }
+    this.m.clear(); return out;
+  }
+}
+const merge = list => mergeGeometries(list.map(prep));
+const cylY = (r, y0, y1, x = 0, z = 0, seg = 24) => new THREE.CylinderGeometry(r, r, Math.abs(y1 - y0), seg).translate(x, (y0 + y1) / 2, z);
+const boxG = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const boxXZ = (x0, x1, z0, z1, y0, y1) => boxG(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+const rbox = (w, h, d, r, x = 0, y = 0, z = 0) => new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y, z);
+const tube = (curve, r, n = 32, rs = 8) => new THREE.TubeGeometry(curve, n, r, rs, false);
+const cr = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+function cylAx(r, A, B, seg = 16) {
+  const d = B.clone().sub(A), L = d.length(), g = new THREE.CylinderGeometry(r, r, L, seg).translate(0, L / 2, 0);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())); return g.translate(A.x, A.y, A.z);
+}
+function lathePts(prof) {
+  const pts = [];
+  prof.forEach((p, i) => { const v = new THREE.Vector2(Math.max(0, p[0]), p[1]); pts.push(v); if (i > 0 && !p[2]) pts.push(v.clone()); });
+  pts.push(new THREE.Vector2(Math.max(0, prof[0][0]), prof[0][1]));
+  return pts;
+}
+function capGeo(prof, phi, sign) {
+  const contour = prof.map(p => new THREE.Vector2(p[0], p[1]));
+  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  const s = Math.sin(phi), c = Math.cos(phi), n = V3(sign * c, 0, -sign * s);
+  const P = i => V3(prof[i][0] * s, prof[i][1], prof[i][0] * c);
+  const pos = [], nor = [], u = V3(0, 0, 0), v = V3(0, 0, 0);
+  for (const [a, b, d] of tris) {
+    const A = P(a); let B = P(b), D = P(d);
+    u.subVectors(B, A); v.subVectors(D, A); if (u.cross(v).dot(n) < 0) [B, D] = [D, B];
+    for (const q of [A, B, D]) { pos.push(q.x, q.y, q.z); nor.push(n.x, n.y, n.z); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
+function shell(prof, seg = 96, phiStart = 0, phiLen = TAU) {
+  const parts = [prep(new THREE.LatheGeometry(lathePts(prof), seg, phiStart, phiLen))];
+  if (phiLen < TAU - 1e-6) parts.push(capGeo(prof, phiStart, -1), capGeo(prof, phiStart + phiLen, 1));
+  return mergeGeometries(parts);
+}
+const vol = (r, y0, y1) => [[r, (y0 + y1) / 2], [r, y1], [0, y1], [0, y0], [r, y0]];
+const ring = (r0, r1, y0, y1) => [[r1, (y0 + y1) / 2], [r1, y1], [r0, y1], [r0, y0], [r1, y0]];
+function extrudeY(shape, h, cs = 12) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: cs });
+  g.rotateX(-Math.PI / 2); return g;
+}
+function waferShape(R, flat) {           // a disc with its primary flat at local +z
+  const s = new THREE.Shape(), a = Math.acos(flat / R), a0 = -Math.PI / 2 + a, a1 = 3 * Math.PI / 2 - a;
+  s.moveTo(R * Math.cos(a0), R * Math.sin(a0)); s.absarc(0, 0, R, a0, a1, false); s.lineTo(R * Math.cos(a0), R * Math.sin(a0)); return s;
+}
+const waferGeo = (R, t, y0 = 0) => extrudeY(waferShape(R, R * 0.946), t, 48).translate(0, y0, 0);
+const dirAz = az => V3(Math.sin(az), 0, Math.cos(az));
+
+let glowTex = null;
+function glowTexture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,255,255,0.7)'); g.addColorStop(0.6, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace; return glowTex;
+}
+let discTex = null;
+function discTexture() {                 // a flat disc that fades only near its rim: a slab of plasma seen from inside
+  if (discTex) return discTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.7, 'rgba(255,255,255,0.7)'); g.addColorStop(0.92, 'rgba(255,255,255,0.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  discTex = new THREE.CanvasTexture(c); return discTex;
+}
+function glow(color, scale, opacity = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+  s.scale.setScalar(scale); s.renderOrder = 5; return s;
+}
+/* a dark studio for reflections: a warm gradient dome with a few soft boxes */
+function studioEnv() {
+  const s = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 24), pos = geo.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 50;
+    if (y > 0) col.push(lerp(0.2, 0.62, y), lerp(0.16, 0.55, y), lerp(0.11, 0.45, y));
+    else col.push(lerp(0.2, 0.1, -y), lerp(0.16, 0.07, -y), lerp(0.11, 0.045, -y));
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const panel = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  panel(44, 16, 0, 40, 16, 0xfff0d8, 3.0);
+  panel(9, 46, -42, 4, 12, 0xffe0b0, 2.6);
+  panel(9, 46, 40, 2, -18, 0xffd49a, 2.2);
+  panel(9, 46, 30, 0, 34, 0xfff4e6, 1.6);
+  panel(36, 9, 0, -32, 28, 0xffb45e, 1.5);
+  panel(22, 22, 8, 12, -45, 0xc9dcff, 1.1);
+  return s;
+}
+function makeMats() {
+  const S = (color, metalness, roughness, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra });
+  const T = (color, opacity, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.22, transparent: true, opacity, depthWrite: false, ...extra });
+  const A = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  return {
+    steel: S(0xc2c6cc, 1, 0.27, { envMapIntensity: 1.25 }), steelR: S(0xa8acb2, 0.95, 0.42, { envMapIntensity: 1.1 }),
+    copper: S(0xc47e45, 1, 0.3, { envMapIntensity: 1.8 }), gold: S(0xe0b257, 1, 0.24, { envMapIntensity: 2.0 }),
+    dark: S(0x232428, 0.5, 0.4), black: S(0x101012, 0.3, 0.6), ptfe: S(0xf1efe8, 0, 0.55),
+    siW: S(0x2f343e, 0.55, 0.12, { envMapIntensity: 1.6 }),
+    nb: S(0xb7bac0, 1, 0.22, { envMapIntensity: 1.35 }), nbT: S(0x9a9ea6, 0.9, 0.48),
+    al: S(0xd3d6db, 0.92, 0.24, { envMapIntensity: 1.15 }),
+    ox: S(0xe3a843, 0.05, 0.45, { emissive: 0x5a3200, emissiveIntensity: 0.7 }),
+    nox: T(0x8fb0ff, 0.4),
+    resist: T(0xe08a2c, 0.9, { depthWrite: true }), drop: S(0xd9822b, 0, 0.18),
+    mma: T(0xd4843a, 0.86, { depthWrite: true }), pmma: T(0xf0c070, 0.9, { depthWrite: true }),
+    hf: T(0x9fd8ff, 0.2, { roughness: 0.05 }), glass: T(0xd6ecff, 0.16, { roughness: 0.04 }),
+    chrome: S(0x2b2c30, 1, 0.18, { envMapIntensity: 1.4, side: THREE.DoubleSide }),
+    sin: S(0x5560c4, 0.15, 0.2, { envMapIntensity: 1.2 }), dep: S(0xa8b3cc, 0.65, 0.3, { envMapIntensity: 1.2 }),
+    plasma: A(0xb07cff, 0.6), plasmaP: A(0xff86e0, 0.14), uv: A(0x8a6bff, 0.12), etch: A(0xa9b7ff, 0.1), beam: A(0x8fe3ff, 0.95),
+    melt: new THREE.MeshBasicMaterial({ color: 0xffe2b0 }),
+    atomSub: S(0x5f6b7d, 0.3, 0.45), atomW: S(0xffffff, 0.8, 0.32, { envMapIntensity: 1.2 }),
+    aAl: S(0xa898e6, 0.2, 0.4), aO: S(0xd8473d, 0.05, 0.42), aC: S(0x3d3f45, 0.1, 0.5), aH: S(0xf2f2ee, 0, 0.5),
+    pAtom: new THREE.MeshBasicMaterial({ color: 0xeef2ff }), pIon: new THREE.MeshBasicMaterial({ color: 0xc9a4ff }),
+    pRad: new THREE.MeshBasicMaterial({ color: 0xffc8f2 }), pGas: new THREE.MeshBasicMaterial({ color: 0x8ff0d0 }),
+    pO2: new THREE.MeshBasicMaterial({ color: 0xff6a5c })
+  };
+}
+function fade(mat, o, base = 1) {        // fade a material, switching transparency only when needed
+  const tr = o < 0.999 || base < 0.999;
+  if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
+  mat.opacity = o * base;
+}
+const mk = (geo, mat, parent, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; };
+
+/* instanced pools: refilled whenever a station animates */
+const _d = new THREE.Object3D(), _c = new THREE.Color();
+class Pool {
+  constructor(parent, geo, mat, n, colored = false) {
+    this.m = new THREE.InstancedMesh(geo, mat, n); this.m.frustumCulled = false; this.m.castShadow = false; this.m.receiveShadow = false; this.n = n; this.i = 0;
+    if (colored) for (let i = 0; i < n; i++) this.m.setColorAt(i, _c.set(0xffffff));
+    parent.add(this.m); this.m.count = 0;
+  }
+  begin() { this.i = 0; }
+  put(x, y, z, s = 1, color) {
+    if (this.i >= this.n || s <= 1e-4) return;
+    _d.position.set(x, y, z); _d.rotation.set(0, 0, 0); _d.scale.setScalar(s); _d.updateMatrix();
+    this.m.setMatrixAt(this.i, _d.matrix); if (color !== undefined && this.m.instanceColor) this.m.setColorAt(this.i, color); this.i++;
+  }
+  end() { this.m.count = this.i; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true; }
+}
+const SPH = (r, w = 10, h = 7) => new THREE.SphereGeometry(r, w, h);
+
+/* a vacuum chamber cut open towards the viewer */
+function chamber(M, R, H, cutAz, cutW = 140 * D2R) {
+  const g = new THREE.Group(), p0 = cutAz + cutW / 2, pl = TAU - cutW;
+  const wall = [[R + 0.6, H / 2], [R + 0.6, H - 1.2], [R + 2, H - 1.2], [R + 2, H], [R, H], [R, 0], [R + 2, 0], [R + 2, 1.2], [R + 0.6, 1.2]];
+  mk(shell(wall, 96, p0, pl), M.steel, g);
+  mk(shell(vol(R + 2, -1.5, 0), 96), M.steelR, g);
+  mk(shell(vol(R + 2, H, H + 1.4), 96, p0, pl), M.steelR, g);
+  return g;
+}
+function pumpStack(B, M, R, az, y) {      // a pumping port with a turbo pump on it
+  const d = dirAz(az), P = r => V3(d.x * r, y, d.z * r);
+  B.add(M.steel, cylAx(4.2, P(R - 0.5), P(R + 5), 32));
+  B.add(M.steelR, cylAx(5.6, P(R + 4.6), P(R + 5.8), 32));
+  B.add(M.dark, cylAx(5.4, P(R + 5.8), P(R + 15), 32));
+  for (let k = 0; k < 4; k++) B.add(M.steelR, cylAx(5.7, P(R + 7.5 + k * 2), P(R + 7.9 + k * 2), 32));
+  return P;
+}
+
+/* ====================================================================================
+   Stations. Each returns { g, unit (cm per unit), apply(s), animate(t, dt) -> wants frames,
+   labels, keys }. s is the global step coordinate: step k runs from s = k to s = k + 1.
+   ==================================================================================== */
+const P_ = (s, k) => clamp(s - k, 0, 1);
+const FX = (x, y, z) => () => V3(x, y, z);
+function station(unit) {
+  const S = { g: new THREE.Group(), unit, labels: [], keys: [], apply() {}, animate() { return false; } };
+  S.lab = (t, at, d, k0, k1, cls = '') => S.labels.push({ t, at, d, k0, k1, cls });
+  S.ck = (k, u, t, h, az, pol, w) => S.keys.push({ M: (k + u) / N, t, h, w, az, pol });
+  return S;
+}
+
+/* ---------- 1–2: the wafer and the HF bath (millimetres) ---------- */
+function buildWafer(M) {
+  const S = station(0.1), g = S.g, R = 50, T = 0.525;
+  const wafer = new THREE.Group(); g.add(wafer);
+  mk(waferGeo(R, T), M.siW, wafer);
+  const nox = M.nox.clone(), noxM = mk(waferGeo(R - 0.05, 0.06, T + 0.004), nox, wafer, false);
+  // PTFE bath, cut open at the front
+  const yb = -195, X = 140, Z = 32, Ht = 128, w = 4, B = new Bucket();
+  B.add(M.ptfe, rbox(X + 2 * w, w, Z + 2 * w, 1, 0, yb - w / 2, 0));
+  B.add(M.ptfe, rbox(w, Ht + w, Z + 2 * w, 1, -X / 2 - w / 2, yb + Ht / 2 - w / 2, 0));
+  B.add(M.ptfe, rbox(w, Ht + w, Z + 2 * w, 1, X / 2 + w / 2, yb + Ht / 2 - w / 2, 0));
+  B.add(M.ptfe, rbox(X, Ht, w, 1, 0, yb + Ht / 2, -Z / 2 - w / 2));
+  B.add(M.ptfe, rbox(X + 2 * w, 3, 3, 1, 0, yb - w / 2, Z / 2 + w / 2 - 1.5));
+  const tank = new THREE.Group(); g.add(tank);
+  B.build(tank);
+  mk(boxG(X - 0.4, 105, Z - 0.4, 0, yb + 52.5, 0), M.hf, tank, false);
+  const yTop = -12, yIn = yb + 54;
+  S.apply = s => {
+    const p = P_(s, 1), a = sstep(0, 0.22, p);
+    tank.visible = s >= 1; tank.position.y = -260 * (1 - ease(sstep(0, 0.24, p)));
+    const dn = sstep(0.24, 0.44, p), up = sstep(0.72, 0.92, p);
+    wafer.rotation.x = a * Math.PI / 2;
+    wafer.position.y = lerp(0, yTop, a) + (yIn - yTop) * (dn - up);
+    const o = 1 - sstep(0.47, 0.68, p); fade(nox, o, 0.4); noxM.visible = o > 0.01;
+  };
+  const WL = (x, y, z) => () => wafer.localToWorld(V3(x, y, z));
+  S.lab('Silicon wafer, 100 mm', WL(-34, T, -18), [-44, -30], -1, 1.05, 'b');
+  S.lab('Primary flat: the crystal direction', WL(0, T / 2, 47.3), [40, 26], 0.12, 1.05);
+  S.lab('Polished face, flat to a few atoms', WL(22, T, 6), [46, -26], 0.18, 1.05);
+  S.lab('Native oxide, ≈ 1.5 nm (tinted)', WL(-18, T, 24), [-44, 30], 0.4, 1.4);
+  S.lab('Dilute HF, about 2 %', FX(-52, yb + 92, 6), [-40, -22], 1.25, 2.0, 'b');
+  S.lab('PTFE bath: HF dissolves glass', FX(X / 2 + 4, yb + 40, 0), [40, 10], 1.2, 2.0);
+  S.lab('Oxide gone, surface Si–H: it comes out dry', WL(26, T, -16), [46, -24], 1.78, 2.0);
+  S.ck(0, 0, FX(0, 0, 0), 118, 0.55, 1.02); S.ck(0, 0.97, FX(0, 0, 0), 104, 0.85, 0.95);
+  S.ck(1, 0.02, FX(0, -70, 0), 240, 0.45, 1.25); S.ck(1, 0.5, FX(0, -110, 0), 230, 0.3, 1.32); S.ck(1, 0.97, FX(0, -95, 0), 245, 0.42, 1.27);
+  return S;
+}
+
+/* ---------- 3–4: the sputter chamber (centimetres) ---------- */
+function buildSputter(M) {
+  const S = station(1), R = 20, H = 28, g = S.g;
+  g.add(chamber(M, R, H, 0.5));
+  const B = new Bucket();
+  B.add(M.dark, cylY(6.5, 25, H + 1.4, 0, 0, 40)); B.add(M.dark, cylY(4.6, H + 1.4, H + 6.5, 0, 0, 32));
+  B.add(M.steelR, cylY(1.6, H + 6.5, H + 8, 0, 0, 16));
+  B.add(M.copper, cylY(6, 24.2, 25, 0, 0, 48)); B.add(M.nbT, cylY(5.5, 23.4, 24.2, 0, 0, 64));
+  B.add(M.steel, shell(ring(6.6, 7.2, 22.6, 25), 64));
+  B.add(M.steelR, cylY(1, 0, 3.5, 0, 0, 16)); B.add(M.dark, cylY(3, -6, -1.5, 0, 0, 24));
+  // load lock towards the left
+  const az = -62 * D2R, d = dirAz(az), P = (r, y) => V3(d.x * r, y, d.z * r);
+  B.add(M.steel, cylAx(3.4, P(R - 0.5, 5.8), P(R + 25, 5.8), 32));
+  for (const r of [R + 0.6, R + 7.6, R + 24.4]) B.add(M.steelR, cylAx(4.6, P(r - 0.6, 5.8), P(r + 0.8, 5.8), 32));
+  B.add(M.dark, rbox(5.5, 11, 9, 0.4).rotateY(az).translate(...P(R + 3.6, 6.8).toArray()));
+  B.add(M.steelR, cylAx(0.7, P(R + 3.6, 12.3), P(R + 3.6, 15.5), 12));
+  const PP = pumpStack(B, M, R, 200 * D2R, 9);
+  // argon inlet
+  const ga = 150 * D2R, gd = dirAz(ga);
+  B.add(M.steel, tube(cr([V3(gd.x * (R + 9), 30, gd.z * (R + 9)), V3(gd.x * (R + 6), 21, gd.z * (R + 6)), V3(gd.x * (R - 1), 21, gd.z * (R - 1)), V3(gd.x * 9, 21, gd.z * 9)]), 0.28));
+  B.add(M.steelR, cylY(0.5, 0, 8.2, -10, -6, 12));   // shutter post
+  B.build(g);
+  // turning platen and the wafer on it
+  const rot = new THREE.Group(); g.add(rot);
+  mk(cylY(7, 3.5, 5, 0, 0, 48), M.steelR, rot);
+  for (let k = 0; k < 3; k++) { const a = k * TAU / 3; mk(cylY(0.45, 5, 5.25, 6.2 * Math.cos(a), 6.2 * Math.sin(a), 10), M.dark, rot); }
+  const wf = new THREE.Group(); g.add(wf);
+  mk(waferGeo(5, 0.06, 5), M.siW, wf);
+  const film = M.nb.clone(), filmM = mk(waferGeo(4.98, 0.014, 5.062), film, wf, false);
+  const arm = mk(new THREE.CylinderGeometry(0.3, 0.3, 1, 12).translate(0, 0.5, 0), M.steel, g);
+  arm.quaternion.setFromUnitVectors(UP, V3(-d.x, 0, -d.z)); arm.position.copy(P(R + 24, 5.9));
+  // shutter
+  const sh = new THREE.Group(); sh.position.set(-10, 0, -6); g.add(sh);
+  mk(cylAx(0.32, V3(0, 7.9, 0), V3(10, 7.9, 6)), M.steelR, sh); mk(cylY(6.3, 7.5, 7.75, 10, 6, 48), M.steelR, sh);
+  // plasma ring
+  const pm = M.plasma.clone(), torus = mk(new THREE.TorusGeometry(3.7, 0.55, 16, 72).rotateX(Math.PI / 2).translate(0, 22.85, 0), pm, g, false);
+  const halo = glow(0xa070ff, 17), haloR = [];
+  halo.position.set(0, 22.3, 0); g.add(halo);
+  for (let k = 0; k < 10; k++) { const a = k * TAU / 10, s = glow(0xc29bff, 4.2); s.position.set(3.7 * Math.cos(a), 22.75, 3.7 * Math.sin(a)); g.add(s); haloR.push(s); }
+  const atoms = new Pool(g, SPH(0.11, 6, 4), M.pAtom, 260), ions = new Pool(g, SPH(0.085, 6, 4), M.pIon, 90);
+  const rnd = mulberry32(31), AT = [], IO = [];
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * TAU, r = 3.7 + (rnd() - 0.5) * 1.1, rr = 8.8 * Math.sqrt(rnd()), b = rnd() * TAU;
+    AT.push({ s: V3(r * Math.cos(a), 23.35, r * Math.sin(a)), e: V3(rr * Math.cos(b), 5.07, rr * Math.sin(b)), dur: 0.7 + rnd() * 0.6, off: rnd() });
+  }
+  for (let i = 0; i < 90; i++) { const a = rnd() * TAU, r = 3.7 + (rnd() - 0.5) * 0.9; IO.push({ x: r * Math.cos(a), z: r * Math.sin(a), y0: 20.4 + rnd() * 1.6, off: rnd(), dur: 0.25 + rnd() * 0.2 }); }
+  let on = 0, open = 0, grow = 0, ang = 0, turning = false;
+  S.apply = s => {
+    const p2 = P_(s, 2), p3 = P_(s, 3);
+    const tin = sstep(0.1, 0.58, p2), low = sstep(0.6, 0.74, p2), ret = sstep(0.75, 0.95, p2);
+    const L0 = P(R + 16, 0);
+    wf.position.set(L0.x * (1 - tin), 0.85 * (1 - low), L0.z * (1 - tin));
+    const armLen = (R + 24 - (R + 16) * (1 - tin) - 5) * (1 - ret) + 0.2;
+    arm.scale.y = armLen; arm.position.y = 5.9 + 0.85 * (1 - low); arm.visible = s < 3;
+    on = sstep(0.02, 0.1, p3) * (1 - sstep(0.94, 1, p3)) * (s >= 3 ? 1 : 0);
+    open = sstep(0.12, 0.22, p3);
+    sh.rotation.y = -1.95 * open;
+    grow = sstep(0.22, 0.92, p3);
+    fade(film, sstep(0, 0.28, grow)); filmM.visible = grow > 0.002;
+    turning = s >= 3 && p3 > 0.12 && p3 < 0.95;
+    torus.visible = halo.visible = on > 0.01; haloR.forEach(h => (h.visible = on > 0.01));
+  };
+  S.animate = (t, dt) => {
+    if (turning) ang += dt * 0.9;
+    rot.rotation.y = ang; if (on > 0 || turning) wf.rotation.y = ang;
+    const fl = 0.86 + 0.14 * Math.sin(t * 37) * Math.sin(t * 13.3);
+    pm.opacity = 0.55 * on * fl; halo.material.opacity = 0.75 * on * fl; haloR.forEach((h, k) => (h.material.opacity = on * (0.55 + 0.3 * Math.sin(t * 9 + k))));
+    atoms.begin(); ions.begin();
+    if (on > 0.02) {
+      const yEnd = open > 0.6 ? 5.07 : 7.8, n = Math.floor(AT.length * on);
+      for (let i = 0; i < n; i++) {
+        const A = AT[i], f = (A.s.y - yEnd) / (A.s.y - 5.07), ph = frac(t / A.dur + A.off) * f;
+        atoms.put(lerp(A.s.x, A.e.x, ph), lerp(A.s.y, A.e.y, ph), lerp(A.s.z, A.e.z, ph));
+      }
+      for (const I of IO) { const ph = frac(t / I.dur + I.off); ions.put(I.x, lerp(I.y0, 23.35, ph), I.z); }
+    }
+    atoms.end(); ions.end();
+    return on > 0.01 || turning;
+  };
+  const WS = (x, y, z) => () => sh.localToWorld(V3(x, y, z));
+  S.lab('Vacuum chamber, stainless steel', FX(-12.5, 15, -15.5), [-40, -20], 2.05, 2.97);
+  S.lab('Load lock: the chamber never sees air', () => P(R + 16, 9.3), [-30, -34], 2.05, 2.97, 'b');
+  S.lab('Magnetron · niobium target', FX(5.2, 23.6, 1), [56, -26], 2.05, 3.97, 'b');
+  S.lab('Shutter', WS(10 + 5.2, 7.75, 6 + 3), [40, 22], 2.15, 3.3);
+  S.lab('Turning platen', FX(5.8, 4.3, 4.2), [44, 26], 2.62, 2.97);
+  S.lab('Turbo pump', () => PP(R + 12).add(V3(0, 5.6, 0)), [36, -26], 2.05, 2.97);
+  S.lab('Argon in', FX(gd.x * (R + 8), 27, gd.z * (R + 8)), [40, -10], 2.05, 3.5);
+  S.lab('Argon plasma, held by the magnets', FX(-3.7, 22.6, 0.6), [-52, -6], 3.1, 3.97, 'b');
+  S.lab('Ar⁺ ions hit the target', FX(3.3, 21.3, -1.6), [56, 8], 3.15, 3.6);
+  S.lab('Nb atoms, flying in straight lines', FX(-2.4, 14, 2.1), [-56, 10], 3.25, 3.97);
+  S.lab(() => `Nb film · <tspan class="t">${Math.round(150 * grow)} nm</tspan>`, FX(4.2, 5.08, 2.4), [48, 28], 3.25, 3.99, 'b');
+  S.ck(2, 0, FX(1, 13, 2), 46, 0.5, 1.2); S.ck(2, 0.45, FX(5, 9, 4), 34, 0.3, 1.18); S.ck(2, 0.97, FX(0, 12, 0), 38, 0.6, 1.22);
+  S.ck(3, 0, FX(0, 13, 0), 38, 0.6, 1.22); S.ck(3, 0.4, FX(0, 15, 0), 27, 0.55, 1.3); S.ck(3, 0.97, FX(0, 12, 0), 31, 0.8, 1.17);
+  return S;
+}
+
+/* ---------- 5: growth, atom by atom (units of one lattice spacing, ≈ 0.29 nm) ---------- */
+function growSim(G, seed) {
+  const rnd = mulberry32(seed), occ1 = new Uint8Array(G * G), occ2 = new Uint8Array(G * G), atoms = [];
+  const id = (i, j) => i * G + j, inb = (i, j) => i >= 0 && j >= 0 && i < G && j < G;
+  const NB = [[1, 0], [-1, 0], [0, 1], [0, -1]], max1 = Math.floor(G * G * 0.9), max2 = 70;
+  let n1 = 0, n2 = 0, firstDimer = -1, firstL2 = -1, guard = 0;
+  while ((n1 < max1 || n2 < max2) && guard++ < 200000) {
+    let i = Math.floor(rnd() * G), j = Math.floor(rnd() * G);
+    const L = occ1[id(i, j)] ? 2 : 1;
+    if (L === 2 && (occ2[id(i, j)] || n2 >= max2)) continue;
+    if (L === 1 && n1 >= max1) continue;
+    const occ = L === 1 ? occ1 : occ2;
+    const ok = (a, b) => inb(a, b) && !occ[id(a, b)] && (L === 1 || occ1[id(a, b)]);
+    const touch = (a, b) => NB.some(([u, v]) => inb(a + u, b + v) && occ[id(a + u, b + v)]);
+    const path = [[i, j]]; let stuck = touch(i, j);
+    for (let k = 0; k < 40 && !stuck; k++) {
+      const c = NB.filter(([u, v]) => ok(i + u, j + v)); if (!c.length) break;
+      const [u, v] = c[Math.floor(rnd() * c.length)]; i += u; j += v; path.push([i, j]); stuck = touch(i, j);
+    }
+    occ[id(i, j)] = 1; if (L === 1) n1++; else n2++;
+    if (stuck && L === 1 && firstDimer < 0) firstDimer = atoms.length;
+    if (L === 2 && firstL2 < 0) firstL2 = atoms.length;
+    const m = path.length, K = Math.min(5, m), pts = [];
+    for (let q = 0; q < K; q++) pts.push(path[Math.round(q * (m - 1) / Math.max(1, K - 1))]);
+    atoms.push({ L, pts });
+  }
+  return { atoms, firstDimer, firstL2 };
+}
+function buildAtoms(M) {
+  const S = station(2.9e-8), g = S.g, G = 20, h = (G - 1) / 2;
+  const sub = new THREE.InstancedMesh(SPH(0.47, 16, 12), M.atomSub, 2 * G * G); let n = 0;
+  for (let y = 0; y < 2; y++) for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { _d.position.set(i - h + (y ? 0.5 : 0), -y * 0.8, j - h + (y ? 0.5 : 0)); _d.scale.setScalar(1); _d.updateMatrix(); sub.setMatrixAt(n++, _d.matrix); }
+  sub.receiveShadow = true; sub.castShadow = true; g.add(sub);
+  const sim = growSim(G, 20261215), A = sim.atoms, NA = A.length;
+  const pool = new Pool(g, SPH(0.47, 16, 12), M.atomW, NA, true); pool.m.castShadow = true;
+  const T0 = 0.04, TS = 0.86, DL = 0.035, tOf = i => T0 + TS * i / NA;
+  const pos = ([i, j], L) => V3(i - h, L * 0.92, j - h);
+  const cSet = new THREE.Color(0xc9ced8), cFly = new THREE.Color(0xffc861), cTmp = new THREE.Color();
+  let fly = null; const fin = i => pos(A[i].pts[A[i].pts.length - 1], A[i].L);
+  S.apply = s => {
+    const p = P_(s, 4); pool.begin(); fly = null;
+    for (let i = 0; i < NA; i++) {
+      const t0 = tOf(i); if (p < t0) break;
+      const a = A[i], u = (p - t0) / DL;
+      if (u >= 1) { const q = fin(i); cTmp.copy(cFly).lerp(cSet, clamp((u - 1) * 0.8, 0, 1)); pool.put(q.x, q.y, q.z, 1, cTmp); continue; }
+      let q;
+      if (u < 0.4) { const p0 = pos(a.pts[0], a.L), e = ease(u / 0.4); q = V3(p0.x, lerp(p0.y + 7, p0.y, e), p0.z); }
+      else {
+        const v = (u - 0.4) / 0.6 * (a.pts.length - 1), k = Math.min(a.pts.length - 2, Math.floor(v)), f = v - k;
+        if (a.pts.length < 2) q = pos(a.pts[0], a.L);
+        else { const A0 = pos(a.pts[k], a.L), A1 = pos(a.pts[k + 1], a.L); q = A0.lerp(A1, f); q.y += 0.35 * Math.sin(Math.PI * f); }
+      }
+      pool.put(q.x, q.y, q.z, 1, cFly); fly = q;
+    }
+    pool.end();
+  };
+  const fd = sim.firstDimer, f2 = sim.firstL2;
+  S.lab('Substrate surface', FX(h, -0.2, h), [46, 26], 4.0, 4.3);
+  S.lab('Atom landing, then wandering', () => fly, [50, -36], 4.04, 4.92, 'b');
+  if (fd >= 0) S.lab('Two atoms meet: a nucleus', () => fin(fd), [-50, -30], 4 + tOf(fd) + DL, 4.42);
+  S.lab('Islands grow and merge', FX(-3, 0.9, 3), [-50, 30], 4.45, 4.8);
+  if (f2 >= 0) S.lab('Next layer starts before this one is full', () => fin(f2), [-56, -26], 4 + Math.max(tOf(f2) + DL, 0.62), 4.99);
+  S.ck(4, 0, FX(0, 0.5, 0), 18, 0.7, 1.0); S.ck(4, 0.97, FX(0, 1, 0), 17, 1.05, 0.95);
+  return S;
+}
+
+/* ---------- 6: spin coating (millimetres) ---------- */
+function buildSpin(M) {
+  const S = station(0.1), g = S.g, cut = 0.6, cw = 120 * D2R;
+  const cup = [[86, -5], [86, 15], [72, 28], [70, 27], [84.5, 15], [84.5, -23.5], [20, -23.5], [20, -25], [86, -25]];
+  mk(shell(cup, 96, cut + cw / 2, TAU - cw), M.ptfe, g);
+  mk(cylY(30, -62, -25, 0, 0, 48), M.dark, g);
+  const rot = new THREE.Group(); g.add(rot);
+  mk(cylY(22, -3, 0, 0, 0, 48), M.dark, rot); mk(cylY(5, -25, -3, 0, 0, 24), M.steelR, rot);
+  mk(waferGeo(50, 0.525), M.siW, rot); mk(waferGeo(49.95, 0.04, 0.525), M.nb, rot);
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.4; mk(cylY(1.3, -3.2, -1.2, 18 * Math.cos(a), 18 * Math.sin(a), 10), M.steelR, rot); }
+  const res = new THREE.Mesh(new THREE.BufferGeometry(), M.resist.clone()); res.material.side = THREE.DoubleSide; res.renderOrder = 2; rot.add(res);
+  const noz = new THREE.Group(); g.add(noz);
+  mk(cylAx(1.3, V3(95, 46, -42), V3(0, 46, 0)), M.steel, noz); mk(cylAx(0.9, V3(0, 46, 0), V3(0, 15, 0)), M.steel, noz); mk(cylY(0.5, 12.5, 15, 0, 0, 12), M.dark, noz);
+  const drop = mk(SPH(2.2, 16, 12), M.drop, g);
+  const fl = new Pool(g, SPH(0.8, 8, 6), M.drop, 140), rnd = mulberry32(7), FL = [];
+  for (let i = 0; i < 140; i++) FL.push({ a: rnd() * TAU, off: rnd(), v: 0.8 + rnd() * 0.5 });
+  let rpm = 0, fling = 0, ang = 0, key = '';
+  const base = 0.565;
+  function resist(rp, hc, hf, b) {
+    const k = `${rp.toFixed(2)}|${hc.toFixed(3)}|${hf.toFixed(3)}|${b.toFixed(3)}`; if (k === key) return; key = k;
+    if (rp < 0.05) { res.visible = false; return; } res.visible = true;
+    const pts = [], K = 30;
+    for (let i = 0; i <= K; i++) {
+      const r = rp * i / K, x = r / rp;
+      const dome = hc * Math.pow(Math.max(0, 1 - x * x), 0.55), flat = hf * (1 + 1.6 * sstep(0.95, 1, x) * (1 - sstep(0.995, 1.0001, x)));
+      pts.push(new THREE.Vector2(r, base + lerp(dome, flat, b)));
+    }
+    pts.push(new THREE.Vector2(rp, base), new THREE.Vector2(0, base));
+    res.geometry.dispose(); res.geometry = new THREE.LatheGeometry(pts, 96);
+  }
+  S.apply = s => {
+    const p = P_(s, 5);
+    const dp = sstep(0.04, 0.12, p); drop.visible = p > 0.04 && p < 0.125;
+    drop.position.set(0, lerp(12.5, 2.2, dp * dp), 0); drop.scale.set(1, 1 + 0.25 * dp, 1);
+    const pud = sstep(0.1, 0.22, p), spr = sstep(0.27, 0.42, p);
+    const rp = lerp(16 * pud, 50, spr), hc = lerp(4 * pud, 0.35, sstep(0.28, 0.72, p)), b = sstep(0.3, 0.55, p);
+    resist(rp, hc, lerp(0.35, 0.3, sstep(0.5, 0.9, p)), b);
+    const out = sstep(0.18, 0.3, p); noz.position.set(70 * out, 22 * out, -30 * out);
+    rpm = 4000 * sstep(0.25, 0.4, p) * (1 - sstep(0.88, 0.96, p));
+    fling = sstep(0.34, 0.4, p) * (1 - sstep(0.62, 0.8, p));
+  };
+  S.animate = (t, dt) => {
+    ang += dt * TAU * 1.35 * rpm / 4000; rot.rotation.y = ang;
+    fl.begin();
+    const n = Math.floor(FL.length * fling);
+    for (let i = 0; i < n; i++) {
+      const F = FL[i], ph = frac(t * 1.5 * F.v + F.off), a = F.a + ang, c = Math.cos(a), s = Math.sin(a);
+      const d = 34 * ph, x = 50.6 * c + (-s * 1 + c * 0.35) * d, z = -50.6 * s + (-c * 1 - s * 0.35) * d;
+      if (Math.hypot(x, z) < 83) fl.put(x, 0.9 + 4 * ph - 9 * ph * ph, z, 1 - 0.4 * ph);
+    }
+    fl.end();
+    return rpm > 1 || fling > 0;
+  };
+  S.lab('Photoresist: a light-sensitive polymer', FX(0, 3, 0), [-56, -28], 5.06, 5.36, 'b');
+  S.lab('Dispense nozzle', FX(0, 30, 0), [40, -18], 5.0, 5.18);
+  S.lab('Vacuum chuck', FX(21, -1.5, 6), [44, 26], 5.0, 5.26);
+  S.lab('Catch cup', FX(-55, 25, -60), [-34, -20], 5.0, 5.3);
+  S.lab(() => `Spin speed <tspan class="t">${Math.round(rpm / 50) * 50} rpm</tspan>`, FX(-36, 0.8, 36), [-46, 26], 5.28, 5.96, 'b');
+  S.lab('Excess resist flung off the edge', FX(52, 4, 34), [40, -24], 5.38, 5.72);
+  S.lab('Film ≈ 1 µm · thickness ∝ 1/√ω', FX(14, 0.9, -14), [52, -30], 5.66, 5.99, 'b');
+  S.lab('Edge bead', FX(-49.6, 1.1, -6), [-40, -22], 5.78, 5.99);
+  S.ck(5, 0, FX(0, 4, 0), 150, 0.6, 0.98); S.ck(5, 0.22, FX(0, 6, 0), 100, 0.62, 0.95); S.ck(5, 0.97, FX(0, 0, 0), 130, 0.82, 0.86);
+  return S;
+}
+
+/* ---------- 7–9: one die, exposed, developed, etched, stripped (units of 10 µm) ---------- */
+function circuitRects() {
+  const R = [], r = (x0, x1, z0, z1) => R.push([x0, x1, z0, z1]);
+  r(-60, 60, -47, -45);                        // feedline
+  r(-30, 10, -42, -41); r(9, 10, -42, -37);    // coupling elbow and its drop
+  const rows = [-37, -34, -31, -28, -25, -22, -19];
+  rows.forEach((z, k) => { r(-26, 10, z - 1, z); if (k < rows.length - 1) { const x = k % 2 === 0 ? -26 : 9; r(x, x + 1, z - 1, rows[k + 1]); } });
+  r(-26, -25, -20, -6); r(-30, -21, -7, -5);   // last leg and coupling claw
+  r(-30, -3, -3, 11); r(3, 30, -3, 11);        // qubit pads
+  r(-3, -0.6, 3.6, 4.4); r(0.6, 3, 3.6, 4.4);  // stubs into the junction gap
+  r(36, 60, 3.6, 4.4);                         // drive line
+  return R;
+}
+function maskTex(rects, invert) {
+  const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d'), k = 2048 / 120;
+  x.fillStyle = invert ? '#fff' : '#000'; x.fillRect(0, 0, 2048, 2048); x.fillStyle = invert ? '#000' : '#fff';
+  for (const [x0, x1, z0, z1] of rects) x.fillRect((x0 + 60) * k, (z0 + 60) * k, (x1 - x0) * k, (z1 - z0) * k);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+}
+function buildDie(M) {
+  const S = station(1e-3), g = S.g, W = 120, tN = 1.0, tR = 2.4, RC = circuitRects();
+  const field = maskTex(RC, true), circ = maskTex(RC, false);
+  mk(boxG(W, 8, W, 0, -4, 0), M.siW, g);
+  const plane = (y, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W).rotateX(-Math.PI / 2).translate(0, y, 0), mat); m.receiveShadow = true; return m; };
+  const sides = (y0, y1) => merge([boxXZ(-60, 60, -60, -59.95, y0, y1), boxXZ(-60, 60, 59.95, 60, y0, y1), boxXZ(-60, -59.95, -60, 60, y0, y1), boxXZ(59.95, 60, -60, 60, y0, y1)]);
+  // before etching: whole layers
+  const metalFull = mk(boxG(W, tN, W, 0, tN / 2, 0), M.nb, g);
+  const resFullMat = M.resist.clone(), resFull = mk(boxG(W, tR, W, 0, tN + tR / 2, 0), resFullMat, g, false);
+  // after: circuit and field, separately
+  const cMetal = mk(merge(RC.map(([x0, x1, z0, z1]) => boxXZ(Math.max(-60, x0), Math.min(60, x1), z0, z1, 0, tN))), M.nb, g);
+  const cResMat = M.resist.clone(), cRes = mk(merge(RC.map(([x0, x1, z0, z1]) => boxXZ(Math.max(-60, x0), Math.min(60, x1), z0, z1, tN, tN + tR))), cResMat, g, false);
+  const fMetal = new THREE.Group(); g.add(fMetal);
+  const fmMat = M.nb.clone(); fmMat.alphaMap = field; fmMat.alphaTest = 0.5;
+  fMetal.add(plane(tN, fmMat)); mk(sides(0, tN), M.nb, fMetal);
+  const fRes = new THREE.Group(); g.add(fRes);
+  const frMat = M.resist.clone(); frMat.alphaMap = field; frMat.alphaTest = 0.5;
+  fRes.add(plane(tN + tR, frMat)); const frSideMat = M.resist.clone(); mk(sides(tN, tN + tR), frSideMat, fRes, false);
+  const latMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, alphaMap: field, transparent: true, opacity: 0, depthWrite: false }), lat = plane(tN + tR + 0.03, latMat); g.add(lat);
+  const uvUMat = M.uv.clone(); uvUMat.alphaMap = field; const uvU = plane(tN + tR + 0.06, uvUMat); g.add(uvU);
+  // mask, lamp, beam
+  const mask = new THREE.Group(); g.add(mask);
+  mk(boxG(140, 1.2, 140), M.glass, mask, false);
+  const chMat = M.chrome.clone(); chMat.alphaMap = circ; chMat.alphaTest = 0.5;
+  const chrome = plane(-0.62, chMat); mask.add(chrome);
+  const lamp = new THREE.Group(); g.add(lamp);
+  const uvMat = M.uv.clone(), beam = mk(boxG(126, 46, 126, 0, 36, 0), uvMat, lamp, false);
+  const etchMat = M.etch.clone(), plasma = mk(boxG(126, 9, 126, 0, 12, 0), etchMat, g, false);
+  const eGlow = []; for (let k = 0; k < 9; k++) { const s = glow(0x8f8cff, 34, 0); s.position.set(((k % 3) - 1) * 40, 12, (Math.floor(k / 3) - 1) * 40); g.add(s); eGlow.push(s); }
+  let exp = 0, etchOn = 0, flick = false;
+  S.apply = s => {
+    const p6 = P_(s, 6), p7 = P_(s, 7), p8 = P_(s, 8);
+    const mY = lerp(60, 10, sstep(0.05, 0.3, p6)) + 55 * sstep(0.84, 0.98, p6) + (s >= 7 ? 100 : 0);
+    mask.position.y = mY; mask.visible = mY < 120;
+    exp = sstep(0.32, 0.4, p6) * (1 - sstep(0.76, 0.84, p6)) * (s < 7 ? 1 : 0);
+    lamp.visible = exp > 0.01 || (p6 > 0.25 && p6 < 0.9 && s < 7);
+    fade(uvMat, exp, 0.12); beam.visible = exp > 0.01; fade(uvUMat, exp, 0.35); uvU.visible = exp > 0.01;
+    const latent = sstep(0.4, 0.74, p6), dev = sstep(0.05, 0.34, p7);
+    latMat.opacity = 0.55 * latent * (1 - dev); lat.visible = latMat.opacity > 0.01;
+    const split = s >= 7;
+    resFull.visible = !split; cRes.visible = fRes.visible = split;
+    fade(frMat, 1 - dev, 0.9); fade(frSideMat, 1 - dev, 0.9); fRes.visible = split && dev < 0.995;
+    const etchSplit = s >= 7 && p7 > 0.38 || s >= 8;
+    metalFull.visible = !etchSplit; cMetal.visible = fMetal.visible = etchSplit;
+    const e = s >= 8 ? 1 : sstep(0.42, 0.88, p7);
+    fMetal.scale.y = Math.max(1e-3, 1 - e); fMetal.visible = etchSplit && e < 0.995;
+    etchOn = s >= 7 && s < 8 ? sstep(0.36, 0.42, p7) * (1 - sstep(0.88, 0.94, p7)) : 0;
+    plasma.visible = etchOn > 0.01; eGlow.forEach(q => (q.visible = etchOn > 0.01));
+    const strip = s >= 8 ? sstep(0.05, 0.4, p8) : 0;
+    fade(cResMat, 1 - strip, 0.9); cRes.visible = split && strip < 0.995;
+    flick = exp > 0.01 || etchOn > 0.01;
+  };
+  S.animate = t => {
+    const f = 0.85 + 0.15 * Math.sin(t * 31) * Math.sin(t * 7.7);
+    etchMat.opacity = 0.11 * etchOn * f; eGlow.forEach((q, k) => (q.material.opacity = etchOn * (0.07 + 0.03 * Math.sin(t * 5 + k))));
+    return flick;
+  };
+  const top = tN + tR;
+  S.lab('Niobium film, 150 nm', FX(60, tN / 2, 40), [44, 30], 6.0, 6.32);
+  S.lab('Photoresist, ≈ 1 µm', FX(60, tN + tR * 0.7, 18), [44, 6], 6.0, 6.32);
+  S.lab('Silicon', FX(60, -4, 50), [44, 34], 6.0, 6.3);
+  S.lab('Quartz mask, circuit in chrome', () => V3(-70, mask.position.y, 30), [-44, -20], 6.12, 6.5, 'b');
+  S.lab('UV light, 365 nm', FX(-55, 34, -50), [-44, -12], 6.36, 6.8);
+  S.lab('Exposed resist turns soluble', FX(44, top, 30), [44, 30], 6.5, 6.98);
+  S.lab('Under the chrome: unexposed', FX(-16, top, 4), [-56, 30], 6.5, 6.98);
+  S.lab('Developer washes the exposed resist away', FX(44, top, 30), [44, 30], 7.04, 7.38);
+  S.lab('Fluorine plasma', FX(-48, 12, -40), [-44, -18], 7.42, 7.9, 'b');
+  S.lab('Bare niobium etched to gas', FX(44, tN * 0.5, 30), [44, 28], 7.48, 7.98);
+  S.lab('Resist shields the circuit', FX(-16, top, 4), [-56, 30], 7.45, 7.98);
+  S.lab('Feedline', FX(46, tN, -46), [40, -26], 8.36, 9.0);
+  S.lab('Readout resonator, λ/4', FX(-8, tN, -28), [-56, -22], 8.36, 9.0, 'b');
+  S.lab('Coupling capacitor', FX(-27, tN, -6), [-48, 14], 8.36, 9.0);
+  S.lab('Qubit capacitor pads', FX(18, tN, 6), [48, 24], 8.36, 9.0, 'b');
+  S.lab('The junction goes in this gap, 60 µm', FX(0, tN, 4), [-40, 46], 8.44, 9.0, 'b');
+  S.lab('Drive line', FX(50, tN, 4), [44, -18], 8.36, 9.0);
+  S.ck(6, 0, FX(0, 8, 0), 150, 0.55, 1.0, 175); S.ck(6, 0.35, FX(0, 14, 0), 130, 0.6, 1.08, 170); S.ck(6, 0.97, FX(0, 4, 0), 128, 0.52, 0.94, 160);
+  S.ck(7, 0, FX(0, 4, 0), 128, 0.52, 0.94, 160); S.ck(7, 0.97, FX(0, 2, -4), 118, 0.62, 0.86, 150);
+  S.ck(8, 0, FX(0, 2, -4), 118, 0.62, 0.86, 150); S.ck(8, 0.97, FX(-3, 1, -16), 92, 0.3, 0.78, 118);
+  return S;
+}
+
+/* ---------- 10: line of sight against a gas, in a trench (micrometres) ---------- */
+function buildTrench(M) {
+  const S = station(1e-4), g = S.g, W = 3, D = 3, hw = 0.5, BOT = -4.2, Zd = 2.4, OFF = 4.2;
+  const ext = (pts) => { const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.ExtrudeGeometry(sh, { depth: 2 * Zd, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -Zd); };
+  const subP = [[-W, 0], [-hw, 0], [-hw, -D], [hw, -D], [hw, 0], [W, 0], [W, BOT], [-W, BOT]];
+  const back = [[W, 0], [hw, 0], [hw, -D], [-hw, -D], [-hw, 0], [-W, 0]];
+  for (const sx of [-1, 1]) mk(ext(subP).translate(sx * OFF, 0, 0), M.siW, g);
+  function conformal(T) {
+    const o = [[-W, T]], arc = (cx, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + (a1 - a0) * i / 6; o.push([cx + T * Math.cos(a), T * Math.sin(a)]); } };
+    arc(-hw, Math.PI / 2, 0); o.push([-hw + T, -D + T], [hw - T, -D + T]); arc(hw, Math.PI, Math.PI / 2); o.push([W, T]);
+    return o.concat(back);
+  }
+  function lineOfSight(T) {
+    const ov = 0.45 * T, tw = y => T * (0.22 + 0.1 * y / D), tb = x => T * (0.38 - 0.2 * (x / hw) ** 2), o = [[-W, T], [-hw, T]];
+    o.push([-hw + ov * 0.7, T * 0.92], [-hw + ov, T * 0.55], [-hw + ov * 0.8, T * 0.16]);
+    for (let i = 0; i <= 6; i++) { const y = -0.05 - (D - 0.1) * i / 6; o.push([-hw + tw(y), y]); }
+    for (let i = 1; i < 8; i++) { const x = -hw + tw(-D) + (2 * (hw - tw(-D))) * i / 8; o.push([x, -D + tb(x)]); }
+    for (let i = 6; i >= 0; i--) { const y = -0.05 - (D - 0.1) * i / 6; o.push([hw - tw(y), y]); }
+    o.push([hw - ov * 0.8, T * 0.16], [hw - ov, T * 0.55], [hw - ov * 0.7, T * 0.92], [hw, T], [W, T]);
+    return o.concat(back);
+  }
+  const fP = mk(new THREE.BufferGeometry(), M.dep, g), fC = mk(new THREE.BufferGeometry(), M.dep, g);
+  let T = -1, dep = 0;
+  const rain = new Pool(g, SPH(0.045, 6, 4), M.pAtom, 130), gas = new Pool(g, SPH(0.05, 6, 4), M.pGas, 160), rnd = mulberry32(99), RA = [], GA = [];
+  for (let i = 0; i < 130; i++) {
+    const x0 = (rnd() - 0.5) * 5.6, z = (rnd() - 0.5) * 4.4, dx = (rnd() - 0.5) * 0.36, xs = y => x0 + dx * (5 - y);
+    let yE = 0; const x0p = xs(0);
+    if (Math.abs(x0p) < hw) { yE = -D; const xb = xs(-D); if (Math.abs(xb) > hw) { const sg = Math.sign(xb); yE = 5 - (sg * hw - x0) / dx; } }
+    RA.push({ x0, z, dx, yE, off: rnd(), v: 0.6 + rnd() * 0.3 });
+  }
+  for (let i = 0; i < 160; i++) {
+    const inT = rnd() < 0.45;
+    GA.push({ x: inT ? (rnd() - 0.5) * 0.8 : (rnd() - 0.5) * 5.6, y: inT ? -0.1 - rnd() * 2.75 : 0.2 + rnd() * 3, z: (rnd() - 0.5) * 4.4, inT, f1: 1 + rnd() * 2, f2: 1 + rnd() * 2, f3: 1 + rnd() * 2, ph: rnd() * TAU });
+  }
+  S.apply = s => {
+    const p = P_(s, 9), t = 0.32 * sstep(0.08, 0.86, p);
+    dep = sstep(0.04, 0.1, p) * (1 - sstep(0.86, 0.94, p));
+    if (Math.abs(t - T) < 1e-4) return; T = t;
+    fP.visible = fC.visible = T > 0.004; if (!fP.visible) return;
+    fP.geometry.dispose(); fP.geometry = ext(lineOfSight(T)).translate(-OFF, 0, 0.002);
+    fC.geometry.dispose(); fC.geometry = ext(conformal(T)).translate(OFF, 0, 0.002);
+  };
+  S.animate = t => {
+    rain.begin(); gas.begin();
+    if (dep > 0.02) {
+      for (const A of RA) { const ph = frac(t * A.v + A.off), y = lerp(5, A.yE, ph); rain.put(-OFF + A.x0 + A.dx * (5 - y), y, A.z); }
+      for (const G of GA) {
+        let x = G.x + 0.2 * Math.sin(t * G.f1 + G.ph), y = G.y + 0.2 * Math.sin(t * G.f2 + 2 * G.ph);
+        if (G.inT) x = clamp(x, -0.42, 0.42);
+        gas.put(OFF + x, y, G.z + 0.3 * Math.sin(t * G.f3 + G.ph));
+      }
+    }
+    rain.end(); gas.end(); return dep > 0.02;
+  };
+  S.lab('Line of sight · sputtering, evaporation', FX(-OFF, 3.4, 0), [-30, -30], 9.04, 9.98, 'b');
+  S.lab('From a gas · CVD, ALD', FX(OFF, 3.4, 0), [30, -30], 9.04, 9.98, 'b');
+  S.lab('Trench 1 µm wide, 3 µm deep', FX(OFF + hw, -1.5, Zd), [50, 20], 9.04, 9.4);
+  S.lab('Overhang at the rim', FX(-OFF - 0.36, 0.08, Zd), [-44, -26], 9.5, 9.98);
+  S.lab('Thin walls and floor, in the shade', FX(-OFF + 0.08, -2.95, Zd), [-50, 30], 9.55, 9.98);
+  S.lab('Same coat on walls and floor: conformal', FX(OFF + 0.33, -1.8, Zd), [54, 26], 9.52, 9.98);
+  S.ck(9, 0, FX(0, -0.6, 0), 9.6, 0.1, 1.44, 15.5); S.ck(9, 0.97, FX(0, -0.8, 0), 9, 0.3, 1.34, 14.8);
+  return S;
+}
+
+/* ---------- 11: PECVD (centimetres) ---------- */
+function buildPECVD(M) {
+  const S = station(1), R = 18, H = 24, g = S.g;
+  g.add(chamber(M, R, H, 0.5));
+  const B = new Bucket();
+  B.add(M.steel, cylY(12, 2, 4.5, 0, 0, 64)); B.add(M.steelR, cylY(3, 0, 2, 0, 0, 24));
+  B.add(M.steelR, cylY(12, 15, 16.5, 0, 0, 64)); B.add(M.steel, cylY(1.3, 16.5, H + 1.4, 0, 0, 16));
+  B.add(M.dark, rbox(10, 6, 8, 0.5, 0, H + 4.4, 0));
+  B.add(M.steel, tube(cr([V3(5, H + 4.4, 0), V3(12, H + 4.4, 0), V3(17, H + 6, 0), V3(26, H + 6, 0)]), 0.6));
+  for (const z of [-4.5, -6.5]) B.add(M.steel, tube(cr([V3(26, H + 9, z), V3(10, H + 9, z), V3(4, H + 6, z), V3(3, H + 1.4, z)]), 0.3));
+  pumpStack(B, M, R, 205 * D2R, 3.5);
+  B.build(g);
+  const holes = []; for (let x = -10.4; x <= 10.4; x += 1.6) for (let z = -10.4; z <= 10.4; z += 1.6) if (Math.hypot(x, z) < 11) holes.push([x, z]);
+  const hm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 8), M.black, holes.length);
+  holes.forEach(([x, z], i) => { _d.position.set(x, 14.98, z); _d.rotation.set(0, 0, 0); _d.scale.setScalar(1); _d.updateMatrix(); hm.setMatrixAt(i, _d.matrix); }); g.add(hm);
+  mk(waferGeo(5, 0.06, 4.5), M.siW, g);
+  const film = M.sin.clone(), filmM = mk(waferGeo(4.98, 0.014, 4.562), film, g, false);
+  const pl = new THREE.Group(); g.add(pl); const discs = [];
+  for (let k = 0; k < 7; k++) {
+    const m = new THREE.MeshBasicMaterial({ color: 0xe88bff, map: discTexture(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(22.4, 22.4).rotateX(-Math.PI / 2), m); d.position.y = 5.9 + k * 1.33; d.renderOrder = 4; pl.add(d); discs.push(d);
+  }
+  const side = M.plasmaP.clone(); pl.add(new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 8, 64, 1, true).translate(0, 9.9, 0), side));
+  const rad = new Pool(g, SPH(0.09, 6, 4), M.pRad, 170), rnd = mulberry32(5), RD = [];
+  for (let i = 0; i < 170; i++) { const r = 10.5 * Math.sqrt(rnd()), a = rnd() * TAU; RD.push({ x: r * Math.cos(a), z: r * Math.sin(a), off: rnd(), v: 0.35 + rnd() * 0.3, f: 1 + rnd() * 3 }); }
+  const cols = [0xb8904c, 0x9a5a8e, 0x6b4fb4, 0x3f63cf].map(c => new THREE.Color(c));
+  let on = 0, grow = 0;
+  S.apply = s => {
+    const p = P_(s, 10); on = sstep(0.04, 0.12, p) * (1 - sstep(0.93, 0.99, p)); grow = sstep(0.14, 0.92, p);
+    const u = grow * 3, k = Math.min(2, Math.floor(u)); film.color.copy(cols[k]).lerp(cols[k + 1], u - k);
+    fade(film, sstep(0, 0.12, grow)); filmM.visible = grow > 0.003; pl.visible = on > 0.01;
+  };
+  S.animate = t => {
+    const f = 0.85 + 0.15 * Math.sin(t * 29) * Math.sin(t * 11);
+    discs.forEach((d, k) => (d.material.opacity = on * f * (0.1 + 0.03 * Math.sin(t * 3 + k))));
+    side.opacity = 0.1 * on * f;
+    rad.begin();
+    if (on > 0.02) for (const r of RD) { const ph = frac(t * r.v + r.off); rad.put(r.x + 0.4 * Math.sin(t * r.f + r.off * 9), lerp(14.2, 4.62, ph), r.z + 0.4 * Math.cos(t * r.f + r.off * 5)); }
+    rad.end(); return on > 0.01;
+  };
+  S.lab('Showerhead: gas in, RF electrode', FX(11.4, 15.6, 4), [48, -18], 10.04, 10.97, 'b');
+  S.lab('RF 13.56 MHz, through a matching box', FX(4.5, H + 6, 3), [44, -24], 10.04, 10.97);
+  S.lab('SiH₄ + NH₃ in', FX(14, H + 9, -5.5), [40, -14], 10.04, 10.6);
+  S.lab('Glow: hot electrons, cool gas', FX(-8, 10, 6), [-50, -16], 10.14, 10.97, 'b');
+  S.lab('Dark sheaths over both plates', FX(-10.5, 5.2, 4), [-50, 22], 10.2, 10.9);
+  S.lab('Heated electrode, ≈ 300 °C', FX(11.6, 3, 3), [48, 26], 10.04, 10.6);
+  S.lab(() => `SiNₓ film · <tspan class="t">${Math.round(120 * grow)} nm</tspan> · colour by interference`, FX(3.6, 4.58, 3.2), [48, 26], 10.62, 10.99, 'b');
+  S.ck(10, 0, FX(0, 12, 0), 40, 0.5, 1.22); S.ck(10, 0.6, FX(0, 10, 0), 32, 0.6, 1.24); S.ck(10, 0.97, FX(0, 9, 0), 30, 0.72, 1.16);
+  return S;
+}
+
+/* ---------- 12: ALD, TMA and water in turns (ångström) ---------- */
+function buildALD(M) {
+  const S = station(1e-8), g = S.g, G = 5, SP = 3.4, h = (G - 1) / 2, DY = 3.1, E = G * SP / 2 + 0.6;
+  // the substrate: amorphous Al₂O₃, drawn as a block with its top layer of atoms
+  mk(boxG(2 * E, 4, 2 * E, 0, -2.6, 0), new THREE.MeshStandardMaterial({ color: 0x77809a, metalness: 0.1, roughness: 0.55 }), g);
+  const stat = (geo, mat, list) => { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([x, y, z], i) => { _d.position.set(x, y, z); _d.scale.setScalar(1); _d.rotation.set(0, 0, 0); _d.updateMatrix(); m.setMatrixAt(i, _d.matrix); }); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const sa = [];
+  for (let i = 0; i < G - 1; i++) for (let j = 0; j < G - 1; j++) sa.push([(i - h + 0.5) * SP, -0.75, (j - h + 0.5) * SP]);
+  stat(SPH(0.5, 14, 10), M.aAl, sa);
+  const pAl = new Pool(g, SPH(0.55, 14, 10), M.aAl, 120), pO = new Pool(g, SPH(0.62, 14, 10), M.aO, 200), pC = new Pool(g, SPH(0.6, 14, 10), M.aC, 320), pH = new Pool(g, SPH(0.32, 10, 8), M.aH, 420);
+  for (const P of [pAl, pO, pC, pH]) P.m.castShadow = true;
+  const rnd = mulberry32(2026), sites = [];
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) sites.push({ x: (i - h) * SP, z: (j - h) * SP, c: [0, 1].map(() => ({ dA: rnd() * 0.55, dW: rnd() * 0.55, ang: rnd() * TAU })) });
+  const XT = []; for (let i = 0; i < 8; i++) XT.push({ x: (rnd() - 0.5) * 13, z: (rnd() - 0.5) * 13, f: 0.6 + rnd(), ph: rnd() * TAU, y: 6 + rnd() * 3 });
+  const CS = c => 0.04 + c * 0.47, CL = 0.46;
+  let p = 0, phase = '', topY = 0, fly = null, leave = null, extraAt = null;
+  const rotv = (a, x, y, z) => V3(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a));
+  function tma(P, a, s = 1) { pAl.put(P.x, P.y, P.z, s); for (let k = 0; k < 3; k++) { const q = rotv(a + k * TAU / 3, 1.85, 0, 0); pC.put(P.x + q.x, P.y, P.z + q.z, s); } }
+  function water(P, a, s = 1) { pO.put(P.x, P.y, P.z, s); const q = rotv(a, 0.78, 0.55, 0); pH.put(P.x + q.x, P.y + q.y, P.z + q.z, s); pH.put(P.x - q.x, P.y + q.y, P.z - q.z, s); }
+  function draw(t) {
+    pAl.begin(); pO.begin(); pC.begin(); pH.begin(); fly = leave = extraAt = null;
+    const u = [0, 1].map(c => (p - CS(c)) / CL);
+    for (const st of sites) {
+      pO.put(st.x, 0, st.z);
+      let wPrev = 1;
+      for (let c = 0; c < 2; c++) {
+        const yb = c * DY, C = st.c[c], uc = u[c];
+        const a = uc <= 0 ? 0 : clamp((clamp(uc / 0.32, 0, 1) - C.dA) / 0.4, 0, 1);
+        const w = uc <= 0.46 ? 0 : clamp((clamp((uc - 0.46) / 0.34, 0, 1) - C.dW) / 0.4, 0, 1);
+        if (c > 0 && wPrev < 1) break;
+        if (a < 0.7 && (c === 0 || wPrev >= 1)) pH.put(st.x, yb + 0.95, st.z);
+        if (a <= 0) { wPrev = 0; if (c === 0) wPrev = 0; break; }
+        const Al = V3(st.x, yb + 1.6, st.z);
+        const pl = k => rotv(C.ang + k * TAU / 3, 1.85, 0, 0), tl = k => rotv(C.ang + (k === 1 ? 0.5 : -0.5) * Math.PI + Math.PI / 3, 1.3, 1.05, 0);
+        if (a < 0.7) {
+          const P = V3(st.x, lerp(yb + 9, yb + 1.6, ease(a / 0.7)), st.z); tma(P, C.ang); if (!fly && a > 0.2) fly = P.clone();
+          wPrev = 0; break;
+        }
+        const q = (a - 0.7) / 0.3;
+        pAl.put(Al.x, Al.y, Al.z);
+        if (q < 1) { const m0 = Al.clone().add(pl(0)).add(V3(0, 6 * q, 0)); pC.put(m0.x, m0.y, m0.z, 1 - 0.5 * q); pH.put(m0.x + 0.55, m0.y + 0.3, m0.z, 1 - 0.5 * q); if (!leave && q > 0.25) leave = m0; }
+        for (const k of [1, 2]) {
+          if (w >= 0.6) { const q2 = (w - 0.6) / 0.4; if (q2 < 1) { const m = Al.clone().add(tl(k)).add(V3(0, 6 * q2, 0)); pC.put(m.x, m.y, m.z, 1 - 0.5 * q2); pH.put(m.x - 0.5, m.y + 0.35, m.z, 1 - 0.5 * q2); } }
+          else { const m = Al.clone().add(pl(k).lerp(tl(k), ease(Math.min(1, q)))); pC.put(m.x, m.y, m.z); }
+        }
+        if (w > 0 && w < 0.6) water(V3(st.x, lerp(yb + 9, yb + 4.0, ease(w / 0.6)), st.z), C.ang);
+        if (w >= 0.6) {
+          const q2 = ease((w - 0.6) / 0.4), O = V3(st.x, lerp(yb + 4.0, yb + DY, q2), st.z);
+          pO.put(O.x, O.y, O.z);
+          if (c === 1 || w < 1) pH.put(O.x, O.y + 0.95, O.z);
+        }
+        wPrev = w;
+      }
+    }
+    // the molecules that find no free site, then the purge
+    const cyc = p < CS(1) ? 0 : 1, uc = u[cyc], yb = cyc * DY;
+    const tmaOn = sstep(0.12, 0.2, uc) * (1 - sstep(0.32, 0.46, uc)), purge = sstep(0.32, 0.46, uc);
+    const wOn = sstep(0.62, 0.7, uc) * (1 - sstep(0.8, 0.92, uc)), purge2 = sstep(0.8, 0.92, uc);
+    XT.forEach((X, i) => {
+      const x = X.x + 3 * Math.sin(t * X.f + X.ph), z = X.z + 3 * Math.cos(t * X.f * 0.8 + X.ph), y = yb + X.y + 0.8 * Math.sin(t * X.f * 1.3 + i);
+      if (tmaOn > 0.02) { const P = V3(x + 30 * purge, y + 1.5, z); tma(P, t * 0.7 + i, tmaOn); if (!extraAt) extraAt = P; }
+      if (wOn > 0.02 && i < 7) water(V3(x + 30 * purge2, y + 2.5, z), t + i, wOn);
+    });
+    pAl.end(); pO.end(); pC.end(); pH.end();
+    topY = yb;
+  }
+  S.apply = s => {
+    p = P_(s, 11);
+    const cyc = p < CS(1) ? 0 : 1, uc = (p - CS(cyc)) / CL;
+    phase = p < 0.04 ? 'surface ready: –OH groups' : uc < 0.32 ? 'TMA pulse' : uc < 0.46 ? 'argon purge' : uc < 0.8 ? 'H₂O pulse' : uc < 1 ? 'argon purge' : 'done';
+    phase = `Cycle <tspan class="t">${cyc + 1}</tspan> · ${phase}`;
+    draw(lastT);
+  };
+  let lastT = 1.3;
+  S.animate = t => { lastT = t; draw(t); return true; };
+  S.lab(() => phase, () => V3(-E, topY + 9.5, -E), [-30, -24], 11.02, 11.98, 'b');
+  S.lab('Surface –OH groups', FX(h * SP, 0.95, h * SP), [46, 26], 11.0, 11.12);
+  S.lab('Amorphous Al₂O₃', FX(E, -2.6, E * 0.4), [46, 20], 11.0, 11.2);
+  S.lab('TMA, Al(CH₃)₃, bonds to an –OH', () => fly, [50, -30], 11.06, 11.2);
+  S.lab('CH₄ leaves', () => leave, [-44, -26], 11.1, 11.26);
+  S.lab('No free site left: the excess cannot stick', () => extraAt, [-48, -20], 11.18, 11.3, 'b');
+  S.lab('H₂O turns CH₃ into fresh –OH', FX(h * SP, 5.2, h * SP), [46, -10], 11.3, 11.48);
+  S.lab('One cycle · ≈ 1.1 Å of Al₂O₃ (drawn thicker)', FX(h * SP, 3.1, h * SP), [46, 26], 11.48, 11.98, 'b');
+  S.ck(11, 0, FX(0, 3, 0), 19, 0.6, 1.18); S.ck(11, 0.5, FX(0, 4, 0), 19, 0.72, 1.2); S.ck(11, 0.97, FX(0, 5, 0), 21, 0.86, 1.18);
+  return S;
+}
+
+/* ---------- 13, 15–18: the Dolan bridge and the junction (micrometres) ---------- */
+function buildJJ(M) {
+  const S = station(1e-4), g = S.g;
+  const X = 3.2, ZB = -2, hb = 0.6, ht = 0.25, sw = 0.15, br = 0.125, sl = 2.0, uc = 2.3, ucz = 0.5, TH = 20 * D2R, sh = hb * Math.tan(TH);
+  const t1 = 0.05, tox = 0.014, t2 = 0.085, top = hb + ht;
+  mk(boxXZ(-X, X, ZB, 0, -1.2, 0), M.siW, g);
+  const subFM = M.siW.clone(), subF = mk(boxXZ(-X, X, 0, -ZB, -1.2, 0), subFM, g);
+  const RG = new THREE.Group(); g.add(RG);
+  const mmaS = M.mma.clone(), mmaC = M.mma.clone(), pmS = M.pmma.clone(), pmSl = M.pmma.clone();
+  mk(merge([boxXZ(-X, X, ZB, -ucz, 0, hb), boxXZ(-X, -uc, -ucz, 0, 0, hb), boxXZ(uc, X, -ucz, 0, 0, hb)]), mmaS, RG, false);
+  const cav = mk(boxXZ(-uc, uc, -ucz, 0, 0, hb), mmaC, RG, false);
+  const TS = [[-X, X, ZB, -sw], [-X, -sl, -sw, 0], [-br, br, -sw, 0], [sl, X, -sw, 0]];
+  mk(merge(TS.map(([a, b, c, d]) => boxXZ(a, b, c, d, hb, top))), pmS, RG, false);
+  const slot = mk(merge([boxXZ(-sl, -br, -sw, 0, hb, top), boxXZ(br, sl, -sw, 0, hb, top)]), pmSl, RG, false);
+  // films on top of the resist: unit height, scaled as they grow
+  const alT = M.al.clone(), oxT = M.ox.clone();
+  const unitTop = () => merge(TS.map(([a, b, c, d]) => boxXZ(a, b, c, d, 0, 1)));
+  const al1T = mk(unitTop(), alT, RG), oxTm = mk(unitTop(), oxT, RG), al2T = mk(unitTop(), alT, RG);
+  // the strips that stay: overlap bookkeeping along x
+  const slots = [[-sl, -br], [br, sl]];
+  const S1 = slots.map(([a, b]) => [clamp(a + sh, -uc, uc), clamp(b + sh, -uc, uc)]), S2 = slots.map(([a, b]) => [clamp(a - sh, -uc, uc), clamp(b - sh, -uc, uc)]);
+  const inS = (L, x) => L.some(([a, b]) => x > a && x < b);
+  const ed = [...new Set(S1.concat(S2).flat())].sort((a, b) => a - b), seg = [];
+  for (let i = 0; i < ed.length - 1; i++) { const m = (ed[i] + ed[i + 1]) / 2, h1 = inS(S1, m), h2 = inS(S2, m); if (h1 || h2) seg.push({ x0: ed[i], x1: ed[i + 1], h1, h2 }); }
+  const strips = (z0, z1, f) => { const l = seg.filter(f).map(q => boxXZ(q.x0, q.x1, z0, z1, 0, 1)); return l.length ? merge(l) : new THREE.BufferGeometry(); };
+  const half = (z0, z1, mats) => ({ al1: mk(strips(z0, z1, q => q.h1), mats.al, g), ox: mk(strips(z0, z1, q => q.h1), mats.ox, g), on: mk(strips(z0, z1, q => q.h1 && q.h2), mats.al, g), off: mk(strips(z0, z1, q => q.h2 && !q.h1), mats.al, g) });
+  const back = half(-sw, 0, { al: M.al, ox: M.ox }), fAl = M.al.clone(), fOx = M.ox.clone(), front = half(0, sw, { al: fAl, ox: fOx });
+  // electron beam, flux, oxygen
+  const ebM = M.beam.clone(), eb = mk(new THREE.CylinderGeometry(0.012, 0.012, 1, 8).translate(0, 0.5, 0), ebM, g, false), ebG = glow(0x9fe6ff, 0.5);
+  g.add(ebG);
+  const flux = new Pool(g, SPH(0.016, 6, 4), M.pAtom, 220), oxy = new Pool(g, SPH(0.03, 8, 6), M.pO2, 120), rnd = mulberry32(11), FL = [], OX = [];
+  for (let i = 0; i < 220; i++) FL.push({ xl: (rnd() - 0.5) * 6.4, z: ZB + 0.05 + rnd() * (-ZB - 0.06), off: rnd(), v: 0.55 + rnd() * 0.35 });
+  for (let i = 0; i < 60; i++) { const inSl = rnd() < 0.3; OX.push({ x: inSl ? (rnd() - 0.5) * 3.6 : (rnd() - 0.5) * 6, y: inSl ? 0.15 + rnd() * 0.7 : top + 0.2 + rnd() * 1.8, z: inSl ? -sw * rnd() : ZB * rnd(), f: 0.6 + rnd(), ph: rnd() * TAU }); }
+  let fsg = 0, fon = 0, oon = 0;
+  const grow = (m, y, hgt) => { m.position.y = y; m.scale.y = Math.max(1e-4, hgt); m.visible = hgt > 1e-4; };
+  S.apply = s => {
+    const p12 = P_(s, 12), p14 = P_(s, 14), p15 = P_(s, 15), p16 = P_(s, 16), p17 = P_(s, 17);
+    const devS = sstep(0.66, 0.8, p12), devC = sstep(0.74, 0.94, p12);
+    fade(mmaC, sstep(0.02, 0.14, p12) * (1 - devC), 0.86); cav.visible = devC < 0.995;
+    fade(pmSl, sstep(0.14, 0.26, p12) * (1 - devS), 0.9); slot.visible = devS < 0.995;
+    const xs = sstep(0.3, 0.62, p12);
+    pmSl.color.set(0xf0c070).lerp(_c.set(0xfff2d8), sstep(0.32, 0.62, p12));
+    const bx = xs < 0.5 ? lerp(-sl, -br, xs * 2) : lerp(br, sl, xs * 2 - 1), ebOn = s < 13 && p12 > 0.3 && p12 < 0.62;
+    eb.visible = ebG.visible = ebOn; eb.position.set(bx, top, -sw / 2); eb.scale.y = 3.5; ebG.position.set(bx, top + 0.01, -sw / 2);
+    const g1 = s >= 15 ? 1 : sstep(0.15, 0.85, p14) * (s >= 14 ? 1 : 0);
+    const go = s >= 16 ? 1 : sstep(0.2, 0.8, p15) * (s >= 15 ? 1 : 0);
+    const g2 = s >= 17 ? 1 : sstep(0.15, 0.85, p16) * (s >= 16 ? 1 : 0);
+    for (const H of [back, front]) { grow(H.al1, 0, t1 * g1); grow(H.ox, t1 * g1, tox * go); grow(H.on, t1 + tox * go, t2 * g2); grow(H.off, 0, t2 * g2); }
+    grow(al1T, top, t1 * g1); grow(oxTm, top + t1 * g1, tox * go); grow(al2T, top + t1 + tox * go, t2 * g2);
+    const lift = sstep(0.08, 0.62, p17), lf = 1 - sstep(0.3, 0.62, p17);
+    RG.position.y = 2.6 * lift * lift; RG.visible = lf > 0.003;
+    fade(mmaS, sstep(0.02, 0.14, p12) * lf, 0.86); fade(pmS, sstep(0.14, 0.26, p12) * lf, 0.9);
+    fade(alT, lf); fade(oxT, lf);
+    const fr = s >= 17 ? sstep(0.55, 0.85, p17) : 0;
+    fade(fAl, fr); fade(fOx, fr); fade(subFM, fr); subF.visible = fr > 0.003;
+    for (const k of ['al1', 'ox', 'on', 'off']) front[k].visible = front[k].visible && fr > 0.003;
+    fsg = s >= 14 && s < 15 ? 1 : s >= 16 && s < 17 ? -1 : 0;
+    const pf = fsg > 0 ? p14 : p16; fon = fsg ? sstep(0.08, 0.15, pf) * (1 - sstep(0.85, 0.92, pf)) : 0;
+    oon = s >= 15 && s < 16 ? sstep(0.05, 0.2, p15) * (1 - sstep(0.85, 0.97, p15)) : 0;
+  };
+  const tn = Math.tan(TH);
+  S.animate = t => {
+    flux.begin(); oxy.begin();
+    if (fon > 0.02) {
+      const n = Math.floor(FL.length * fon);
+      for (let i = 0; i < n; i++) {
+        const F = FL[i], y0 = 3.2, x0 = F.xl - fsg * tn * (y0 - top), inSlot = F.z > -sw && Math.abs(F.xl) > br && Math.abs(F.xl) < sl;
+        const yE = inSlot ? 0.06 : top + 0.02, ph = frac(t * F.v + F.off), y = lerp(y0, yE, ph);
+        flux.put(x0 + fsg * tn * (y0 - y), y, F.z);
+      }
+    }
+    if (oon > 0.02) for (const O of OX) {
+      const x = O.x + 0.25 * Math.sin(t * O.f + O.ph), y = O.y + 0.12 * Math.sin(t * O.f * 1.4 + O.ph), z = O.z + 0.1 * Math.cos(t * O.f + O.ph), a = t * O.f + O.ph;
+      oxy.put(x + 0.04 * Math.cos(a), y, z + 0.04 * Math.sin(a), oon); oxy.put(x - 0.04 * Math.cos(a), y, z - 0.04 * Math.sin(a), oon);
+    }
+    flux.end(); oxy.end();
+    return fon > 0.02 || oon > 0.02;
+  };
+  S.lab('Silicon', FX(X - 0.3, -0.6, 0), [44, 20], 12.0, 12.3);
+  S.lab('MMA: lower resist, more sensitive', FX(X - 0.2, hb * 0.5, 0), [44, 8], 12.1, 12.62);
+  S.lab('PMMA: upper resist', FX(X - 0.2, hb + ht * 0.6, 0), [44, -18], 12.18, 12.62);
+  S.lab('Electron beam writes two slots', () => (eb.visible ? V3(eb.position.x, top + 1.4, -sw / 2) : null), [-46, -24], 12.32, 12.62, 'b');
+  S.lab('Suspended bridge, ≈ 250 nm', FX(0, top, 0), [40, -40], 12.76, 13.0, 'b');
+  S.lab('Undercut: lower resist cleared', FX(-uc + 0.25, hb * 0.5, 0), [-46, 30], 12.8, 13.0);
+  S.lab('Aluminium arriving at +20°', FX(-2.4, 2.1, -0.5), [-46, -16], 14.1, 14.6, 'b');
+  S.lab('Bottom electrode', FX(-0.9, t1, 0), [-50, 30], 14.5, 14.98, 'b');
+  S.lab('Shadow copy under the other slot', FX(1.3, t1, 0), [50, 30], 14.55, 14.98);
+  S.lab('Aluminium on the resist: lifts off later', FX(2.7, top + t1, -0.8), [46, -30], 14.55, 14.98);
+  S.lab('O₂ fills the chamber', FX(1.6, top + 1.2, -1), [46, -24], 15.05, 15.5);
+  S.lab('AlOx barrier, ≈ 1–2 nm', FX(-0.04, t1 + tox, 0), [-50, -30], 15.4, 15.98, 'b');
+  S.lab('Aluminium arriving at −20°', FX(2.4, 2.1, -0.5), [46, -16], 16.1, 16.5, 'b');
+  S.lab('Top electrode', FX(0.9, t2, 0), [50, 30], 16.5, 16.98, 'b');
+  S.lab('Overlap under the bridge: the junction', FX(0, t1 + tox + t2, 0), [-40, -44], 16.55, 16.98, 'b');
+  S.lab('Resist dissolves, the metal on it floats off', FX(2.4, top + 1.4, -1), [46, -24], 17.1, 17.5);
+  S.lab('Josephson junction · Al / AlOx / Al', FX(0, t1 + tox + t2, 0.075), [-40, -44], 17.6, 18.1, 'b');
+  S.lab('Same-lead overlaps: no effect', FX(1.1, t1 + tox + t2, 0.1), [50, 30], 17.65, 18.1);
+  S.ck(12, 0, FX(0, 0.3, -0.8), 4.6, 0.45, 1.12, 8); S.ck(12, 0.55, FX(-0.6, 0.6, -0.5), 3.2, 0.42, 0.98, 6);
+  S.ck(12, 0.97, FX(0, 0.35, -0.2), 1.9, 0.22, 1.3, 3.6);
+  S.ck(14, 0, FX(0, 0.45, -0.4), 3.4, 0.28, 1.2, 6.6); S.ck(14, 0.97, FX(0, 0.25, -0.15), 2.2, 0.18, 1.3, 4.6);
+  S.ck(15, 0, FX(0, 0.25, -0.15), 2.2, 0.18, 1.3, 4.6); S.ck(15, 0.97, FX(0, 0.12, -0.05), 1.4, 0.3, 1.26, 2.6);
+  S.ck(16, 0, FX(0, 0.4, -0.3), 3.0, -0.25, 1.22, 5.8); S.ck(16, 0.97, FX(0, 0.14, -0.05), 1.5, -0.12, 1.28, 2.8);
+  S.ck(17, 0, FX(0, 0.5, -0.4), 3.6, 0.3, 1.12, 6.6); S.ck(17, 0.6, FX(0, 0.2, 0), 3.0, 0.6, 0.98, 5.6); S.ck(17, 1, FX(0, 0.06, 0), 1.0, 0.78, 0.92, 1.9);
+  return S;
+}
+
+/* ---------- 14: the electron-beam evaporator (centimetres) ---------- */
+function buildEvap(M) {
+  const S = station(1), R = 22, H = 42, g = S.g;
+  g.add(chamber(M, R, H, 0.5));
+  const B = new Bucket();
+  B.add(M.copper, cylY(5.5, 1.5, 6, 0, 0, 48)); B.add(M.black, cylY(2.7, 5.2, 6.05, 0, 0, 32));
+  B.add(M.dark, rbox(4.2, 3.2, 4.2, 0.3, 8, 3.2, 0)); B.add(M.steelR, boxG(0.4, 2.6, 3.4, 6.1, 4.0, 0));
+  for (const z of [-1.8, 1.8]) B.add(M.dark, rbox(5, 1.6, 0.6, 0.2, 5.2, 7.4, z));
+  B.add(M.steelR, cylY(0.4, 0, 11.3, -8, -4, 12));
+  B.add(M.steelR, cylY(0.5, 37.5, H, 0, -8, 12)); B.add(M.steelR, cylY(0.5, 37.5, H, 0, 8, 12));
+  B.add(M.steel, cylAx(0.5, V3(0, 37.5, -8.3), V3(0, 37.5, 8.3)));
+  B.add(M.dark, cylY(2.2, H + 1.4, H + 5.5, 0, 9, 24));
+  B.add(M.gold, cylY(1.1, 33.4, 34.3, 8.5, 2, 24)); B.add(M.steelR, cylY(0.25, 34.3, H, 8.5, 2, 8));
+  pumpStack(B, M, R, 205 * D2R, 8);
+  B.build(g);
+  mk(cylY(2.35, 5.95, 6.08, 0, 0, 32), M.melt, g, false);
+  const mg = glow(0xffb070, 7); mg.position.set(0, 6.4, 0); g.add(mg);
+  const bm = M.beam.clone(), beam = mk(tube(cr([V3(6.1, 4.2, 0), V3(7.6, 6.4, 0), V3(7.2, 9.6, 0), V3(4.2, 10.8, 0), V3(1.4, 9.4, 0), V3(0.4, 6.2, 0)]), 0.16, 64, 10), bm, g, false);
+  const bg = []; for (const [x, y] of [[7.6, 7.4], [6, 10.4], [2.6, 10.3], [0.6, 7.6]]) { const s = glow(0x7fd6ff, 1.5); s.position.set(x, y, 0); g.add(s); bg.push(s); }
+  const sh = new THREE.Group(); sh.position.set(-8, 0, -4); g.add(sh);
+  mk(cylAx(0.3, V3(0, 11.1, 0), V3(8, 11.1, 4)), M.steelR, sh); mk(cylY(4.2, 10.9, 11.1, 8, 4, 40), M.steelR, sh);
+  const tilt = new THREE.Group(); tilt.position.set(0, 37.5, 0); g.add(tilt);
+  mk(cylY(7, -1.2, -0.45, 0, 0, 48), M.steelR, tilt); mk(waferGeo(5, 0.06, -1.27), M.siW, tilt);
+  const vap = new Pool(g, SPH(0.12, 6, 4), M.pAtom, 240), rnd = mulberry32(3), VP = [];
+  for (let i = 0; i < 240; i++) { const a = rnd() * TAU, r = 2 * Math.sqrt(rnd()), b = rnd() * TAU, rr = 9.5 * Math.sqrt(rnd()); VP.push({ s: V3(r * Math.cos(a), 6.1, r * Math.sin(a)), e: V3(rr * Math.cos(b), 35.8, rr * Math.sin(b)), off: rnd(), v: 0.6 + rnd() * 0.4 }); }
+  let on = 0, open = 0, th = 0;
+  S.apply = s => {
+    const p = P_(s, 13);
+    on = sstep(0.05, 0.15, p) * (s < 14 ? 1 : 0); open = sstep(0.32, 0.44, p); th = 20 * D2R * sstep(0.55, 0.85, p);
+    sh.rotation.y = -1.8 * open; tilt.rotation.z = th;
+    beam.visible = mg.visible = on > 0.01; bg.forEach(b => (b.visible = on > 0.01));
+  };
+  S.animate = t => {
+    const f = 0.9 + 0.1 * Math.sin(t * 23);
+    bm.opacity = 0.9 * on * f; bg.forEach((b, k) => (b.material.opacity = on * (0.35 + 0.15 * Math.sin(t * 7 + k)))); mg.material.opacity = on * f;
+    vap.begin();
+    if (on > 0.3) for (const V of VP) {
+      const yE = open > 0.6 ? 35.8 : 10.8, f2 = (yE - 6.1) / (35.8 - 6.1), ph = frac(t * V.v + V.off) * f2;
+      vap.put(lerp(V.s.x, V.e.x, ph), lerp(V.s.y, V.e.y, ph), lerp(V.s.z, V.e.z, ph));
+    }
+    vap.end(); return on > 0.01;
+  };
+  S.lab('Electron gun', FX(8, 4.8, 2), [44, 20], 13.04, 13.6);
+  S.lab('Beam bent through 270° by a magnet', FX(6.2, 10.4, 0), [46, -22], 13.08, 13.98);
+  S.lab('Aluminium melting in a copper hearth', FX(0, 6.1, 2.3), [-50, 26], 13.08, 13.98, 'b');
+  S.lab('Shutter', () => sh.localToWorld(V3(8 + 3, 11.1, 4 + 2)), [-36, -16], 13.08, 13.45);
+  S.lab('Vapour in straight lines · 10⁻⁷ mbar', FX(-2.2, 21, 1.2), [-50, -10], 13.45, 13.98);
+  S.lab('Tilting stage, wafer face down', () => tilt.localToWorld(V3(6.6, -0.8, 2)), [46, -26], 13.15, 13.98, 'b');
+  S.lab('Quartz-crystal thickness monitor', FX(8.5, 33.4, 2), [46, 18], 13.3, 13.98);
+  S.ck(13, 0, FX(0, 19, 0), 52, 0.5, 1.25); S.ck(13, 0.4, FX(1.5, 9, 0), 22, 0.6, 1.25); S.ck(13, 0.97, FX(0, 24, 0), 44, 0.45, 1.32);
+  return S;
+}
+
+/* ====================================================================================
+   The page
+   ==================================================================================== */
+function main() {
+  const cv = $('cv'), ov = $('ov'), stageEl = $('stage'), tear = $('tear'), cutEl = $('cut');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch (e) { const d = document.createElement('div'); d.className = 'nogl'; d.textContent = 'This page needs WebGL, which is not available in this browser.'; cv.replaceWith(d); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studioEnv(), 0.03).texture; pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xfff3e2, 0x1a1a1c, 0.34));
+  const key = new THREE.DirectionalLight(0xfff0dc, 2.3); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004;
+  const rimA = new THREE.DirectionalLight(0xa9c4ff, 1.5), rimB = new THREE.DirectionalLight(0xffcf8f, 1.7);
+  scene.add(key, key.target, rimA, rimA.target, rimB, rimB.target);
+  const FOV = 32, tanV = Math.tan(FOV * D2R / 2);
+  const camera = new THREE.PerspectiveCamera(FOV, 2, 0.1, 1e5);
+  const controls = new OrbitControls(camera, cv);
+  controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = false; controls.rotateSpeed = 0.6;
+  controls.minPolarAngle = 0.04; controls.maxPolarAngle = Math.PI - 0.04;
+  cv.style.touchAction = 'pan-y';
+  const M = makeMats();
+  const STA = { wafer: buildWafer(M), sputter: buildSputter(M), atoms: buildAtoms(M), spin: buildSpin(M), die: buildDie(M), trench: buildTrench(M), pecvd: buildPECVD(M), ald: buildALD(M), jj: buildJJ(M), evap: buildEvap(M) };
+  for (const k in STA) { scene.add(STA[k].g); STA[k].g.visible = false; STA[k].keys.sort((a, b) => a.M - b.M); }
+
+  const st = { m: 0, s: 0 }; let cur = null;
+  const stepOf = m => Math.min(N - 1, Math.floor(m * N + 1e-9));
+  function apply(m) {
+    const s = m * N; st.m = m; st.s = s;
+    const S = STA[STEPS[stepOf(m)].st];
+    if (cur !== S) { if (cur) cur.g.visible = false; cur = S; cur.g.visible = true; }
+    cur.apply(s); scene.updateMatrixWorld(true);
+    let c = 0; for (let k = 1; k < N; k++) if (STEPS[k].st !== STEPS[k - 1].st) c = Math.max(c, 1 - sstep(0, 0.03, Math.abs(s - k)));
+    cutEl.style.opacity = c.toFixed(3);
+  }
+
+  /* ---------- camera: per-station key poses, eased, distance in log space ---------- */
+  const hv = h => typeof h === 'function' ? h() : h;
+  let W = 1, H = 1, view = { cx: 0.5, cy: 0.5, fw: 1, fh: 1 };
+  function poseDist(K) { const h = hv(K.h), w = K.w !== undefined ? K.w : h; return Math.max(h * H / view.fh, w * H / view.fw) / tanV; }
+  function camAt(m) {
+    const KEYS = cur.keys;
+    let i = 0; while (i < KEYS.length - 1 && KEYS[i + 1].M <= m) i++;
+    const A = KEYS[i], B = KEYS[Math.min(i + 1, KEYS.length - 1)];
+    const t = B.M > A.M ? ease(clamp((m - A.M) / (B.M - A.M), 0, 1)) : 0;
+    const tA = A.t(), tB = B.t(), dA = poseDist(A), dB = poseDist(B);
+    const d = Math.exp(lerp(Math.log(dA), Math.log(dB), t));
+    return { tgt: tA.clone().lerp(tB, t), d, az: lerp(A.az, B.az, t), pol: lerp(A.pol, B.pol, t) };
+  }
+  let azOff = 0, polOff = 0, placing = false, cam = null;
+  const sph = new THREE.Spherical();
+  function place() {
+    cam = camAt(st.m);
+    sph.set(cam.d, clamp(cam.pol + polOff, 0.04, Math.PI - 0.04), cam.az + azOff);
+    camera.position.setFromSpherical(sph).add(cam.tgt); controls.target.copy(cam.tgt);
+    camera.near = cam.d * 0.02; camera.far = cam.d * 400; camera.updateProjectionMatrix();
+    placing = true; controls.update(); placing = false;
+  }
+  controls.addEventListener('change', () => {
+    if (placing || !cam) return;
+    const a = controls.getAzimuthalAngle() - cam.az; azOff = Math.atan2(Math.sin(a), Math.cos(a)); polOff = controls.getPolarAngle() - cam.pol;
+    request();
+  });
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') { const p = controls.getPolarAngle(); controls.minPolarAngle = controls.maxPolarAngle = p; }
+    else { controls.minPolarAngle = 0.04; controls.maxPolarAngle = Math.PI - 0.04; }
+  }, { capture: true });
+  const relax = () => { controls.minPolarAngle = 0.04; controls.maxPolarAngle = Math.PI - 0.04; };
+  cv.addEventListener('pointerup', relax); cv.addEventListener('pointercancel', relax);
+
+  /* ---------- labels ---------- */
+  function Placer() {
+    const rects = []; let out = '';
+    const hit = r => rects.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    return {
+      block(r) { rects.push(r); },
+      add(x, y, dx, dy, html, op, cls) {
+        const tw = (W < 721 ? 6.1 : 6.9) * html.replace(/<[^>]+>/g, '').length + 6;
+        const cands = [[dx, dy], [dx, dy - 18], [dx, dy + 18], [dx, dy - 36], [dx, dy + 36], [-dx, dy], [-dx, -dy], [dx * 1.6, dy - 26], [dx * 1.6, dy + 26], [-dx, dy + 30], [-dx, dy - 30]];
+        for (const [cx, cy] of cands) {
+          let ddx = cx, ddy = cy;
+          if (ddx > 0 && x + ddx + tw > W - 8) ddx = -ddx; else if (ddx < 0 && x + ddx - tw < 8) ddx = -ddx;
+          if (y + ddy < 16) ddy = Math.abs(ddy) + 4; else if (y + ddy > H - 10) ddy = -Math.abs(ddy) - 4;
+          const tx = x + ddx + (ddx < 0 ? -5 : 5), r = ddx < 0 ? [tx - tw, y + ddy - 10, tx, y + ddy + 6] : [tx, y + ddy - 10, tx + tw, y + ddy + 6];
+          if (r[0] < 4 || r[2] > W - 4) continue;
+          if (!hit(r)) {
+            rects.push(r);
+            const x2 = x + ddx, y2 = y + ddy, anchor = ddx < 0 ? 'end' : 'start';
+            out += `<g opacity="${op.toFixed(3)}"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8a8982" stroke-width="1"/>` +
+              `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#f2f1ec" stroke="#0a0a0a" stroke-width="1"/>` +
+              `<text class="${cls}" x="${tx.toFixed(1)}" y="${(y2 + 4).toFixed(1)}" text-anchor="${anchor}" stroke="#0a0a0a" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${html}</text></g>`;
+            return true;
+          }
+        }
+        return false;
+      },
+      get svg() { return out; }
+    };
+  }
+  let blocks = [];
+  function measureBlocks() {
+    const sr = stageEl.getBoundingClientRect();
+    blocks = ['steps', 'cap', 'scale'].map(id => $(id)).concat([document.querySelector('.ctl')]).map(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
+      return [r.left - sr.left - 4, r.top - sr.top - 4, r.right - sr.left + 4, r.bottom - sr.top + 4];
+    }).filter(Boolean);
+    const lst = $('slist'); if (getComputedStyle(lst).display === 'none') blocks = blocks.filter(b => b[3] - b[1] < 80 || b[1] > 100);
+  }
+  function overlay() {
+    const pl = Placer(); blocks.forEach(b => pl.block(b));
+    const cutO = parseFloat(cutEl.style.opacity) || 0;
+    for (const L of cur.labels) {
+      const k1 = L.k1 - Math.floor(L.k1) >= 0.9 ? Math.floor(L.k1) + 1.05 : L.k1;
+      const op = (L.k0 < 0 ? 1 : sstep(L.k0, L.k0 + 0.06, st.s)) * (1 - sstep(k1 - 0.06, k1, st.s)) * (1 - cutO); if (op < 0.02) continue;
+      const p0 = L.at(); if (!p0) continue;
+      const p = p0.clone().project(camera);
+      if (p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) continue;
+      const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
+      if (blocks.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) continue;
+      pl.add(x, y, L.d[0], L.d[1], typeof L.t === 'function' ? L.t() : L.t, op, L.cls);
+    }
+    ov.innerHTML = pl.svg;
+  }
+
+  /* ---------- render on demand ---------- */
+  const scaleT = $('scaleT'), scaleB = $('scaleB');
+  function lenText(cm) {
+    const m = cm / 100, f = v => String(+v.toPrecision(2));
+    if (m >= 1) return f(m) + ' m'; if (m >= 0.01) return f(m * 100) + ' cm'; if (m >= 1e-3) return f(m * 1e3) + ' mm';
+    if (m >= 1e-6) return f(m * 1e6) + ' µm'; if (m >= 1e-9) return f(m * 1e9) + ' nm'; return f(m * 1e10) + ' Å';
+  }
+  function updateScale() {
+    const wpp = 2 * cam.d * tanV / H * cur.unit, want = 96 * wpp, p = Math.pow(10, Math.floor(Math.log10(want)));
+    let len = p; for (const k of [1, 2, 5, 10]) if (k * p <= want) len = k * p;
+    scaleB.style.width = (len / wpp).toFixed(1) + 'px'; scaleT.textContent = lenText(len);
+  }
+  const LDIR = V3(-0.5, 0.72, 0.62).normalize(), RA = V3(-0.85, 0.3, -0.75).normalize(), RB = V3(0.9, 0.22, -0.6).normalize();
+  function lights() {
+    const q = camera.quaternion, half = Math.max(cam.d * tanV * Math.max(1, W / H) * 1.2, 1e-9);
+    const kd = LDIR.clone().applyQuaternion(q);
+    key.target.position.copy(cam.tgt); key.position.copy(cam.tgt).addScaledVector(kd, half * 4);
+    const c = key.shadow.camera; c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = half * 0.5; c.far = half * 9; c.updateProjectionMatrix();
+    key.shadow.normalBias = half * 0.0012; key.target.updateMatrixWorld();
+    for (const [L, d] of [[rimA, RA], [rimB, RB]]) { L.target.position.copy(cam.tgt); L.position.copy(cam.tgt).addScaledVector(d.clone().applyQuaternion(q), half * 4); L.target.updateMatrixWorld(); }
+  }
+  let raf = 0, visible = true, tween = null, lastStep = -1, simT = 1.3, lastTime = 0, playing = false;
+  const PLAY = 1 / (N * 9);                 // about nine seconds a step
+  function request() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0;
+    const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60; lastTime = now;
+    if (tween) {
+      const u = clamp((now - tween.t0) / tween.dur, 0, 1), v = lerp(tween.a, tween.b, ease(u));
+      setMaster(v, 'tween'); if (u >= 1) tween = null;
+    } else if (playing) {
+      const v = st.m + dt * PLAY;
+      if (v >= 1) { setMaster(1, 'tween'); setPlaying(false); } else setMaster(v, 'tween');
+    }
+    if (!visible && !tween && !playing) { lastTime = 0; return; }
+    apply(st.m); place(); lights();
+    let want = false;
+    if (!RM) { simT += dt; want = cur.animate(simT, dt); } else cur.animate(1.3, 0);
+    renderer.render(scene, camera);
+    overlay(); updateScale(); updateUI();
+    if (tween || want || playing) request(); else lastTime = 0;
+  }
+
+  /* ---------- UI: slider, scroll, buttons, keys, step list, play ---------- */
+  const slider = $('master'), posEl = $('pos'), list = $('slist');
+  STEPS.forEach((S, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'sbtn'; b.dataset.i = i;
+    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${S.title}</span>`;
+    b.addEventListener('click', () => { setPlaying(false); goTo(REST(i)); if (matchMedia('(max-width:720px)').matches) toggleList(false); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  const btns = [...list.querySelectorAll('.sbtn')];
+  function updateUI() {
+    const i = stepOf(st.m);
+    posEl.textContent = `${i + 1} / ${N}`;
+    if (i === lastStep) return; lastStep = i;
+    const S = STEPS[i];
+    btns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', j < i); });
+    const cb = btns[i]; if (cb && list.scrollHeight > list.clientHeight) list.scrollTop = cb.offsetTop - list.clientHeight / 2 + cb.offsetHeight / 2;
+    $('capK').innerHTML = `Step ${i + 1} of ${N} <span>·</span> ${S.meta}`;
+    $('capT').textContent = S.title; $('capP').textContent = S.text;
+    $('stogN').textContent = String(i + 1).padStart(2, '0'); $('stogT').textContent = S.title;
+    slider.setAttribute('aria-valuetext', `Step ${i + 1} of ${N}: ${S.title}`);
+    cv.setAttribute('aria-label', `Clean room, step ${i + 1} of ${N}: ${S.title}. ${S.text}`);
+    $('prev').disabled = st.m <= 0.0005; $('next').disabled = st.m >= 0.9995;
+    measureBlocks();
+  }
+  let secTop = 0, secRange = 1, expectY = null;
+  const BAR = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 52;
+  function measure() { const r = tear.getBoundingClientRect(); secTop = r.top + window.scrollY; secRange = Math.max(1, tear.offsetHeight - stageEl.offsetHeight); }
+  function syncScroll() { const y = Math.round(secTop - BAR() + st.m * secRange); expectY = y; window.scrollTo(0, y); }
+  function setMaster(v, from) {
+    st.m = clamp(v, 0, 1);
+    if (from !== 'slider') slider.value = st.m;
+    if (from !== 'scroll') syncScroll();
+    $('prev').disabled = st.m <= 0.0005; $('next').disabled = st.m >= 0.9995;
+    request();
+  }
+  const playB = $('play');
+  function setPlaying(on) {
+    playing = on; lastTime = 0;
+    playB.setAttribute('aria-pressed', on ? 'true' : 'false'); playB.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    $('playI').textContent = on ? '❚❚' : '▶'; $('playW').textContent = on ? ' Pause' : ' Play';
+    if (on) { tween = null; if (st.m >= 0.999) setMaster(0, 'tween'); request(); }
+  }
+  playB.addEventListener('click', () => setPlaying(!playing));
+  slider.addEventListener('input', () => { tween = null; setPlaying(false); setMaster(+slider.value, 'slider'); });
+  slider.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageDown') { e.preventDefault(); stepNext(1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowDown' || k === 'PageUp') { e.preventDefault(); stepNext(-1); }
+    else if (k === 'Home') { e.preventDefault(); goTo(0); } else if (k === 'End') { e.preventDefault(); goTo(1); }
+  });
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (expectY !== null && Math.abs(y - expectY) < 2) { expectY = null; return; }
+    expectY = null; tween = null; if (playing) setPlaying(false);
+    setMaster((y + BAR() - secTop) / secRange, 'scroll');
+  }, { passive: true });
+  function goTo(v) {
+    if (RM) { tween = null; setMaster(v, 'tween'); return; }
+    const a = st.m, dur = clamp(Math.abs(v - a) * N * 1500, 450, 2600);
+    tween = { a, b: v, t0: performance.now(), dur }; request();
+  }
+  function stepNext(dir) {
+    setPlaying(false);
+    const m = tween ? tween.b : st.m;
+    if (dir > 0) { for (let i = 0; i < N; i++) if (REST(i) > m + 0.002) return goTo(REST(i)); }
+    else { for (let i = N - 1; i >= 0; i--) if (REST(i) < m - 0.002) return goTo(REST(i)); goTo(0); }
+  }
+  $('next').addEventListener('click', () => stepNext(1));
+  $('prev').addEventListener('click', () => stepNext(-1));
+  $('reset').addEventListener('click', () => {
+    if (RM) { azOff = polOff = 0; request(); return; }
+    const a0 = azOff, p0 = polOff, t0 = performance.now();
+    const run = now => { const u = clamp((now - t0) / 450, 0, 1), e = ease(u); azOff = a0 * (1 - e); polOff = p0 * (1 - e); request(); if (u < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.tagName === 'BUTTON' || tg.isContentEditable)) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const r = stageEl.getBoundingClientRect(); if (r.bottom < innerHeight * 0.4 || r.top > innerHeight * 0.6) return;
+    e.preventDefault(); stepNext(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  const stEl = $('steps'), stog = $('stoggle');
+  function toggleList(open) { stEl.classList.toggle('open', open); stog.setAttribute('aria-expanded', open ? 'true' : 'false'); measureBlocks(); request(); }
+  stog.addEventListener('click', () => toggleList(!stEl.classList.contains('open')));
+
+  function capMax() {
+    const k = $('capK'), t = $('capT'), p = $('capP'), cap = $('cap'), save = [k.innerHTML, t.textContent, p.textContent];
+    let hmax = 0;
+    for (const S of STEPS) { k.innerHTML = `Step 18 of ${N} <span>·</span> ${S.meta}`; t.textContent = S.title; p.textContent = S.text; hmax = Math.max(hmax, cap.offsetHeight); }
+    [k.innerHTML, t.textContent, p.textContent] = save; return hmax;
+  }
+  function layout() {
+    W = stageEl.clientWidth; H = stageEl.clientHeight; if (!W || !H) return;
+    renderer.setSize(W, H, false); camera.aspect = W / H;
+    const mobile = W < 721;
+    let x0 = 0, x1 = W, y0 = 0, y1 = H - 62;
+    if (mobile) { y0 = 52; y1 = H - 60 - capMax() - 8; } else { x1 = W - (W < 981 ? 238 : 276); y1 = H - 62 - capMax() * (W < 1200 ? 0.45 : 0.22); }
+    view = { fw: x1 - x0, fh: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    camera.setViewOffset(W, H, Math.round(W / 2 - view.cx), Math.round(H / 2 - view.cy), W, H);
+    camera.updateProjectionMatrix();
+    const pinned = window.scrollY + BAR() >= secTop - 1 && window.scrollY + BAR() <= secTop + secRange + 1;
+    measure(); measureBlocks(); if (pinned) syncScroll(); request();
+  }
+  new ResizeObserver(layout).observe(stageEl);
+  new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) request(); }, { rootMargin: '120px' }).observe(stageEl);
+  addEventListener('load', () => { measure(); setMaster((window.scrollY + BAR() - secTop) / secRange, 'scroll'); });
+  tear.style.height = `calc(${N} * 80vh + 100vh)`;
+  layout(); measure();
+  st.m = clamp((window.scrollY + BAR() - secTop) / secRange, 0, 1); slider.value = st.m;
+  request();
+}
+main();
+</script>
+</body>
+</html>
