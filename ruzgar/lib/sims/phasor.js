@@ -83,7 +83,7 @@ export function mount(el, opts = {}) {
     arrow(t1, r.Vs, RED, 'jX·I', 2.2, false, 4, true);
     arrow([0, 0], r.Vs, BLUE, 'V_s', 2.2, false, -14);
     // current drawn from the origin, scaled so that |I| = 0.25 of the horizontal span (marked)
-    const k = 0.22 * span / Math.max(cabs(I), 1e-9); arrow(Vr, [Vr[0] + I[0] * k, Vr[1] + I[1] * k], GREEN, 'I (×' + sig(k, 2) + ')', 2, true, 14);
+    const ki = 0.22 * span / Math.max(cabs(I), 1e-9); arrow(Vr, [Vr[0] + I[0] * ki, Vr[1] + I[1] * ki], GREEN, 'I (×' + sig(ki, 2) + ')', 2, true, 14);
     c.fillStyle = MUTED; c.textAlign = 'left'; c.font = '400 11.5px "Archivo",sans-serif';
     c.fillText(t({ tr: 'Görünüm yakınlaştırılmış; gerilimler pu, V_r = ' + num(r.V, 3), en: 'View zoomed; voltages in pu, V_r = ' + num(r.V, 3) }), 12, H - 14);
     c.fillText(t({ tr: 'δ = ' + num(r.delta * 180 / Math.PI, 2) + '°,  φ = ' + num(Math.atan2(-I[1], I[0]) * 180 / Math.PI, 1) + '°', en: 'δ = ' + num(r.delta * 180 / Math.PI, 2) + '°,  φ = ' + num(Math.atan2(-I[1], I[0]) * 180 / Math.PI, 1) + '°' }), 12, 16);
