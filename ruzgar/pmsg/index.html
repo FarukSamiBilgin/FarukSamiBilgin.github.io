@@ -23,6 +23,7 @@
 .slide .flow{font-size:.68em;line-height:1.6;background:#f4f4f0;border-radius:10px;padding:.6em .8em}
 .slide .take{font-size:.78em;max-width:44em;margin-top:1em}
 .slide .cards{display:grid;gap:.7em;margin:.6em 0;width:100%}
+.slide .cards.c1{grid-template-columns:1fr}
 .slide .cards.c2{grid-template-columns:repeat(2,1fr)}
 .slide .cards.c3{grid-template-columns:repeat(3,1fr)}
 .slide .cards.c4{grid-template-columns:repeat(4,1fr)}
@@ -38,7 +39,7 @@
 .slide .chainc .card:not(:last-child)::after{content:"→";position:absolute;right:-.62em;top:50%;transform:translateY(-50%);color:#121212;font-size:.9em}
 .slide ol.refs li{font-size:.62em;margin-bottom:.4em;max-width:60em}
 .slide .td.inl{height:min(66vh,700px);min-height:0;margin:0;border-radius:12px}
-@media (max-width:820px){.slide .cards.c3,.slide .cards.c4,.slide .cards.c2{grid-template-columns:1fr}}
+@media (max-width:820px){.slide .cards{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body data-page="sunum">
@@ -176,17 +177,18 @@
 </section>
 
 <!-- 11 -->
-<section class="slide center" data-time="70">
-  <div style="width:100%">
+<section class="slide split" data-time="80">
+  <div>
     <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / PMSG fiziği</div>
     <h2>PMSG neden rüzgâr santrallerinde kullanılır?</h2>
     <p class="dek">Doğrudan tahrik mümkündür; ancak her PMSG türbini dişlisiz olmak zorunda değildir.</p>
-    <div class="cards c2">
+    <div class="cards c1">
       <div class="card good"><h3>Avantajlar</h3><ul><li>Harici rotor uyartımı gerektirmez: fırça ve uyarma kaybı yok</li><li>Düşük devirli, çok kutuplu tasarım mümkün</li><li>Tam dönüştürücü ile hız ve şebeke kontrolü ayrılabilir</li></ul></div>
       <div class="card warn"><h3>Tasarım kısıtları</h3><ul><li>Mıknatıs maliyeti, tedariki ve sıcaklıkla demanyetizasyon riski</li><li>Büyük doğrudan tahrik makinesinde çap ve kütle</li><li>Dönüştürücü maliyeti, kayıpları ve akım sınırı</li></ul></div>
     </div>
     <p class="src">Kaynak: Burton vd., Wind Energy Handbook (2021); Raouf vd., Energies 16, 2147 (2023).</p>
   </div>
+  <div class="vis"><div data-sim="pd-ddrive"></div></div>
   <aside class="notes" lang="tr">PMSG’de rotor alanı mıknatıslarla sağlandığı için rotor uyarma kaybı ve fırça ihtiyacı yoktur. Yüksek kutup sayısıyla düşük devirlerde çalışabilmesi doğrudan tahrik tasarımlarını mümkün kılar. Bu durumda dişli kutusu kaldırılabilir; ancak generatörün çapı ve kütlesi büyüyebilir. Dişli kutulu PMSG çözümleri de vardır. Tam ölçekli dönüştürücü geniş hız aralığı ve reaktif güç kontrolü sağlar, fakat maliyet, anahtarlama kayıpları ve ısıl tasarım gerektirir. Mıknatıs tedariki ve sıcaklık kaynaklı demanyetizasyon riski de değerlendirilmelidir.</aside>
 </section>
 
@@ -473,37 +475,34 @@
 </section>
 
 <!-- 33 -->
-<section class="slide center" data-time="70">
-  <div style="width:100%">
+<section class="slide split" data-time="90">
+  <div>
     <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Sonuç</div>
     <h2>Şebekeye etkiler ve mühendislik önlemleri</h2>
     <p class="dek">Reaktif güç kontrolü yalnızca bir boyuttur; değişken üretim ve dönüştürücü davranışı da değerlendirilmelidir.</p>
-    <div class="cards c4">
+    <div class="cards c2">
       <a class="card" href="#21"><h3>Gerilim</h3><p>Q kontrolü, STATCOM, şönt kompanzasyon</p></a>
       <div class="card"><h3>Frekans</h3><p>Aktif güç rezervi, sentetik atalet kontrolü</p></div>
       <div class="card"><h3>Güç kalitesi</h3><p>Filtre, PWM, harmonik ve flicker analizi</p></div>
       <a class="card" href="#29"><h3>Zayıf şebeke</h3><p>Kısa devre gücü, PLL ve kontrol koordinasyonu</p></a>
-    </div>
+    </div><p class="try">Sağda konuyu seçin, önlemi açıp kapatın.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
+  <div class="vis"><div data-sim="pd-impacts"></div></div>
   <aside class="notes" lang="tr">Rüzgârın değişkenliği aktif güçte dalgalanmalara yol açabilir. Reaktif güç kontrolü ise bağlantı noktasında gerilimi destekler. Güç elektroniği harmonik üretme potansiyeline sahiptir; filtre ve uygun anahtarlama kontrolü kullanılır. Tam dönüştürücülü PMSG’nin mekanik ataleti şebekeye doğrudan bağlı değildir; özel kontrol ile sentetik atalet veya hızlı frekans desteği sağlanabilir. Zayıf şebekede PLL, gerilim kontrolü ve diğer dönüştürücüler arasındaki etkileşim önem kazanır. Şebeke kodu, üretici kapasitesi ve sistem çalışmaları birlikte değerlendirilmelidir.</aside>
 </section>
 
 <!-- 34 -->
-<section class="slide center" data-time="90">
-  <div style="width:100%">
+<section class="slide split" data-time="90">
+  <div>
     <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Sonuç</div>
     <h2>Sonuç: generatör, dönüştürücü ve şebeke birlikte tasarlanır</h2>
     <p class="dek">PMSG’nin değişken hız avantajı, tam ölçekli dönüştürücü ve kontrollü reaktif güç ile şebekeye taşınır.</p>
-    <div class="cards c4 chainc">
-      <a class="card" href="#6"><h3>PMSG</h3><p>enerji dönüşümü</p></a>
-      <a class="card" href="#16"><h3>MSC</h3><p>tork / hız</p></a>
-      <a class="card" href="#23"><h3>GSC</h3><p>P–Q kontrolü</p></a>
-      <a class="card hl" href="#29"><h3>PCC</h3><p>gerilim hedefi</p></a>
-    </div>
     <p class="take"><b>Temel çıkarım.</b> Reaktif güç için ayrı rotor uyartımı gerekmez. Tam dönüştürücü şebeke tarafında Q üretip emebilir; bu kabiliyet çalışma noktasına ve ekipman sınırlarına bağlıdır.</p>
+    <p class="try">Rüzgârı değiştirin: P değişir, Q kapasitesi daralır; gerilim hedefini değiştirin: yalnız Q değişir.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
+  <div class="vis"><div data-sim="pd-system"></div></div>
   <aside class="notes" lang="tr">Özetle PMSG kalıcı mıknatıslarla rotor alanı oluşturan bir senkron makinedir. Türbinin değişken hızda çalışmasını tam ölçekli dönüştürücü mümkün kılar. Makine tarafı tork ve MPPT kontrolü yaparken şebeke tarafı DC bara gerilimini ve reaktif gücü düzenler. Reaktif güç gerilim desteği açısından önemli olmakla birlikte dönüştürücünün akım sınırlarıyla kısıtlanır. Santral seviyesinde kapasitör, reaktör, SVC veya STATCOM ile koordinasyon sağlanabilir. Bu nedenle tek bir cihazı değil tüm enerji dönüşüm ve şebeke bağlantı zincirini tasarlamak gerekir. Dinlediğiniz için teşekkür ederim.</aside>
 </section>
 

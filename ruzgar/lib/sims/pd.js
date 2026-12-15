@@ -957,3 +957,162 @@ export function calc(el) {
   }
   draw();
 }
+
+/* ====================================================================================
+   S11 · why PMSG: direct drive against a geared machine for the same power
+   ==================================================================================== */
+export function ddrive(el) {
+  const F = figure(el);
+  const st = controls(F.box, [
+    { key: 'P', label: 'Türbin gücü', min: 1, max: 15, step: 0.5, value: 5, unit: 'MW', fmt: v => f(v, 1) },
+    { key: 'n', label: 'Rotor hızı (anma)', min: 6, max: 20, step: 0.1, value: 12.1, unit: 'dev/dk', fmt: v => f(v, 1) },
+    { key: 'g', type: 'seg', label: 'Dişli kutulu makine', options: [{ v: 10, label: '1:10 (orta hız)' }, { v: 100, label: '1:100 (yüksek hız)' }], value: 100 }
+  ], () => { S.redraw(); upd(); });
+  const ro = readout(F.box);
+  let th = 0;
+  const calc = () => {
+    const w = st.n * TAU / 60, T = st.P * 1e6 / w, Tg = T / st.g, sig = 50e3;           // air-gap shear stress σ ≈ 50 kPa
+    const vol = T / (2 * sig), volg = Tg / (2 * sig);                                     // rotor volume πD²L/4 ≈ T/(2σ)
+    const D = Math.cbrt(vol * 4 / Math.PI / 0.25), Dg = Math.cbrt(volg * 4 / Math.PI / 0.6);   // L/D = 0.25 (ring) and 0.6
+    const p = Math.round(10 * 60 / st.n), pg = Math.max(1, Math.round(50 * 60 / (st.n * st.g)));
+    return { T, Tg, D, Dg, p, pg, ng: st.n * st.g };
+  };
+  const S = stage(F, 'tall', (c, W, H, k) => {
+    const R = calc(), sc = Math.min(W * 0.21, H * 0.32) / Math.max(R.D / 2, 0.5);
+    const machine = (cx, cy, D, p, label, sub, spin) => {
+      const Ro = Math.max(10 * k, D / 2 * sc), n2 = Math.min(2 * p, 160);
+      c.fillStyle = '#d9d8d2'; c.beginPath(); c.arc(cx, cy, Ro, 0, TAU); c.fill();
+      c.fillStyle = '#4a4a47'; c.beginPath(); c.arc(cx, cy, Ro * 0.86, 0, TAU); c.fill();
+      for (let m = 0; m < n2; m++) { const a0 = spin + m / n2 * TAU, a1 = a0 + TAU / n2 * 0.8; c.beginPath(); c.arc(cx, cy, Ro * 0.86, a0, a1); c.arc(cx, cy, Ro * 0.78, a1, a0, true); c.closePath(); c.fillStyle = m % 2 ? BLUE : RED; c.fill(); }
+      txt(c, label, cx, cy + Math.max(Ro, 24 * k) + 16 * k, { k, size: 13, w: 600, mw: W * 0.42 });
+      txt(c, sub, cx, cy + Math.max(Ro, 24 * k) + 33 * k, { k, size: 11.5, color: MU, mw: W * 0.42 });
+    };
+    const cy = H * 0.42;
+    machine(W * 0.27, cy, R.D, R.p, 'Doğrudan tahrik', `Ø ≈ ${f(R.D, 1)} m · ${2 * R.p} kutup`, th);
+    machine(W * 0.75, cy, R.Dg, R.pg, `Dişli kutusu 1:${st.g} + generatör`, `Ø ≈ ${f(R.Dg, 2)} m · ${2 * R.pg} kutup`, th * st.g / 20);
+    // gearbox box between
+    rrect(c, W * 0.55, cy - 14 * k, 34 * k, 28 * k, 4 * k); c.fillStyle = GOLD; c.fill(); txt(c, 'dişli', W * 0.55 + 17 * k, cy, { k, size: 10.5, w: 600, color: '#fff' });
+    txt(c, 'aynı ölçekte; Ø ≈ ∛(T / σ): tork büyüdükçe makine büyür', W / 2, H - 10 * k, { k, size: 11.5, color: MU, mw: W - 16 * k });
+  });
+  function upd() {
+    const R = calc();
+    ro.set([{ k: 'Tork (doğrudan)', v: f(R.T / 1e6, 2) + ' MN·m', hi: true }, { k: 'Tork (dişlili)', v: f(R.Tg / 1e3, 1) + ' kN·m' }, { k: 'Generatör hızı', v: f(st.n, 1) + ' / ' + f(R.ng, 0) + ' dev/dk' },
+      { k: 'Çap oranı', v: '×' + f(R.D / R.Dg, 1), hi: true }, { k: 'Dişli', v: 'bakım + kayıp, ama küçük makine' }]);
+  }
+  loop(el, (T, dt) => { th += dt * st.n * TAU / 60 * 3; S.redraw(); });
+  upd();
+}
+
+/* ====================================================================================
+   S33 · grid impacts: four short experiments
+   ==================================================================================== */
+/** PCC voltage for injection P + jQ into a stiff grid (1 pu) behind jX; null past the nose of the P–V curve */
+function pvNose(P, Q, X) { const b = 1 + 2 * Q * X, D = b * b - 4 * X * X * (P * P + Q * Q); return D < 0 ? null : Math.sqrt((b + Math.sqrt(D)) / 2); }
+export function impacts(el) {
+  const F = figure(el);
+  const st = controls(F.box, [
+    { key: 't', type: 'seg', label: 'Konu', options: [{ v: 'v', label: 'Gerilim' }, { v: 'f', label: 'Frekans' }, { v: 'h', label: 'Güç kalitesi' }, { v: 'w', label: 'Zayıf şebeke' }], value: 'v' },
+    { key: 'on', type: 'check', label: 'Önlem devrede (Q kontrolü / sentetik atalet / filtre / Q desteği)', value: true }
+  ], () => draw());
+  const cv = F.canvas('tall'), ro = readout(F.box);
+  const pl = new Plot(cv, { x: { min: 0, max: 60 }, y: { min: 0, max: 1 }, legendPos: 'left' });
+  function draw() {
+    const on = st.on, ser = [], marks = [];
+    if (st.t === 'v') {                      // gusty wind → P(t) → PCC voltage, with and without Q control
+      const P = [], V0 = [], V1 = []; let g = 0, maxd0 = 0, maxd1 = 0, pf = 0.7;
+      for (let i = 0; i <= 600; i++) {
+        const t = i / 10; g = 0.7 + 0.18 * Math.sin(t * 0.7) + 0.1 * Math.sin(t * 2.3 + 1) + 0.05 * Math.sin(t * 5.1);
+        const p = clamp(g, 0, 1), R = 0.03, X = 0.15, v0 = 1 + R * p; pf += (p - pf) * 0.1 / 1.5; const q = clamp(-(R / X) * pf, -0.33, 0.33), v1 = 1 + R * p + X * q;   // Q loop lags P by ~1.5 s
+        P.push([t, p]); V0.push([t, v0]); V1.push([t, v1]); maxd0 = Math.max(maxd0, Math.abs(v0 - 1)); maxd1 = Math.max(maxd1, Math.abs(v1 - 1));
+      }
+      pl.setAxes({ x: { min: 0, max: 60, label: 'zaman (s)' }, y: { min: 0.98, max: 1.04, label: 'PCC gerilimi (pu)' }, y2: { min: 0, max: 1.2, label: 'P (pu)' } });
+      ser.push({ data: P, color: GREEN, width: 1.4, y2: true, label: 'aktif güç (rüzgâr)' }, { data: on ? V1 : V0, color: on ? BLUE : RED, width: 2.4, label: on ? 'V, Q kontrolü ile' : 'V, Q kontrolü yok' });
+      marks.push({ type: 'hband', y0: 0.99, y1: 1.01, color: 'rgba(91,138,90,.08)' });
+      ro.set([{ k: 'En büyük sapma', v: '%' + f(100 * (on ? maxd1 : maxd0), 2), hi: true }, { k: 'Önlem', v: on ? 'Q = −(R/X)·P' : 'yok' }, { k: 'Bağıntı', v: 'ΔV ≈ R·P + X·Q' }]);
+    } else if (st.t === 'f') {               // loss of 10 % generation: frequency with and without synthetic inertia
+      const H = 4, Hs = on ? 3 : 0, D = 1.2, R = 0.05, Tg = 5, d = [];
+      let fd = 0, pm = 0, nad = 0, df0 = 0;
+      for (let i = 0; i <= 3000; i++) {
+        const t = i * 0.01, dP = t > 1 ? -0.1 : 0;
+        const pin = Hs > 0 ? -2 * Hs * df0 : 0;               // inertia emulation: ΔP = −2H_s df/dt
+        const dfd = (dP + pm + pin - D * fd) / (2 * H); df0 = dfd; fd += dfd * 0.01; pm += ((-fd / R) - pm) / Tg * 0.01;
+        d.push([t, 50 * (1 + fd)]); nad = Math.min(nad, fd);
+      }
+      pl.setAxes({ x: { min: 0, max: 30, label: 'zaman (s)' }, y: { min: 49.3, max: 50.1, label: 'frekans (Hz)' }, y2: null });
+      ser.push({ data: d, color: on ? BLUE : RED, width: 2.4, label: on ? 'sentetik atalet ile' : 'tam dönüştürücü: atalet yok' });
+      marks.push({ type: 'hline', y: 49.5, color: FA, dash: [4, 4], label: 'örnek alt sınır' });
+      ro.set([{ k: 'En düşük frekans', v: f(50 * (1 + nad), 2) + ' Hz', hi: true }, { k: 'Olay', v: '%10 üretim kaybı, t = 1 s' }, { k: 'Neden', v: 'PMSG hızı şebekeden ayrık' }]);
+    } else if (st.t === 'h') {               // PWM-like current with and without an LCL filter
+      const d = []; let s2 = 0, s1 = 0;
+      for (let i = 0; i <= 800; i++) {
+        const t = i / 800 * 0.04, h1 = Math.sin(TAU * 50 * t), hs = (on ? 0.012 : 0.12) * Math.sin(TAU * 2500 * t) + (on ? 0.006 : 0.06) * Math.sin(TAU * 5000 * t + 1);
+        d.push([t * 1000, h1 + hs]); s1 += h1 * h1; s2 += hs * hs;
+      }
+      pl.setAxes({ x: { min: 0, max: 40, label: 'zaman (ms)' }, y: { min: -1.4, max: 1.4, label: 'faz akımı (pu)' }, y2: null });
+      ser.push({ data: d, color: on ? BLUE : RED, width: 1.6, label: on ? 'LCL filtre sonrası' : 'filtresiz dönüştürücü akımı' });
+      ro.set([{ k: 'THD (yaklaşık)', v: '%' + f(100 * Math.sqrt(s2 / s1), 1), hi: true }, { k: 'Anahtarlama', v: '2,5 kHz + 5 kHz' }, { k: 'Çözüm', v: 'filtre, PWM seçimi' }]);
+    } else {                                 // weak grid: PV curves for SCR 2, 3, 6
+      const curves = [[2, RED], [3, GOLD], [6, BLUE]];
+      pl.setAxes({ x: { min: 0, max: 1.6, label: 'santral aktif gücü P (pu)' }, y: { min: 0.6, max: 1.15, label: 'PCC gerilimi (pu)' }, y2: null });
+      let vAt = [];
+      for (const [scr, col] of curves) {
+        const X = 1 / scr, d = [];
+        for (let i = 0; i <= 160; i++) { const v = pvNose(i / 100, on ? 0.3 : 0, X); if (v === null) break; d.push([i / 100, v]); }
+        ser.push({ data: d, color: col, width: 2.2, label: `KDO = ${scr}` }); vAt.push(pvNose(1, on ? 0.3 : 0, X));
+      }
+      ro.set([{ k: 'V(P = 1), KDO 2', v: vAt[0] === null ? 'çöküş' : f(vAt[0], 3) + ' pu', hi: true }, { k: 'KDO 3', v: vAt[1] === null ? 'çöküş' : f(vAt[1], 3) + ' pu' }, { k: 'KDO 6', v: f(vAt[2], 3) + ' pu' }, { k: 'Q desteği', v: on ? '0,3 pu' : 'yok' }]);
+    }
+    pl.draw({ series: ser, marks });
+  }
+  draw();
+}
+
+/* ====================================================================================
+   S34 · the whole chain at once: wind → PMSG → MSC → DC → GSC → PCC
+   ==================================================================================== */
+export function system(el) {
+  const F = figure(el);
+  const st = controls(F.box, [
+    { key: 'v', label: 'Rüzgâr hızı', min: 3, max: 25, step: 0.1, value: 9, unit: 'm/s', fmt: v => f(v, 1) },
+    { key: 'Vr', label: 'PCC gerilim hedefi', min: 0.96, max: 1.05, step: 0.005, value: 1.02, unit: 'pu', fmt: v => f(v, 3) }
+  ], () => { calc(); S.redraw(); });
+  const ro = readout(F.box);
+  let O = null, T = 0, dots = [];
+  function calc() {
+    const t = turb(st.v), Sb = 5.5, P = t.Pe / 1e6, X = 0.12, Rr = 0.02;
+    const Qm = Math.sqrt(Math.max(0, Sb * Sb - P * P)), Q = clamp((st.Vr - 1 - Rr * P / Sb) / X * Sb, -Qm, Qm), V = 1 + Rr * P / Sb + X * Q / Sb;
+    O = { ...t, P, Q, Qm, V };
+    ro.set([{ k: 'Rotor', v: f(t.n, 1) + ' dev/dk' }, { k: 'fₑ', v: f(t.fe, 1) + ' Hz' }, { k: 'P', v: f(P, 2) + ' MW', hi: true }, { k: 'Q', v: f(Q, 2) + ' / ±' + f(Qm, 2) + ' MVAr', hi: true }, { k: 'PCC', v: f(V, 3) + ' pu' }]);
+  }
+  const S = stage(F, 'tall', (c, W, H, k) => {
+    if (!O) return;
+    const names = ['PMSG', 'MSC', 'DC bara', 'GSC', 'PCC'], subs = [`${f(O.fe, 1)} Hz`, 'tork / hız', '≈ 1100 V', 'P–Q', `${f(O.V, 3)} pu`];
+    const n = 5, gap = W * 0.03, bw = (W - gap * (n + 1)) / n, bh = Math.min(H * 0.22, 80 * k), y = H * 0.12;
+    for (let i = 0; i < n; i++) {
+      const x = gap + i * (bw + gap);
+      rrect(c, x, y, bw, bh, 9 * k); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = i === 4 ? RED : LN; c.lineWidth = i === 4 ? 1.8 : 1.1; c.stroke();
+      txt(c, names[i], x + bw / 2, y + bh * 0.38, { k, size: 14.5, w: 600, mw: bw * 0.88 }); txt(c, subs[i], x + bw / 2, y + bh * 0.7, { k, size: 11.5, color: MU, mw: bw * 0.88 });
+      if (i < n - 1) arrow(c, x + bw + 2, y + bh / 2, x + bw + gap - 2, y + bh / 2, FA, 1.3, 6 * k);
+    }
+    for (const d of dots) { c.fillStyle = d.q ? RED : GREEN; c.beginPath(); c.arc(d.x, y + bh + (d.q ? 26 : 12) * k, 3 * k, 0, TAU); c.fill(); }
+    txt(c, 'P (yeşil): rüzgârdan şebekeye', gap, y + bh + 44 * k, { k, size: 11.5, color: GREEN, align: 'left' });
+    txt(c, 'Q (kırmızı): yalnız GSC ↔ şebeke', gap, y + bh + 60 * k, { k, size: 11.5, color: RED, align: 'left' });
+    // P–Q dial
+    const cx = W * 0.72, cy = H * 0.9, R = Math.min(W * 0.22, H * 0.42);
+    c.strokeStyle = FG; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R, Math.PI, TAU); c.stroke();
+    c.strokeStyle = LN; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - R * 1.1, cy); c.lineTo(cx + R * 1.1, cy); c.moveTo(cx, cy); c.lineTo(cx, cy - R * 1.1); c.stroke();
+    const px = cx + O.Q / 5.5 * R, py = cy - O.P / 5.5 * R;
+    c.strokeStyle = GREEN; c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx - O.Qm / 5.5 * R, py); c.lineTo(cx + O.Qm / 5.5 * R, py); c.stroke();
+    c.fillStyle = BLUE; c.beginPath(); c.arc(px, py, 6 * k, 0, TAU); c.fill();
+    txt(c, 'Q', cx + R * 1.1, cy - 10 * k, { k, size: 11.5, color: MU }); txt(c, 'P', cx - 10 * k, cy - R * 1.02, { k, size: 11.5, color: MU });
+    txt(c, 'P–Q sınırı (5,5 MVA)', cx, cy - R - 12 * k, { k, size: 11.5, color: MU });
+  });
+  loop(el, (tt, dt) => {
+    T = tt; const W = S.cv.clientWidth, gap = W * 0.03, bw = (W - gap * 6) / 5, rate = O ? O.P / 5 : 0;
+    if (Math.random() < rate * 0.8) dots.push({ x: gap, q: false });
+    if (O && Math.random() < Math.abs(O.Q) / 5.5 * 0.8) dots.push({ x: O.Q >= 0 ? gap * 4 + bw * 3 : W - gap, q: true, dir: O.Q >= 0 ? 1 : -1 });
+    for (const d of dots) d.x += (d.q ? d.dir : 1) * dt * W * 0.18;
+    dots = dots.filter(d => d.q ? (d.dir > 0 ? d.x < W - gap : d.x > gap * 4 + bw * 3) : d.x < W - gap); S.redraw();
+  });
+  calc();
+}

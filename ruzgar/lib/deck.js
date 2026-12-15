@@ -152,6 +152,18 @@ if (PRESENTER) {
   window.addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
   chan && (chan.onmessage = e => { if (e.data.cmd === 'n') next(); else if (e.data.cmd === 'p') prev(); });
   setInterval(() => { if (C.timer.classList.contains('on')) C.timer.textContent = t0 ? `${fmtT((Date.now() - t0) / 1000)} / ${fmtT(total)}` : fmtT(0); }, 1000);
+  // on-screen arrows and swipe: phones and tablets have no arrow keys
+  const nav = document.createElement('div'); nav.className = 'dk-nav';
+  nav.innerHTML = '<button type="button" aria-label="Önceki slayt">‹</button><button type="button" aria-label="Sonraki slayt">›</button>';
+  document.body.append(nav);
+  const [bp, bn] = nav.querySelectorAll('button'); bp.onclick = () => prev(); bn.onclick = () => next();
+  let tx0 = null, ty0 = 0;
+  const noSwipe = el => el.closest('input, canvas, .td, .seg, .ctrls, svg, .dk-over');
+  document.addEventListener('touchstart', e => { if (e.touches.length !== 1 || noSwipe(e.target)) { tx0 = null; return; } tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (tx0 === null) return; const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) dx < 0 ? next() : prev();
+  }, { passive: true });
   // click on the slide margin advances (not on controls or 3-D stages)
   document.querySelector('.slides').addEventListener('click', e => {
     if (e.target.closest('button, a, input, canvas, label, .td, .fig, summary, details')) return;

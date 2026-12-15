@@ -98,7 +98,7 @@ export function mount(el, opts = {}) {
     const Lw = Math.min(W * 0.42, 420);
     c.strokeStyle = GOLD; c.setLineDash([3, 3]); c.lineWidth = 1.2; { const [a, b] = X(0, 0), [d, f] = X(Lw * Math.cos(theta), Lw * Math.sin(theta)); c.beginPath(); c.moveTo(a, b); c.lineTo(d, f); c.stroke(); } c.setLineDash([]);
     // velocity triangle: W drawn so that it ends at the leading edge; its components along the plane and the axis
-    const k = S / Math.max(Wm, 1e-6), tx = tg * k, ay = ax * k;
+    const kv = S / Math.max(Wm, 1e-6), tx = tg * kv, ay = ax * kv;
     arrow(tx, ay, 0, 0, FG, 2.2);
     arrow(tx, ay, 0, ay, BLUE, 1.5, [5, 3]);                        // tangential component, towards −x
     arrow(0, ay, 0, 0, GOLD, 1.5, [5, 3]);                          // axial component, downwind
