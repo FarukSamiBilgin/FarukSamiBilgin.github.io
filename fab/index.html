@@ -159,25 +159,49 @@ figcaption,.links,.row p,.ctl label{font-stretch:100%}
 .top a,.top span{white-space:nowrap}
 @media (max-width:900px){.top span a:not(:last-child){display:none}}
 
-/* fab: a black cut between stations, and the play button */
+/* fab: a black cut between stations, the play button, the language switch, the Turkish step-by-step */
 .cut{position:absolute;inset:0;background:#0a0a0a;opacity:0;pointer-events:none}
 .dbtn[aria-pressed=true]{border-color:var(--gold);color:#fbfaf6}
+html[lang=tr] .en{display:none!important}
+html[lang=en] .tr{display:none!important}
+.tsr{display:flex;align-items:center;gap:18px}
+.lsw{display:inline-flex;gap:2px}
+.lsw button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:#8d8b84;background:none;border:0;border-bottom:1px solid transparent;padding:3px 5px;cursor:pointer}
+.lsw button[aria-pressed=true]{color:#f2f2f0;border-bottom-color:var(--gold)}
+.lsw button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.detail{padding-top:64px}
+.detail .dh{font:300 clamp(30px,5vw,40px)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 12px}
+.detail .di{color:var(--muted);margin:0 0 26px}
+.dstep{border-top:1px solid var(--line2);padding:30px 0 14px;scroll-margin-top:70px}
+.dstep .dn{font:500 11.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.dstep h3{font-size:27px;line-height:1.2;margin:8px 0 4px}
+.dstep .dm{font:400 14.5px/1.5 var(--sans);color:var(--muted);margin:0 0 6px}
+.dstep h4{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--fg);margin:22px 0 6px}
+.dstep p{font-size:17.5px;line-height:1.62;margin:0 0 .6em}
+.dstep ul{margin:0 0 .6em;padding-left:1.15em}
+.dstep li{font-size:17px;line-height:1.55;margin:0 0 .35em}
+.dgo{margin:12px 0 6px;font:500 13px/1 var(--sans);color:var(--fg);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:9px 15px;cursor:pointer}
+.dgo:hover{border-color:var(--accent)}
+.dgo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 
-<div class="top"><a href="../">Faruk Sami Bilgin</a><a href="../#contents">Notes<span class="long"> on quantum devices</span></a></div>
+<div class="top"><a href="../">Faruk Sami Bilgin</a><span class="tsr"><span class="lsw" role="group" aria-label="Language · Dil"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="tr" aria-pressed="false">TR</button></span><a href="../#contents"><span class="en">Notes<span class="long"> on quantum devices</span></span><span class="tr">Notlar<span class="long">: kuantum cihazları</span></span></a></span></div>
 
 <article>
 <header class="head col">
-  <div class="kicker">A clean room in 3D · Notes on quantum devices</div>
-  <h1>Making a qubit, layer by layer</h1>
-  <p class="dek">A superconducting qubit is a few thin films on a slice of silicon. Each film is grown from a gas or a vapour, atom by atom, in a machine built for that one job. Here are those machines, opened up and running: argon plasma knocking atoms off a target, resist flung across a spinning wafer, gases taking turns on a surface, and aluminium evaporated twice through a bridge of plastic to make a Josephson junction.</p>
-  <div class="by"><b>Faruk Sami Bilgin</b> · December 2026</div>
+  <div class="kicker"><span class="en">A clean room in 3D · Notes on quantum devices</span><span class="tr">Üç boyutlu bir temiz oda · Kuantum cihaz notları</span></div>
+  <h1><span class="en">Making a qubit, layer by layer</span><span class="tr">Kübit nasıl yapılır, katman katman</span></h1>
+  <p class="dek en">A superconducting qubit is a few thin films on a slice of silicon. Each film is grown from a gas or a vapour, atom by atom, in a machine built for that one job. Here are those machines, opened up and running: argon plasma knocking atoms off a target, resist flung across a spinning wafer, gases taking turns on a surface, and aluminium evaporated twice through a bridge of plastic to make a Josephson junction.</p>
+  <p class="dek tr">Süperiletken bir kübit, bir silisyum dilimi üzerindeki birkaç ince filmden ibarettir. Her film, yalnızca o iş için yapılmış bir makinede, bir gazdan ya da buhardan atom atom büyütülür. İşte o makineler, içleri açılmış ve çalışır halde: hedeften atom koparan argon plazması, dönen wafer’ın üzerinden savrulan rezist, yüzeyde sırayla tepkimeye giren gazlar ve bir Josephson eklemi yapmak için plastik bir köprünün içinden iki kez buharlaştırılan alüminyum.</p>
+  <div class="by"><b>Faruk Sami Bilgin</b> · <span class="en">December 2026</span><span class="tr">Aralık 2026</span></div>
 </header>
 <div class="col intro">
-  <p>The steps follow one chip from a bare wafer to a finished junction, with three detours that compare the ways a film can be grown: from a line-of-sight vapour, from a gas that reacts on the surface, and from a gas whose reaction is split into halves. Watch what the atoms do in each one, because that decides what the film can and cannot cover.</p>
-  <p class="hint">Scroll, drag the slider at the bottom of the figure, use <kbd>←</kbd> <kbd>→</kbd> to step, or press <b>Play</b> to watch it run. Drag the model to turn it.</p>
+  <p class="en">The steps follow one chip from a bare wafer to a finished junction, with three detours that compare the ways a film can be grown: from a line-of-sight vapour, from a gas that reacts on the surface, and from a gas whose reaction is split into halves. Watch what the atoms do in each one, because that decides what the film can and cannot cover.</p>
+  <p class="tr">Adımlar tek bir çipi çıplak wafer’dan bitmiş ekleme kadar izliyor. Yol üstünde bir filmin büyütülebileceği yolları karşılaştıran üç durak var: düz çizgide giden bir buhardan, yüzeyde tepkimeye giren bir gazdan ve tepkimesi ikiye bölünmüş bir gazdan. Her birinde atomların ne yaptığına dikkat edin; filmin neyi kaplayıp neyi kaplayamayacağını bu belirler. 3D sahnenin altında her adım ayrıntılı olarak anlatılıyor.</p>
+  <p class="hint en">Scroll, drag the slider at the bottom of the figure, use <kbd>←</kbd> <kbd>→</kbd> to step, or press <b>Play</b> to watch it run. Drag the model to turn it.</p>
+  <p class="hint tr">Sayfayı kaydırın, şeklin altındaki çubuğu sürükleyin, <kbd>←</kbd> <kbd>→</kbd> tuşlarıyla adım adım ilerleyin ya da baştan sona izlemek için <b>Oynat</b>’a basın. Modeli çevirmek için sürükleyin.</p>
 </div>
 
 <section class="tear" id="tear" aria-label="Interactive clean-room process for a superconducting qubit">
@@ -185,9 +209,9 @@ figcaption,.links,.row p,.ctl label{font-stretch:100%}
     <canvas id="cv" role="img" aria-label="Three-dimensional model of a silicon wafer."></canvas>
     <div class="cut" id="cut" aria-hidden="true"></div>
     <svg class="ov" id="ov" aria-hidden="true"></svg>
-    <div class="scale" id="scale" aria-hidden="true"><span class="sl">Scale</span><span id="scaleT">1 cm</span><span class="sb" id="scaleB"></span></div>
+    <div class="scale" id="scale" aria-hidden="true"><span class="sl" id="slT">Scale</span><span id="scaleT">1 cm</span><span class="sb" id="scaleB"></span></div>
     <nav class="steps" id="steps" aria-label="Process steps">
-      <div class="sh">Process</div>
+      <div class="sh" id="shT">Process</div>
       <button class="stoggle" id="stoggle" type="button" aria-expanded="false" aria-controls="slist"><span><span class="n" id="stogN">01</span><span id="stogT">A silicon wafer</span></span><span class="chev" aria-hidden="true">▾</span></button>
       <ol id="slist"></ol>
     </nav>
@@ -197,27 +221,35 @@ figcaption,.links,.row p,.ctl label{font-stretch:100%}
       <p id="capP"></p>
     </div>
     <div class="ctl">
-      <button class="dbtn" id="prev" type="button" aria-label="Previous step"><span class="i" aria-hidden="true">←</span><span class="w"> Previous</span></button>
+      <button class="dbtn" id="prev" type="button" aria-label="Previous step"><span class="i" aria-hidden="true">←</span><span class="w" id="prevW"> Previous</span></button>
       <button class="dbtn" id="play" type="button" aria-pressed="false" aria-label="Play"><span class="i" id="playI" aria-hidden="true">▶</span><span class="w" id="playW"> Play</span></button>
-      <label class="lab" for="master">Process</label>
+      <label class="lab" for="master" id="labP">Process</label>
       <input type="range" id="master" min="0" max="1" step="0.0005" value="0" aria-label="Process">
       <output class="pos" id="pos" for="master">1 / 18</output>
-      <button class="dbtn" id="next" type="button" aria-label="Next step"><span class="w">Next </span><span class="i" aria-hidden="true">→</span></button>
-      <button class="dbtn" id="reset" type="button">Reset<span class="w"> view</span></button>
+      <button class="dbtn" id="next" type="button" aria-label="Next step"><span class="w" id="nextW">Next </span><span class="i" aria-hidden="true">→</span></button>
+      <button class="dbtn" id="reset" type="button"><span id="resetT">Reset</span><span class="w" id="resetW"> view</span></button>
     </div>
   </div>
 </section>
 
+<section class="col detail tr" id="detay" aria-labelledby="detay-h">
+  <h2 class="dh" id="detay-h">Adım adım süreç</h2>
+  <p class="di">Yukarıdaki animasyonun her adımı burada ayrıntılı olarak anlatılıyor: ne oluyor, hangi değerlerle yapılıyor ve neden önemli. Her adımın sonundaki düğme, o adımı 3D sahnede açar.</p>
+  <div id="dlist"></div>
+</section>
+
 <div class="col after">
-  <p>Every film on the chip was chosen for what its machine does well. Niobium is sputtered because it melts at 2477 °C and would be hard to evaporate cleanly; the circuit is etched because a plasma can cut metal faster than any stencil; the junction is evaporated because only a vapour that travels in straight lines can be steered through a bridge. Where the chip needs a film to follow three-dimensional shapes, or a dielectric a few atoms thick, chemistry takes over: CVD, PECVD and ALD grow films from gases that react where they land.</p>
-  <p>The same two ideas run through all of it. What reaches the surface — a beam, a vapour or a gas — sets which surfaces get covered. What happens after an atom lands — how far it wanders, what it reacts with, whether it stops by itself — sets how smooth, dense and clean the film is. A qubit needs both to go right, because its energy leaks into exactly the places where films meet.</p>
+  <p class="en">Every film on the chip was chosen for what its machine does well. Niobium is sputtered because it melts at 2477 °C and would be hard to evaporate cleanly; the circuit is etched because a plasma can cut metal faster than any stencil; the junction is evaporated because only a vapour that travels in straight lines can be steered through a bridge. Where the chip needs a film to follow three-dimensional shapes, or a dielectric a few atoms thick, chemistry takes over: CVD, PECVD and ALD grow films from gases that react where they land.</p>
+  <p class="en">The same two ideas run through all of it. What reaches the surface — a beam, a vapour or a gas — sets which surfaces get covered. What happens after an atom lands — how far it wanders, what it reacts with, whether it stops by itself — sets how smooth, dense and clean the film is. A qubit needs both to go right, because its energy leaks into exactly the places where films meet.</p>
+  <p class="tr">Çipteki her film, makinesinin iyi yaptığı iş için seçildi. Niyobyum sputter edilir, çünkü 2477 °C’de erir ve temiz biçimde buharlaştırmak zordur. Devre aşındırılır, çünkü plazma metali her şablondan hızlı keser. Eklem buharlaştırılır, çünkü bir köprünün içinden ancak düz çizgide giden bir buhar yönlendirilebilir. Çipin üç boyutlu şekilleri izleyen bir filme ya da birkaç atom kalınlığında bir yalıtkana ihtiyaç duyduğu yerde kimya devreye girer: CVD, PECVD ve ALD, filmi indiği yerde tepkimeye giren gazlardan büyütür.</p>
+  <p class="tr">Hepsinin altında aynı iki fikir yatıyor. Yüzeye ne ulaştığı (bir demet, bir buhar ya da bir gaz) hangi yüzeylerin kaplanacağını belirler. Bir atom indikten sonra ne olduğu (ne kadar gezindiği, neyle tepkimeye girdiği, kendiliğinden durup durmadığı) filmin ne kadar pürüzsüz, yoğun ve temiz olacağını belirler. Bir kübit için ikisinin de doğru gitmesi gerekir, çünkü kübitin enerjisi tam olarak filmlerin buluştuğu yerlerden sızar.</p>
   <section class="further" aria-labelledby="further-h">
-    <h3 id="further-h">Further in my notes</h3>
+    <h3 id="further-h"><span class="en">Further in my notes</span><span class="tr">Notlarımda devamı</span></h3>
     <ul>
-      <li><a href="../teardown/">Taking a quantum computer apart</a> — the finished chip inside its cryostat, from the vacuum can down to the atoms of the barrier.</li>
-      <li><a href="../josephson/">The Josephson junction</a> — what the junction made here does, from phase to the transmon.</li>
-      <li><a href="../cryostat/">The machine around a qubit</a> — the dilution refrigerator, its wiring and the sample box.</li>
-      <li><a href="../">Notes on quantum devices</a> — the contents page.</li>
+      <li><a href="../teardown/">Taking a quantum computer apart</a> — <span class="en">the finished chip inside its cryostat, from the vacuum can down to the atoms of the barrier.</span><span class="tr">bitmiş çip kriyostatının içinde, vakum kabından bariyerin atomlarına kadar.</span></li>
+      <li><a href="../josephson/">The Josephson junction</a> — <span class="en">what the junction made here does, from phase to the transmon.</span><span class="tr">burada yapılan eklemin ne işe yaradığı, fazdan transmona kadar.</span></li>
+      <li><a href="../cryostat/">The machine around a qubit</a> — <span class="en">the dilution refrigerator, its wiring and the sample box.</span><span class="tr">seyreltme soğutucusu, kabloları ve örnek kutusu.</span></li>
+      <li><a href="../">Notes on quantum devices</a> — <span class="en">the contents page.</span><span class="tr">içindekiler sayfası.</span></li>
     </ul>
   </section>
 </div>
@@ -226,8 +258,9 @@ figcaption,.links,.row p,.ctl label{font-stretch:100%}
 <footer>
   <div class="in">
     <div>
-      <p>Faruk Sami Bilgin — independent researcher in quantum devices.</p>
-      <p>Every machine, film and atom on this page is modelled in your browser. Sizes are not to scale between steps: each step is drawn at its own scale, shown by the scale bar, and thin films are drawn thicker than they are. Pressures, rates and temperatures are typical values; every recipe differs. The atoms of the growth and ALD steps are cartoons of the mechanism, not molecular dynamics.</p>
+      <p><span class="en">Faruk Sami Bilgin — independent researcher in quantum devices.</span><span class="tr">Faruk Sami Bilgin — kuantum cihazları üzerine bağımsız araştırmacı.</span></p>
+      <p class="en">Every machine, film and atom on this page is modelled in your browser. Sizes are not to scale between steps: each step is drawn at its own scale, shown by the scale bar, and thin films are drawn thicker than they are. Pressures, rates and temperatures are typical values; every recipe differs. The atoms of the growth and ALD steps are cartoons of the mechanism, not molecular dynamics.</p>
+      <p class="tr">Bu sayfadaki her makine, film ve atom tarayıcınızda modellenir. Boyutlar adımlar arasında ölçekli değildir: her adım ölçek çubuğunda gösterilen kendi ölçeğinde çizilir ve ince filmler olduklarından kalın çizilir. Basınçlar, hızlar ve sıcaklıklar tipik değerlerdir; her tarif farklıdır. Büyüme ve ALD adımlarındaki atomlar mekanizmanın çizimleridir, moleküler dinamik değildir.</p>
     </div>
     <div class="r">
       <p><a href="../">Notes on quantum devices</a></p>
@@ -236,7 +269,7 @@ figcaption,.links,.row p,.ctl label{font-stretch:100%}
     </div>
   </div>
 </footer>
-<noscript><p style="text-align:center;font:400 15px sans-serif">This page needs JavaScript and WebGL.</p></noscript>
+<noscript><p style="text-align:center;font:400 15px sans-serif">This page needs JavaScript and WebGL. · Bu sayfa JavaScript ve WebGL gerektirir.</p></noscript>
 
 <script type="module">
 import * as THREE from 'three';
@@ -482,6 +515,165 @@ function pumpStack(B, M, R, az, y) {      // a pumping port with a turbo pump on
   for (let k = 0; k < 4; k++) B.add(M.steelR, cylAx(5.7, P(R + 7.5 + k * 2), P(R + 7.9 + k * 2), 32));
   return P;
 }
+
+/* ====================================================================================
+   Türkçe: adımlar, 3D etiketleri, arayüz ve adım adım ayrıntılı anlatım
+   ==================================================================================== */
+let LANG = 'en';
+const TR_STEPS = [
+  { title: 'Silisyum wafer', meta: '100 mm çap · 525 µm kalınlık · > 10 kΩ·cm',
+    text: 'Her çip tek bir silisyum kristalinden kesilmiş, ayna gibi parlatılmış bir dilimle başlar. Kübitler için silisyum neredeyse hiç katkılanmaz; özdirenci on bin ohm-santimetrenin üstündedir ki üzerinden geçecek mikrodalgaları emmesin. Kenardaki düz kesim kristalin yönünü gösterir.' },
+  { title: 'Doğal oksidin sökülmesi', meta: 'seyreltik HF, yaklaşık %2 · bir dakika',
+    text: 'Havada bekleyen silisyum yaklaşık 1,5 nm amorf oksitle kaplanır ve bu katman kübitin enerjisini çalan iki seviyeli kusurlarla doludur. Seyreltik hidroflorik asit bu oksidi çözer ve yüzeyi hidrojenle kapatır. İşe yaradığının işareti: wafer banyodan kuru çıkar, çünkü hidrojenle sonlanmış yüzey suyu iter.' },
+  { title: 'Sputter odasına giriş', meta: 'taban basıncı ≈ 10⁻⁸ mbar',
+    text: 'Wafer bir yük kilidinden (load lock) geçerek girer; böylece ana oda hiç hava görmez. Wafer dönebilen bir tablaya oturur. Tepede hedef asılıdır: bir magnetron üzerindeki niyobyum disk, arkasında yüzeyine yakın elektronları tutan mıknatıslar. Hedef temizlenene kadar wafer’ın önünde bir kapak (shutter) durur.' },
+  { title: 'Niyobyum sputtering', meta: 'argon ≈ 3 mTorr · DC magnetron · ≈ 0,5 nm/s',
+    text: 'Hedefe uygulanan birkaç yüz volt, mıknatısların elektronları tuttuğu bir halkada argon plazması yakar. Argon iyonları niyobyuma çarpar ve ondan atom koparır: erime yok, yalnızca momentum. Atomlar dönen wafer’a düz çizgide uçar; film yaklaşık 150 nm’ye ulaşırken wafer koyu silisyumdan parlak metale döner. Niyobyum 9,2 K altında süperiletkendir.' },
+  { title: 'Film atom atom nasıl büyür', meta: 'bir atom ≈ 0,3 nm · ilk iki katman',
+    text: 'Yakından bakınca film dökülmez, inşa edilir. Bir atom iner ve başka bir atomla karşılaşana kadar yüzeyde gezinir; iki üç atom bir çekirdek oluşturur. Kritik boyuta ulaşan çekirdekler dağılmayı bırakır ve adacıklara büyür, adacıklar yayılıp birleşir ve birinci katman bitmeden birkaç atom ikinciye başlar. Her atomun ne kadar gezindiği, yani sıcaklık ve hız, filmin pürüzsüz mü taneli mi olacağını belirler.' },
+  { title: 'Spin kaplama', meta: 'fotorezist · ≈ 4000 rpm · ≈ 1 µm',
+    text: 'Filme devre kesebilmek için önce bir şablon gerekir. Merkeze birkaç mililitre fotorezist, yani çözücü içinde ışığa duyarlı bir polimer damlatılır; sonra tabla wafer’ı dakikada birkaç bin devirle döndürür. Sıvının neredeyse tamamı kenardan savrulur. Kalan kısım çözücü uçana kadar incelir; kalınlık dönüş hızının karekökü ile ters orantılıdır.' },
+  { title: 'Pozlama', meta: 'UV, 365 nm · krom maskeden · tek kalıp, ≈ 1,2 mm',
+    text: 'Devreyi kromla taşıyan bir kuvars plaka wafer’ın üzerine getirilir ve ultraviyole ışıkla aydınlatılır. Işığın geçtiği yerde rezistteki bağlar kırılır ve rezist çözünür hale gelir; kromun altındaki rezist değişmez. Henüz hiçbir şey kıpırdamadı: görüntü gizli. Buradan sonra tek bir kalıba bakıyoruz; katmanlar gerçekte olduğundan çok daha kalın çizildi.' },
+  { title: 'Geliştirme, sonra aşındırma', meta: 'developer banyosu · SF₆ plazma aşındırma',
+    text: 'Developer pozlanmış rezisti yıkar ve rezist yalnızca devrenin olacağı yerde kalır. Plazma aşındırıcıda flor radikalleri açıkta kalan niyobyumu uçucu bir gaza çevirir ve gaz pompayla atılır; rezist altındaki metali korur.' },
+  { title: 'Devre', meta: 'silisyum üzerinde niyobyum',
+    text: 'Bir çözücü kalan rezisti söker ve çıplak silisyum üzerinde niyobyumdan devre kalır: kübitin iki kapasitör pad’i, onu okumak için çeyrek dalga rezonatörü, okuma sinyalini taşıyan besleme hattı ve kübiti sürmek için bir hat. Pad’ler arasındaki boşlukta bir parça eksik: eklem. O, bu ışığın çizebileceği her şeyden küçüktür.' },
+  { title: 'Neden bazı filmler CVD ile daha iyi çıkar', meta: 'hendek 1 µm geniş, 3 µm derin · aynı miktar malzeme',
+    text: 'Her yüzey düz değildir. Burada aynı miktar film bir hendeğe iki yoldan konuyor. Sputter edilen veya buharlaşan atomlar düz çizgide gelir; ağız kalınlaşır, taşar ve duvarları ve tabanı gölgede bırakır (sol). CVD ve ALD’de film her yüzeye ulaşan ve orada tepkimeye giren bir gazdan büyür; duvarlar ve taban üstle aynı kalınlıkta kaplanır (sağ). Düz metal film için görüş hattı yeter; üç boyutlu yapılarda kimya kazanır.' },
+  { title: 'PECVD: ısı yerine plazma', meta: '13,56 MHz · SiH₄ + NH₃ · ≈ 300 °C',
+    text: 'Düz CVD, gazlarını parçalamak için çoğu zaman 700 °C ve üstü ısı ister. Burada bu işi plazma yapar: iki plaka arasındaki radyo frekansı güç gazı değil elektronları ısıtır, elektronlar da silan ve amonyağı parçalayıp birkaç yüz derecede silisyum nitrür büyüten radikallere çevirir. Film kalınlaştıkça girişim yüzünden renk değiştirir. Bedeli: film amorftur ve hidrojen içerir, bu yüzden kübitin alanlarının güçlü olduğu yerlerden uzak tutulur.' },
+  { title: 'ALD: her seferinde bir katman', meta: 'TMA ve H₂O sırayla · döngü başına ≈ 1,1 Å',
+    text: 'Atomik katman biriktirme tepkimeyi ikiye böler. Trimetilalüminyum verilir; her molekül yüzeydeki bir hidroksil grubuna bağlanır ve metan bırakır, tüm yerler dolunca geri kalanların gidecek yeri yoktur. Argon onları süpürür. Ardından su, kalan metil gruplarını yeni hidroksillere çevirir ve yüzey yeniden hazır olur. Her döngü aynı ince alüminyum oksit dilimini ekler; kalınlık döngü sayılarak ayarlanır.' },
+  { title: 'Rezistten bir köprü', meta: 'PMMA altında MMA · elektron demeti litografisi',
+    text: 'Eklem tek seferde, içine bir hile gömülmüş bir şablondan yapılır. İki rezist üst üste kaplanır, alttaki daha hassastır. Elektron demeti uç uca bakan iki yarık yazar, aralarında ince bir çubuk kalır; developer yarıkları açar ve alttaki rezisti daha geniş oyar, böylece çubuk yaklaşık 250 nm genişliğinde havada asılı bir köprü olarak kalır.' },
+  { title: 'Elektron demetli buharlaştırıcı', meta: '≈ 10⁻⁷ mbar · alüminyum · eğilen tabla',
+    text: 'Bir mıknatısla 270° bükülen elektron demeti, su soğutmalı bakır potadaki alüminyumu eritir. Yüksek vakumda buhar wafer’a düz çizgide gider; wafer, eğilebilen bir tablada yüzü aşağı bakacak şekilde asılıdır. Wafer’ın yanındaki bir kuvars kristal, büyüyen filmi nanometrenin altında bir hassasiyetle tartar.' },
+  { title: 'İlk alüminyum, bir yöne eğik', meta: '+20° · ≈ 30 nm',
+    text: 'Tabla eğikken her yarıktan geçen alüminyum yana kaymış olarak iner ve kısmen köprünün altına girer. Sol yarığın altındaki şerit alt elektrot olacak. Alüminyum rezistin üstüne de iner; rezistle birlikte gidecek.' },
+  { title: 'Bariyerin büyütülmesi', meta: 'saf O₂ · 1–100 mbar · dakikalar',
+    text: 'Vakum bozulmadan odaya oksijen verilir. Alüminyum yüzeyi oksitlenir ve bir iki nanometrelik AlOx’ten sonra kendiliğinden durur. Basınç ile sürenin çarpımı bariyerin kalınlığını, dolayısıyla eklemin direncini ve kritik akımını belirler.' },
+  { title: 'İkinci alüminyum, öbür yöne', meta: '−20° · ≈ 60 nm',
+    text: 'Tabla öbür yöne eğilir ve daha kalın bir katman iner. Görüntüsü ters yöne kayar; köprünün altında birinci şeridin oksitlenmiş ucunun üstüne biner. Bu örtüşme, birkaç yüz nanometrelik bir yama, Josephson eklemidir: alüminyum, birkaç atomluk oksit, alüminyum.' },
+  { title: 'Lift-off: eklem', meta: 'sıcak çözücü, ≈ 80 °C',
+    text: 'Çözücü rezisti eritir ve üstündeki her şey yüzerek gider. Geriye köprünün altında örtüşen iki alüminyum şerit kalır. İkinci film her iki yanda uzunca birinci filmin üstüne de biner, ama orada iki film aynı uca aittir, bu örtüşmeler hiçbir şey yapmaz. Kapasitör pad’lerinin arasına bağlandığında bu tek örtüşme devreyi bir kübite çevirir.' }
+];
+const LT = {
+  'AlOx barrier, ≈ 1–2 nm': 'AlOx bariyeri, ≈ 1–2 nm', 'Aluminium arriving at +20°': 'Alüminyum +20°’den geliyor', 'Aluminium arriving at −20°': 'Alüminyum −20°’den geliyor',
+  'Aluminium melting in a copper hearth': 'Bakır potada eriyen alüminyum', 'Aluminium on the resist: lifts off later': 'Rezistin üstündeki alüminyum: sonra kalkacak',
+  'Amorphous Al₂O₃': 'Amorf Al₂O₃', 'Argon in': 'Argon girişi', 'Argon plasma, held by the magnets': 'Mıknatısların tuttuğu argon plazması', 'Ar⁺ ions hit the target': 'Ar⁺ iyonları hedefe çarpıyor',
+  'Atom landing, then wandering': 'Atom iniyor, sonra geziniyor', 'Bare niobium etched to gas': 'Açıktaki niyobyum gaza dönüşüyor', 'Beam bent through 270° by a magnet': 'Mıknatısla 270° bükülen demet',
+  'Bottom electrode': 'Alt elektrot', 'CH₄ leaves': 'CH₄ ayrılıyor', 'Catch cup': 'Toplama kabı', 'Coupling capacitor': 'Kuplaj kapasitörü', 'Dark sheaths over both plates': 'İki plakanın önünde karanlık kılıflar',
+  'Developer washes the exposed resist away': 'Developer pozlanan rezisti yıkıyor', 'Dilute HF, about 2 %': 'Seyreltik HF, yaklaşık %2', 'Dispense nozzle': 'Damlatma nozulu', 'Drive line': 'Sürücü hattı',
+  'Edge bead': 'Kenar kabarığı', 'Electron beam writes two slots': 'Elektron demeti iki yarık yazıyor', 'Electron gun': 'Elektron tabancası', 'Excess resist flung off the edge': 'Fazla rezist kenardan savruluyor',
+  'Exposed resist turns soluble': 'Pozlanan rezist çözünür hale geliyor', 'Feedline': 'Besleme hattı', 'Film ≈ 1 µm · thickness ∝ 1/√ω': 'Film ≈ 1 µm · kalınlık ∝ 1/√ω', 'Fluorine plasma': 'Flor plazması',
+  'From a gas · CVD, ALD': 'Gazdan · CVD, ALD', 'Glow: hot electrons, cool gas': 'Işıma: sıcak elektronlar, soğuk gaz', 'Heated electrode, ≈ 300 °C': 'Isıtılmış elektrot, ≈ 300 °C',
+  'H₂O turns CH₃ into fresh –OH': 'H₂O, CH₃’ü yeni –OH’a çeviriyor', 'Islands grow and merge': 'Adacıklar büyüyüp birleşiyor', 'Josephson junction · Al / AlOx / Al': 'Josephson eklemi · Al / AlOx / Al',
+  'Line of sight · sputtering, evaporation': 'Görüş hattı · sputtering, buharlaştırma', 'Load lock: the chamber never sees air': 'Yük kilidi: ana oda hiç hava görmez',
+  'MMA: lower resist, more sensitive': 'MMA: alt rezist, daha hassas', 'Magnetron · niobium target': 'Magnetron · niyobyum hedef', 'Native oxide, ≈ 1.5 nm (tinted)': 'Doğal oksit, ≈ 1,5 nm (renklendirildi)',
+  'Nb atoms, flying in straight lines': 'Düz çizgide uçan Nb atomları', 'Next layer starts before this one is full': 'Bu katman dolmadan sonraki başlıyor', 'Niobium film, 150 nm': 'Niyobyum film, 150 nm',
+  'No free site left: the excess cannot stick': 'Boş yer kalmadı: fazlası tutunamıyor', 'One cycle · ≈ 1.1 Å of Al₂O₃ (drawn thicker)': 'Bir döngü · ≈ 1,1 Å Al₂O₃ (kalın çizildi)',
+  'Overhang at the rim': 'Ağızda taşma (overhang)', 'Overlap under the bridge: the junction': 'Köprü altındaki örtüşme: eklem', 'Oxide gone, surface Si–H: it comes out dry': 'Oksit gitti, yüzey Si–H: kuru çıkıyor',
+  'O₂ fills the chamber': 'O₂ odayı dolduruyor', 'PMMA: upper resist': 'PMMA: üst rezist', 'PTFE bath: HF dissolves glass': 'PTFE banyo: HF camı çözer', 'Photoresist, ≈ 1 µm': 'Fotorezist, ≈ 1 µm',
+  'Photoresist: a light-sensitive polymer': 'Fotorezist: ışığa duyarlı polimer', 'Polished face, flat to a few atoms': 'Parlatılmış yüz, birkaç atom düzlüğünde', 'Primary flat: the crystal direction': 'Düz kenar: kristal yönü',
+  'Quartz mask, circuit in chrome': 'Kuvars maske, devre kromda', 'Quartz-crystal thickness monitor': 'Kuvars kristal kalınlık ölçer', 'Qubit capacitor pads': 'Kübit kapasitör pad’leri',
+  'RF 13.56 MHz, through a matching box': 'RF 13,56 MHz, uyum kutusu üzerinden', 'Readout resonator, λ/4': 'Okuma rezonatörü, λ/4', 'Resist dissolves, the metal on it floats off': 'Rezist eriyor, üstündeki metal yüzüp gidiyor',
+  'Resist shields the circuit': 'Rezist devreyi koruyor', 'Same coat on walls and floor: conformal': 'Duvarda ve tabanda aynı kalınlık: konformal', 'Same-lead overlaps: no effect': 'Aynı uçtaki örtüşmeler: etkisiz',
+  'Shadow copy under the other slot': 'Öbür yarığın altında gölge kopyası', 'Showerhead: gas in, RF electrode': 'Duşbaşı: gaz girişi, RF elektrot', 'Shutter': 'Kapak (shutter)', 'SiH₄ + NH₃ in': 'SiH₄ + NH₃ girişi',
+  'Silicon': 'Silisyum', 'Silicon wafer, 100 mm': 'Silisyum wafer, 100 mm', 'Substrate surface': 'Alt taş yüzeyi', 'Surface –OH groups': 'Yüzeydeki –OH grupları', 'Suspended bridge, ≈ 250 nm': 'Asılı köprü, ≈ 250 nm',
+  'TMA, Al(CH₃)₃, bonds to an –OH': 'TMA, Al(CH₃)₃, bir –OH’a bağlanıyor', 'The junction goes in this gap, 60 µm': 'Eklem bu boşluğa gelecek, 60 µm', 'Thin walls and floor, in the shade': 'Gölgede kalan ince duvar ve taban',
+  'Tilting stage, wafer face down': 'Eğilen tabla, wafer yüzü aşağıda', 'Top electrode': 'Üst elektrot', 'Trench 1 µm wide, 3 µm deep': 'Hendek 1 µm geniş, 3 µm derin', 'Turbo pump': 'Turbo pompa',
+  'Turning platen': 'Dönen tabla', 'Two atoms meet: a nucleus': 'İki atom buluşuyor: bir çekirdek', 'UV light, 365 nm': 'UV ışık, 365 nm', 'Under the chrome: unexposed': 'Kromun altı: pozlanmadı',
+  'Undercut: lower resist cleared': 'Alt oyuk: alt rezist temizlendi', 'Vacuum chamber, stainless steel': 'Vakum odası, paslanmaz çelik', 'Vacuum chuck': 'Vakumlu tabla (chuck)',
+  'Vapour in straight lines · 10⁻⁷ mbar': 'Düz çizgide buhar · 10⁻⁷ mbar'
+};
+const tl = s => (LANG === 'tr' && LT[s]) || s;
+const UI = {
+  en: { prev: ' Previous', next: 'Next ', play: ' Play', pause: ' Pause', reset: 'Reset', resetW: ' view', proc: 'Process', scale: 'Scale', step: (i, n) => `Step ${i} of ${n}`, title: 'Making a qubit, layer by layer — Faruk Sami Bilgin', aria: 'Clean room, step', show: 'Show in 3D' },
+  tr: { prev: ' Önceki', next: 'Sonraki ', play: ' Oynat', pause: ' Duraklat', reset: 'Sıfırla', resetW: '', proc: 'Süreç', scale: 'Ölçek', step: (i, n) => `Adım ${i} / ${n}`, title: 'Kübit nasıl yapılır, katman katman — Faruk Sami Bilgin', aria: 'Temiz oda, adım', show: '3D’de göster' }
+};
+const stepT = i => LANG === 'tr' ? TR_STEPS[i] : STEPS[i];
+
+/* adım adım ayrıntılı anlatım: [başlık, paragraf | ['liste', ...]] */
+const DET = [
+  [['Ne oluyor?', 'Czochralski veya float-zone yöntemiyle büyütülen tek kristal silisyum külçe ince dilimlere kesilir ve bir yüzü kimyasal-mekanik parlatmayla (CMP) ayna gibi parlatılır. Kübit için katkısız, float-zone (FZ) silisyum tercih edilir: oksijen ve karbon safsızlıkları düşüktür, özdirenç 10 kΩ·cm’nin üstündedir.'],
+   ['Neden önemli?', 'Kübitin elektrik alanının bir kısmı alt taşın içinde dolaşır. Alt taşta serbest taşıyıcı ya da kusur varsa mikrodalga enerjisini emer ve bu doğrudan kübitin T₁ süresine yansır. Bu yüzden sıradan elektronik wafer’lar değil, yüksek dirençli ve temiz wafer’lar kullanılır. Kenardaki düz kesim (primary flat) kristal yönünü gösterir; litografide hizalama ona göre yapılır.'],
+   ['Tipik değerler', ['100 mm (4 inç) çap, 525 ± 25 µm kalınlık', '(100) yüzey yönelimi', 'Yüzey pürüzlülüğü < 0,5 nm RMS', 'Alternatif alt taş: c-düzlem safir, dielektrik kaybı çok düşük']]],
+  [['Ne oluyor?', 'Havada bekleyen silisyumun yüzeyinde kendiliğinden 1–2 nm amorf SiO₂ oluşur. Önce organik kirler piranha (H₂SO₄ + H₂O₂) veya RCA temizliğiyle sökülür, sonra wafer seyreltik hidroflorik aside daldırılır. HF oksidi çözer (SiO₂ + 6HF → H₂SiF₆ + 2H₂O) ama silisyuma neredeyse dokunmaz; geriye hidrojenle sonlanmış (Si–H) bir yüzey kalır.'],
+   ['Nasıl anlaşılır?', 'Oksitli yüzey suyu sever: su, üzerinde ince bir tabaka halinde kalır. Si–H yüzeyi ise suyu iter. Wafer banyodan çıkınca su damlacıklar halinde kayar ve yüzey kuru görünür. Temiz odada buna "dewetting" testi denir.'],
+   ['Tipik değerler', ['%1–5 HF veya tamponlu oksit aşındırıcı (BOE)', '30 saniye–2 dakika, ardından deiyonize su ve azotla kurutma', 'Wafer, yeniden oksitlenmeden birkaç dakika içinde vakuma konur']],
+   ['Dikkat', 'HF camı ve kuvarsı çözdüğü için banyo PTFE veya polipropilendir. HF deriden geçip vücuttaki kalsiyumu bağlayan çok tehlikeli bir asittir; özel eldiven, yüz siperi ve kalsiyum glukonat jeli olmadan kullanılmaz.'],
+   ['Neden önemli?', 'Metal ile alt taş arasındaki amorf oksit, kübit kayıplarının bilinen başlıca kaynaklarından biridir. Bu bir dakikalık adım T₁’i ölçülebilir biçimde değiştirebilir.']],
+  [['Ne oluyor?', 'Wafer önce küçük bir ön odaya, yük kilidine (load lock) konur. Bu oda pompalandıktan sonra aradaki vana açılır ve bir transfer kolu wafer’ı ana odadaki döner tablaya taşır. Ana oda böylece hiç atmosfere açılmaz ve duvarlarında su buharı birikmez. Oda turbomoleküler pompayla çok yüksek vakuma indirilir.'],
+   ['Magnetron', 'Tepede niyobyum hedef diski, arkasında su soğutmalı bakır taban ve onun da arkasında kalıcı mıknatıslar bulunur. Mıknatıslar plazmanın hedefin hemen önünde yoğunlaşmasını sağlar.'],
+   ['Neden bu kadar vakum?', '10⁻⁶ mbar’da bile yüzeye saniyede yaklaşık bir tek katman gaz molekülü çarpar. Niyobyum oksijeni ve suyu çok hızlı tutan (getter) bir metaldir; odada kalan gaz filme karışır, kritik sıcaklığı düşürür ve kaybı artırır.'],
+   ['Kapak (shutter)', 'Hedefin yüzeyindeki oksit ve kir önce "ön-sputter" ile temizlenir. Bu sırada kapak wafer’ı örter; kirler wafer’a değil kapağa yapışır.'],
+   ['Tipik değerler', ['Taban basıncı 10⁻⁸–10⁻⁹ mbar', 'Hedef–wafer mesafesi 5–15 cm']]],
+  [['Ne oluyor?', 'Odaya birkaç mTorr argon verilir ve hedefe birkaç yüz voltluk negatif gerilim uygulanır. Gaz iyonlaşır ve plazma yanar. Mıknatıslar elektronları hedefin önünde halka biçiminde bir yolda hapseder; orada çok daha fazla argon atomu iyonlaşır. Bu yüzden plazma halka biçimindedir ve hedef zamanla bu halkada oyulur ("racetrack").'],
+   ['Atomlar nasıl kopar?', 'Pozitif Ar⁺ iyonları negatif hedefe hızlanıp çarpar ve momentum aktararak hedeften niyobyum atomları koparır, tıpkı bilardo toplarının dağılması gibi. Kopan atomlar 1–10 eV enerjiyle, büyük ölçüde düz çizgide wafer’a uçar ve yapışır. Tabla döndüğü için film wafer boyunca eşit kalınlıkta olur.'],
+   ['Neden niyobyum?', 'Tc ≈ 9,2 K ile normal basınçta en yüksek kritik sıcaklığa sahip elementtir; 10 mK’de neredeyse hiç kuasiparçacık kalmaz. Erime noktası 2477 °C olduğundan buharlaştırmak zordur, sputtering doğal seçimdir. Tantal kullanılacaksa alt taş ≈ 500 °C’ye ısıtılır ki doğru (α) kristal fazı oluşsun.'],
+   ['Tipik değerler', ['Argon 2–5 mTorr, DC güç birkaç yüz watt', 'Biriktirme hızı 0,3–1 nm/s', 'Film kalınlığı 100–200 nm']],
+   ['Dikkat', 'Gaz basıncı filmin iç gerilimini belirler: düşük basınçta film sıkıştırılmış (basma), yüksek basınçta gerilmiş (çekme) ve gözenekli olabilir.']],
+  [['Ne oluyor?', 'Yüzeye inen atom (adatom) hemen yerine oturmaz. Isıl enerjiyle komşu bağlanma noktalarına zıplar, yani yüzeyde difüzyon yapar. Atlama hızı D = D₀·exp(−E_d / k_BT) ile sıcaklığa üstel olarak bağlıdır. Gezinen iki atom karşılaşınca bir küme oluşur.'],
+   ['Çekirdeklenme', 'Çok küçük kümeler kararsızdır ve dağılabilir; kritik boyutu aşan kümeler (çekirdekler) kararlı biçimde büyür. Çekirdekler adacıklara dönüşür, adacıklar genişleyip birleşir (coalescence) ve sürekli bir film oluşur. Bazı atomlar alttaki katman tamamlanmadan üst katmana iner.'],
+   ['Kontrol düğmeleri', ['Sıcaklık yüksek → atomlar daha uzağa gider → az sayıda ama büyük adacık, daha düzgün ve iri taneli film', 'Hız (akı) yüksek → atomlar birbirini çabuk bulur → çok sayıda küçük çekirdek, ince taneli film', 'Yüzey kirli → atomların hareketi kısıtlanır → pürüzlü film']],
+   ['Büyüme modları', 'Film alt taşı ıslatıyorsa katman katman büyür (Frank–van der Merwe); ıslatmıyorsa adacıklar halinde (Volmer–Weber); arada kalan durumda önce birkaç katman, sonra gerilim yüzünden adacıklar oluşur (Stranski–Krastanov).'],
+   ['Not', 'Animasyondaki model basitleştirilmiş bir rastgele yürüyüş simülasyonudur; gerçek kristal kafes ve enerji bariyerleri daha karmaşıktır.']],
+  [['Ne oluyor?', 'Wafer, alttan vakumla tutan bir tablaya (chuck) yerleştirilir. Ortasına birkaç mL fotorezist damlatılır: çözücü içinde ışığa duyarlı bir polimer. Tabla önce düşük hızda dönerek rezisti yayar, sonra birkaç bin rpm’e çıkar. Merkezkaç kuvveti sıvıyı dışa iter; sıvının %90’dan fazlası kenardan savrulup toplama kabına gider. Kalan ince film, çözücü buharlaştıkça incelmeyi bırakır.'],
+   ['Kalınlık neye bağlı?', 'h ∝ 1/√ω: dönüş hızını dört katına çıkarmak kalınlığı yarıya indirir. Rezistin viskozitesi ve katı oranı da kalınlığı belirler.'],
+   ['Sonrası', 'Kalan çözücü "soft bake" ile, örneğin 90–115 °C’de 1 dakika ısıtılarak uçurulur. Kenarda yüzey gerilimi yüzünden kalın bir halka (edge bead) kalır; maske temasını bozabileceği için ayrıca temizlenebilir.'],
+   ['Tipik değerler', ['3000–5000 rpm, 30–60 saniye', 'Kalınlık ≈ 1–1,5 µm (S1813 türü pozitif rezist)']]],
+  [['Ne oluyor?', 'Tasarım, kuvars bir plakanın üzerine krom olarak çizilmiş bir maskededir. Maske wafer’a hizalanır, temas ettirilir veya çok yaklaştırılır ve 365 nm (cıva i-hattı) ultraviyole ışıkla aydınlatılır. Pozitif rezistte ışık, polimerdeki ışığa duyarlı bileşeni dönüştürür ve o bölgeyi bazik developer’da çözünür hale getirir. Kromun altında kalan rezist değişmez.'],
+   ['Görüntü gizlidir', 'Pozlamadan sonra rezistte gözle görülür bir desen yoktur; fark kimyasaldır ve ancak developer’da ortaya çıkar.'],
+   ['Çözünürlük', 'Temas litografisi ≈ 1 µm’ye kadar çizebilir. Bu, pad’ler, rezonatör ve hatlar (10 µm mertebesi) için fazlasıyla yeterli, ama ≈ 200 nm’lik Josephson eklemi için yetersizdir. Eklem bu yüzden sonra elektron demetiyle yazılır.'],
+   ['Tipik değerler', ['Doz 50–150 mJ/cm²', 'Animasyon 1,2 mm genişliğinde tek bir kalıbı (die) gösterir; katman kalınlıkları görünsün diye büyütülmüştür']]],
+  [['Geliştirme', 'Wafer bazik bir developer’a (örneğin TMAH tabanlı) daldırılır. Pozlanmış rezist çözünür ve rezist yalnızca devre şeklinde kalır. Ardından durulama ve sertleştirme pişirmesi (hard bake) yapılır.'],
+   ['Aşındırma', 'Wafer bir ICP (indüktif eşleşmeli plazma) aşındırıcıya konur. SF₆ plazmasında oluşan flor radikalleri niyobyumla tepkimeye girip uçucu NbF₅ oluşturur; gaz pompayla dışarı atılır. Plazmadaki iyonlar yüzeye dik çarptığı için aşındırma yönlüdür (anizotrop) ve kenarlar dik çıkar. Rezist, altındaki metali korur.'],
+   ['Bitiş noktası', 'Plazma ışığının spektrumu izlenir: metal bitip silisyuma geçildiğinde ışığın rengi değişir. Silisyumun bir miktar fazladan aşındırılması, kübitin yüzey kayıplarını azaltabilir.'],
+   ['Alternatifler', ['Cl₂/BCl₃ plazma kimyası', 'Islak kimyasal aşındırma (daha basit ama yönlü değil)']]],
+  [['Ne oluyor?', 'Kalan rezist bir çözücüyle (aseton, NMP) ve gerekirse oksijen plazmasıyla sökülür. Silisyum üzerinde niyobyumdan devre kalır.'],
+   ['Devrenin parçaları', ['Besleme hattı (feedline): okuma sinyalini çipe getirip götürür', 'Okuma rezonatörü (λ/4): kübitin durumuna göre frekansı hafifçe kayar; yer kaplamasın diye kıvrımlı (meander) çizilir', 'Kuplaj kapasitörü: rezonatörü kübite bağlayan küçük kapasitans', 'Kübit pad’leri: transmonun büyük şönt kapasitörü, şarj enerjisi E_C’yi belirler', 'Sürücü hattı: kübite mikrodalga darbeleri gönderir']],
+   ['Eksik parça', 'Pad’ler arasındaki 60 µm’lik boşluğa Josephson eklemi gelecek. Eklem ≈ 200 nm boyutunda olduğu için optik litografiyle değil, elektron demetiyle yapılır (adım 13–18).']],
+  [['Ne oluyor?', 'Aynı miktar malzeme iki hendeğe iki farklı yoldan biriktiriliyor.'],
+   ['Sol: PVD (sputtering, buharlaştırma)', 'Atomlar düz çizgide gelir ve ilk çarptıkları yere yapışır (yapışma olasılığı ≈ 1). Hendeğin ağzı her yönden gelen atomları görür ve kalınlaşır, hatta içe doğru taşar (overhang). Duvarlar ve taban gölgede kalır ve ince kaplanır. Ağız tamamen kapanırsa içeride boşluk (void) kalır.'],
+   ['Sağ: CVD, ALD', 'Film bir gazdan, yüzeyde gerçekleşen kimyasal tepkimeyle büyür. Öncül moleküllerin yapışma olasılığı düşüktür; yüzeye defalarca çarpıp geri sekerek hendeğin her yerine ulaşırlar. Tepkime yüzey tepkimesinin hızı belirlediği rejimde (düşük sıcaklık) yürütülürse film her yüzeyde aynı kalınlıkta büyür: konformal kaplama.'],
+   ['Nasıl ölçülür?', 'Basamak kaplaması (step coverage) = duvardaki kalınlık / üst yüzeydeki kalınlık. Derin ve dar hendeklerde PVD’de düşüktür, ALD’de neredeyse %100’dür.'],
+   ['Ama', 'Düz bir metal film için PVD daha saf ve daha hızlıdır. Josephson ekleminde ise PVD’nin yönlülüğü bir avantajdır; gölge buharlaştırma ancak böyle çalışır (adım 13–18).']],
+  [['Ne oluyor?', 'Paralel iki elektrot arasına 13,56 MHz radyo frekansı güç uygulanır. Hafif elektronlar alanla hızla salınıp birkaç eV enerji kazanır; ağır iyonlar ve nötr gaz neredeyse oda sıcaklığında kalır. Buna termal olmayan plazma denir. Enerjik elektronlar silan (SiH₄) ve amonyak (NH₃) moleküllerini parçalayarak SiH₃•, NH₂• gibi radikaller oluşturur. Radikaller ısıtılmış wafer üzerinde tepkimeye girip silisyum nitrür (SiNₓ:H) filmi büyütür.'],
+   ['Odanın parçaları', ['Duşbaşı (showerhead): üst elektrot; gazı yüzlerce küçük delikten eşit dağıtır', 'Uyum kutusu (matching box): RF jeneratörünü plazmaya uydurur ki güç geri yansımasın', 'Isıtılmış alt elektrot: wafer’ı ≈ 300 °C’de tutar', 'Karanlık kılıflar: plazma elektrotlara değmez; aradaki birkaç mm’lik karanlık bölgede iyonlar hızlanır']],
+   ['Neden renk değişiyor?', 'SiN ince bir film olduğu için ışık filmin üst ve alt yüzeyinden yansıyıp girişim yapar. Renk kalınlıkla altın → mor → maviye döner; temiz odada kalınlık ilk bakışta renkten tahmin edilir.'],
+   ['Tipik değerler', ['250–350 °C, 0,5–2 Torr', 'Biriktirme hızı 20–100 nm/dk']],
+   ['Bedeli', 'Film amorftur ve yüksek oranda hidrojen içerir (Si–H, N–H bağları); bunlar kayıplı iki seviyeli sistemlerdir. Kübitlerde PECVD filmleri yalıtım ve koruma için kullanılır ama kübitin güçlü alan bölgelerinden uzak tutulur.']],
+  [['Fikir', 'ALD, CVD tepkimesini ikiye böler: iki gaz hiçbir zaman odada aynı anda bulunmaz. Her yarım tepkime, yüzeydeki bütün uygun yerler dolunca kendiliğinden durur.'],
+   ['Bir döngü, dört adım', ['1) TMA darbesi: trimetilalüminyum [Al(CH₃)₃] verilir. Her molekül yüzeydeki bir –OH grubuyla tepkimeye girer: Yüzey–OH + Al(CH₃)₃ → Yüzey–O–Al(CH₃)₂ + CH₄', '2) Argon süpürmesi (purge): tüm –OH grupları dolunca fazla TMA bağlanacak yer bulamaz ve süpürülür. Bu "kendi kendini sınırlama" ALD’nin kalbidir', '3) H₂O darbesi: su, yüzeydeki metil gruplarıyla tepkimeye girer: Al–CH₃ + H₂O → Al–OH + CH₄. Yüzey yeniden –OH ile kaplanır', '4) Argon süpürmesi: fazla su atılır ve döngü tamamlanır']],
+   ['Kalınlık', 'Her döngü ≈ 1,1 Å Al₂O₃ ekler; 10 nm için ≈ 90 döngü gerekir. Kalınlık bir sayaçla, döngü sayısıyla ayarlanır.'],
+   ['ALD penceresi', 'Sıcaklık çok düşükse öncül yüzeyde yoğunlaşır, çok yüksekse bozunur ve film CVD gibi kontrolsüz büyür. TMA/H₂O için pencere ≈ 150–300 °C’dir.'],
+   ['Nerede kullanılır?', 'Yarıiletken kübitlerde kapı yalıtkanı (Al₂O₃, HfO₂), derin yapıların kaplanması ve koruyucu ince katmanlar.'],
+   ['Not', 'Animasyonda bir döngü tam bir katman gibi gösterildi. Gerçekte moleküller birbirine yer bırakmadığı için döngü başına büyüme bir tek katmandan azdır.']],
+  [['Ne oluyor?', 'Wafer’a iki rezist sırayla spin kaplanır: altta daha hassas MMA-MAA kopolimeri (≈ 500 nm), üstte PMMA (≈ 200 nm). Elektron demeti litografisi (EBL), odaklanmış yüksek enerjili bir demetle uç uca bakan iki yarık çizer ve arada ≈ 250 nm’lik dar bir çubuk bırakır.'],
+   ['Köprü nasıl oluşur?', 'Developer (örneğin MIBK:IPA) pozlanan yarıkları açar. Alttaki MMA daha hassas olduğu için hem yarıkların altında hem de çevresinde daha geniş bir alan çözülür; buna alt oyuk (undercut) denir. Sonuçta üstteki PMMA çubuğu, altı boş, havada asılı bir köprü olarak kalır. Bu Dolan köprüsüdür (Gerald Dolan, 1977).'],
+   ['Neden iki katman?', ['Alt oyuk sayesinde buharlaştırılan metal yarığın kenarlarına yapışmaz; lift-off temiz olur', 'Köprü, iki farklı açıdan yapılan buharlaştırmaların birbirinin altına girmesini sağlar']],
+   ['Tipik değerler', ['Demet enerjisi 30–100 keV', 'Yarık genişliği 100–300 nm']]],
+  [['Ne oluyor?', 'Bir filamandan çıkan elektronlar birkaç kilovoltla hızlandırılır. Bir mıknatıs demeti 270° bükerek su soğutmalı bakır potadaki alüminyuma odaklar; alüminyum erir ve buharlaşır.'],
+   ['Neden düz çizgi?', '10⁻⁷ mbar’da gaz molekülleri arasındaki ortalama serbest yol yüzlerce metredir. Buhar atomları hiç çarpışmadan, ışık gibi düz çizgide wafer’a gider. Gölge buharlaştırma bu yüzden mümkündür.'],
+   ['Odanın parçaları', ['Eğilen tabla: wafer yüzü aşağıda asılıdır; eğim açısı buharın hangi yönden geleceğini belirler', 'Kuvars kristal monitör (QCM): üzerine kütle biriktikçe rezonans frekansı düşen bir kristal. Kalınlık ve hız gerçek zamanlı ≈ 0,1 nm hassasiyetle okunur', 'Kapak (shutter): hız kararlı hale gelene kadar buharı keser']],
+   ['Neden 270°?', 'Filaman buharın görüş hattının dışında kalsın diye. Böylece filaman kaplanmaz, filmde filaman kirliliği olmaz.'],
+   ['Tipik değerler', ['Alüminyum için ≈ 1 nm/s', 'Kaynak–wafer mesafesi 40–60 cm']]],
+  [['Ne oluyor?', 'Tabla +20° eğilir ve ilk alüminyum (≈ 30 nm) buharlaştırılır. Buhar eğik geldiği için her yarıktan geçen alüminyum yarığın tam altına değil, yana kaymış olarak iner.'],
+   ['Ne kadar kayar?', 'Kayma = alt rezist kalınlığı × tan θ ≈ 0,6 µm × tan 20° ≈ 0,22 µm. Bu sayede sol yarıktan geçen alüminyum köprünün altına girer; bu şerit eklemin alt elektrotudur.'],
+   ['Gölge kopyası', 'Sağ yarıktan geçen alüminyum da yana kayarak bir kopya oluşturur. Aynı uca bağlı olduğu için devreye zarar vermez.'],
+   ['Neden alüminyum?', 'Tc ≈ 1,2 K’dir ve kendi oksidi çok ince, düzgün ve kendi kendini sınırlayan bir tabaka oluşturur: ideal bir tünel bariyeri.']],
+  [['Ne oluyor?', 'Vakum bozulmadan odaya saf O₂ verilir. Alüminyum yüzeyi oksitlenir; oksit kalınlaştıkça oksijenin metale ulaşması zorlaşır ve büyüme birkaç nanometrede kendiliğinden yavaşlayıp durur (Cabrera–Mott mekanizması). Sonuç ≈ 1–2 nm amorf AlOx bariyeridir.'],
+   ['Nasıl ayarlanır?', 'Bariyer, oksijen basıncı × süre ile ayarlanır. Kritik akım yoğunluğu yaklaşık J_c ∝ (P·t)^(−α) ile düşer (α ≈ 0,4–0,6). Tünelleme kalınlığa üstel bağlı olduğu için birkaç angströmlük fark eklemin direncini katlarca değiştirir.'],
+   ['Soğutmadan kontrol', 'Oda sıcaklığında ölçülen direnç R_N, Ambegaokar–Baratoff bağıntısıyla (I_c·R_N = πΔ/2e) kritik akıma, o da kübit frekansına çevrilir. Böylece çip soğutulmadan önce kontrol edilebilir.'],
+   ['Tipik değerler', ['1–100 mbar O₂, 1–30 dakika, oda sıcaklığı']]],
+  [['Ne oluyor?', 'Tabla −20°’ye döner ve daha kalın ikinci alüminyum (≈ 60 nm) buharlaştırılır. Bu kez görüntü ters yöne kayar: sağ yarıktan gelen alüminyum köprünün altına sola doğru girer ve oradaki birinci şeridin oksitlenmiş ucunun üzerine biner.'],
+   ['Eklem', 'İki şeridin üst üste geldiği küçük alan (≈ 0,2 × 0,3 µm) Josephson eklemidir: Al / AlOx / Al. Alanını açılar ve rezist kalınlığı belirler. Kritik akım I_c ≈ J_c × alan; tipik bir transmon için I_c ≈ 20–50 nA.'],
+   ['Neden ikinci kat daha kalın?', 'Birinci şeridin kenarını düzgünce aşıp kesintisiz bir film oluşturabilsin diye.']],
+  [['Ne oluyor?', 'Wafer sıcak çözücüye (NMP veya Remover PG, ≈ 80 °C) konur. Rezist çözünür ve üstündeki alüminyumla birlikte yüzerek ayrılır. Alt oyuk sayesinde çözücü rezistin altına kolayca girer; rezistin üstündeki metal, alt taştaki metale bağlı olmadığı için temizce kopar.'],
+   ['Geriye kalan', 'İki alüminyum şerit: köprünün altında küçük bir örtüşme (eklem) ve her iki tarafta ikinci filmin birinci filmin üstüne bindiği uzun bölgeler. Bu uzun örtüşmeler aynı elektroda bağlı filmler arasında olduğu için devreye etki etmez.'],
+   ['Sonraki adımlar', ['Eklem, pad’lere bir "bandaj" katmanıyla bağlanır (argon iyonuyla oksit temizliği + alüminyum)', 'Her eklemin oda sıcaklığı direnci prob istasyonunda ölçülür; wafer boyunca saçılım tipik olarak yüzde birkaçtır', 'Wafer kalıplara kesilir, kalıplar örnek kutusuna yapıştırılıp tel bağlanır (wire bond) ve seyreltme soğutucusuna takılır']]]
+];
 
 /* ====================================================================================
    Stations. Each returns { g, unit (cm per unit), apply(s), animate(t, dt) -> wants frames,
@@ -753,7 +945,7 @@ function buildSpin(M) {
   S.lab('Dispense nozzle', FX(0, 30, 0), [40, -18], 5.0, 5.18);
   S.lab('Vacuum chuck', FX(21, -1.5, 6), [44, 26], 5.0, 5.26);
   S.lab('Catch cup', FX(-55, 25, -60), [-34, -20], 5.0, 5.3);
-  S.lab(() => `Spin speed <tspan class="t">${Math.round(rpm / 50) * 50} rpm</tspan>`, FX(-36, 0.8, 36), [-46, 26], 5.28, 5.96, 'b');
+  S.lab(() => `${LANG === 'tr' ? 'Dönüş hızı' : 'Spin speed'} <tspan class="t">${Math.round(rpm / 50) * 50} rpm</tspan>`, FX(-36, 0.8, 36), [-46, 26], 5.28, 5.96, 'b');
   S.lab('Excess resist flung off the edge', FX(52, 4, 34), [40, -24], 5.38, 5.72);
   S.lab('Film ≈ 1 µm · thickness ∝ 1/√ω', FX(14, 0.9, -14), [52, -30], 5.66, 5.99, 'b');
   S.lab('Edge bead', FX(-49.6, 1.1, -6), [-40, -22], 5.78, 5.99);
@@ -971,7 +1163,7 @@ function buildPECVD(M) {
   S.lab('Glow: hot electrons, cool gas', FX(-8, 10, 6), [-50, -16], 10.14, 10.97, 'b');
   S.lab('Dark sheaths over both plates', FX(-10.5, 5.2, 4), [-50, 22], 10.2, 10.9);
   S.lab('Heated electrode, ≈ 300 °C', FX(11.6, 3, 3), [48, 26], 10.04, 10.6);
-  S.lab(() => `SiNₓ film · <tspan class="t">${Math.round(120 * grow)} nm</tspan> · colour by interference`, FX(3.6, 4.58, 3.2), [48, 26], 10.62, 10.99, 'b');
+  S.lab(() => `SiNₓ film · <tspan class="t">${Math.round(120 * grow)} nm</tspan> · ${LANG === 'tr' ? 'renk girişimden' : 'colour by interference'}`, FX(3.6, 4.58, 3.2), [48, 26], 10.62, 10.99, 'b');
   S.ck(10, 0, FX(0, 12, 0), 40, 0.5, 1.22); S.ck(10, 0.6, FX(0, 10, 0), 32, 0.6, 1.24); S.ck(10, 0.97, FX(0, 9, 0), 30, 0.72, 1.16);
   return S;
 }
@@ -991,7 +1183,7 @@ function buildALD(M) {
   for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) sites.push({ x: (i - h) * SP, z: (j - h) * SP, c: [0, 1].map(() => ({ dA: rnd() * 0.55, dW: rnd() * 0.55, ang: rnd() * TAU })) });
   const XT = []; for (let i = 0; i < 8; i++) XT.push({ x: (rnd() - 0.5) * 13, z: (rnd() - 0.5) * 13, f: 0.6 + rnd(), ph: rnd() * TAU, y: 6 + rnd() * 3 });
   const CS = c => 0.04 + c * 0.47, CL = 0.46;
-  let p = 0, phase = '', topY = 0, fly = null, leave = null, extraAt = null;
+  let p = 0, phase = [0, 0], topY = 0, fly = null, leave = null, extraAt = null;
   const rotv = (a, x, y, z) => V3(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a));
   function tma(P, a, s = 1) { pAl.put(P.x, P.y, P.z, s); for (let k = 0; k < 3; k++) { const q = rotv(a + k * TAU / 3, 1.85, 0, 0); pC.put(P.x + q.x, P.y, P.z + q.z, s); } }
   function water(P, a, s = 1) { pO.put(P.x, P.y, P.z, s); const q = rotv(a, 0.78, 0.55, 0); pH.put(P.x + q.x, P.y + q.y, P.z + q.z, s); pH.put(P.x - q.x, P.y + q.y, P.z - q.z, s); }
@@ -1045,13 +1237,13 @@ function buildALD(M) {
   S.apply = s => {
     p = P_(s, 11);
     const cyc = p < CS(1) ? 0 : 1, uc = (p - CS(cyc)) / CL;
-    phase = p < 0.04 ? 'surface ready: –OH groups' : uc < 0.32 ? 'TMA pulse' : uc < 0.46 ? 'argon purge' : uc < 0.8 ? 'H₂O pulse' : uc < 1 ? 'argon purge' : 'done';
-    phase = `Cycle <tspan class="t">${cyc + 1}</tspan> · ${phase}`;
+    phase = [cyc, p < 0.04 ? 0 : uc < 0.32 ? 1 : uc < 0.46 ? 2 : uc < 0.8 ? 3 : uc < 1 ? 2 : 4];
     draw(lastT);
   };
   let lastT = 1.3;
   S.animate = t => { lastT = t; draw(t); return true; };
-  S.lab(() => phase, () => V3(-E, topY + 9.5, -E), [-30, -24], 11.02, 11.98, 'b');
+  const PH = { en: ['surface ready: –OH groups', 'TMA pulse', 'argon purge', 'H₂O pulse', 'done'], tr: ['yüzey hazır: –OH grupları', 'TMA darbesi', 'argon süpürmesi', 'H₂O darbesi', 'tamam'] };
+  S.lab(() => `${LANG === 'tr' ? 'Döngü' : 'Cycle'} <tspan class="t">${phase[0] + 1}</tspan> · ${PH[LANG][phase[1]]}`, () => V3(-E, topY + 9.5, -E), [-30, -24], 11.02, 11.98, 'b');
   S.lab('Surface –OH groups', FX(h * SP, 0.95, h * SP), [46, 26], 11.0, 11.12);
   S.lab('Amorphous Al₂O₃', FX(E, -2.6, E * 0.4), [46, 20], 11.0, 11.2);
   S.lab('TMA, Al(CH₃)₃, bonds to an –OH', () => fly, [50, -30], 11.06, 11.2);
@@ -1345,7 +1537,7 @@ function main() {
       if (p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) continue;
       const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
       if (blocks.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) continue;
-      pl.add(x, y, L.d[0], L.d[1], typeof L.t === 'function' ? L.t() : L.t, op, L.cls);
+      pl.add(x, y, L.d[0], L.d[1], typeof L.t === 'function' ? L.t() : tl(L.t), op, L.cls);
     }
     ov.innerHTML = pl.svg;
   }
@@ -1398,7 +1590,7 @@ function main() {
   STEPS.forEach((S, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'sbtn'; b.dataset.i = i;
-    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${S.title}</span>`;
+    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t"></span>`;
     b.addEventListener('click', () => { setPlaying(false); goTo(REST(i)); if (matchMedia('(max-width:720px)').matches) toggleList(false); });
     li.appendChild(b); list.appendChild(li);
   });
@@ -1407,14 +1599,14 @@ function main() {
     const i = stepOf(st.m);
     posEl.textContent = `${i + 1} / ${N}`;
     if (i === lastStep) return; lastStep = i;
-    const S = STEPS[i];
+    const S = stepT(i);
     btns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', j < i); });
     const cb = btns[i]; if (cb && list.scrollHeight > list.clientHeight) list.scrollTop = cb.offsetTop - list.clientHeight / 2 + cb.offsetHeight / 2;
-    $('capK').innerHTML = `Step ${i + 1} of ${N} <span>·</span> ${S.meta}`;
+    $('capK').innerHTML = `${UI[LANG].step(i + 1, N)} <span>·</span> ${S.meta}`;
     $('capT').textContent = S.title; $('capP').textContent = S.text;
     $('stogN').textContent = String(i + 1).padStart(2, '0'); $('stogT').textContent = S.title;
-    slider.setAttribute('aria-valuetext', `Step ${i + 1} of ${N}: ${S.title}`);
-    cv.setAttribute('aria-label', `Clean room, step ${i + 1} of ${N}: ${S.title}. ${S.text}`);
+    slider.setAttribute('aria-valuetext', `${UI[LANG].step(i + 1, N)}: ${S.title}`);
+    cv.setAttribute('aria-label', `${UI[LANG].aria} ${i + 1}/${N}: ${S.title}. ${S.text}`);
     $('prev').disabled = st.m <= 0.0005; $('next').disabled = st.m >= 0.9995;
     measureBlocks();
   }
@@ -1432,8 +1624,8 @@ function main() {
   const playB = $('play');
   function setPlaying(on) {
     playing = on; lastTime = 0;
-    playB.setAttribute('aria-pressed', on ? 'true' : 'false'); playB.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    $('playI').textContent = on ? '❚❚' : '▶'; $('playW').textContent = on ? ' Pause' : ' Play';
+    playB.setAttribute('aria-pressed', on ? 'true' : 'false'); playB.setAttribute('aria-label', (on ? UI[LANG].pause : UI[LANG].play).trim());
+    $('playI').textContent = on ? '❚❚' : '▶'; $('playW').textContent = on ? UI[LANG].pause : UI[LANG].play;
     if (on) { tween = null; if (st.m >= 0.999) setMaster(0, 'tween'); request(); }
   }
   playB.addEventListener('click', () => setPlaying(!playing));
@@ -1483,7 +1675,7 @@ function main() {
   function capMax() {
     const k = $('capK'), t = $('capT'), p = $('capP'), cap = $('cap'), save = [k.innerHTML, t.textContent, p.textContent];
     let hmax = 0;
-    for (const S of STEPS) { k.innerHTML = `Step 18 of ${N} <span>·</span> ${S.meta}`; t.textContent = S.title; p.textContent = S.text; hmax = Math.max(hmax, cap.offsetHeight); }
+    for (let i = 0; i < N; i++) { const S = stepT(i); k.innerHTML = `${UI[LANG].step(18, N)} <span>·</span> ${S.meta}`; t.textContent = S.title; p.textContent = S.text; hmax = Math.max(hmax, cap.offsetHeight); }
     [k.innerHTML, t.textContent, p.textContent] = save; return hmax;
   }
   function layout() {
@@ -1497,6 +1689,42 @@ function main() {
     camera.updateProjectionMatrix();
     const pinned = window.scrollY + BAR() >= secTop - 1 && window.scrollY + BAR() <= secTop + secRange + 1;
     measure(); measureBlocks(); if (pinned) syncScroll(); request();
+  }
+  /* ---------- language: EN / TR, and the step-by-step detail (Turkish) ---------- */
+  function renderDetail() {
+    const box = $('dlist'); if (!box || box.childElementCount) return;
+    DET.forEach((blocks, i) => {
+      const S = TR_STEPS[i], art = document.createElement('article'); art.className = 'dstep'; art.id = `adim-${i + 1}`;
+      const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+      art.append(el('div', 'dn', `Adım ${String(i + 1).padStart(2, '0')}`), el('h3', '', S.title), el('p', 'dm', S.meta));
+      for (const [h, body] of blocks) {
+        art.append(el('h4', '', h));
+        if (Array.isArray(body)) { const ul = el('ul'); body.forEach(t => ul.append(el('li', '', t))); art.append(ul); } else art.append(el('p', '', body));
+      }
+      const go = el('button', 'dgo', '3D’de göster ↑'); go.type = 'button';
+      go.addEventListener('click', () => { setPlaying(false); tween = null; measure(); setMaster(REST(i), 'tween'); });
+      art.append(go); box.append(art);
+    });
+  }
+  function setLang(l, save = true) {
+    LANG = l === 'tr' ? 'tr' : 'en'; const U = UI[LANG];
+    document.documentElement.lang = LANG; document.title = U.title;
+    document.querySelectorAll('.lsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'));
+    $('prevW').textContent = U.prev; $('nextW').textContent = U.next; $('resetT').textContent = U.reset; $('resetW').textContent = U.resetW;
+    $('labP').textContent = U.proc; $('shT').textContent = U.proc; $('slT').textContent = U.scale;
+    $('playW').textContent = playing ? U.pause : U.play;
+    btns.forEach((b, i) => (b.querySelector('.t').textContent = stepT(i).title));
+    if (LANG === 'tr') renderDetail();
+    if (save) { try { localStorage.setItem('fab-lang', LANG); } catch (e) {} try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch (e) {} }
+    lastStep = -1; layout(); request();
+  }
+  document.querySelectorAll('.lsw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+  {
+    let l = null;
+    try { l = new URL(location.href).searchParams.get('lang'); } catch (e) {}
+    if (!l) { try { l = localStorage.getItem('fab-lang'); } catch (e) {} }
+    if (!l) l = (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+    setLang(l, false);
   }
   new ResizeObserver(layout).observe(stageEl);
   new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) request(); }, { rootMargin: '120px' }).observe(stageEl);
