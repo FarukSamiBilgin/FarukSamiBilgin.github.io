@@ -88,6 +88,7 @@ html.deck.dark .lang button[aria-pressed="true"]{background:var(--dfg);color:var
 /* chrome */
 .dk-nav{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:45;display:flex;gap:8px;opacity:.35;transition:opacity .2s}
 .dk-nav:hover,.dk-nav:focus-within{opacity:1}
+.framed .dk-nav,.framed .dk-help{display:none}
 .dk-nav button{width:40px;height:34px;border-radius:17px;border:1px solid var(--faint,#93938d);background:rgba(255,255,255,.85);font:500 20px/1 var(--sans);color:#121212;cursor:pointer}
 .deck.dark .dk-nav button{background:rgba(20,20,20,.7);color:#eee;border-color:#555}
 .dk-bar{position:fixed;left:0;bottom:0;height:3px;background:var(--accent);z-index:40;transition:width .25s}

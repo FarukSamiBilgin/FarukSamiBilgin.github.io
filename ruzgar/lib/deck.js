@@ -9,6 +9,9 @@ const slides = [...document.querySelectorAll('.slide')];
 const N = slides.length;
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('pmsg-deck') : null;
 const PRESENTER = new URLSearchParams(location.search).has('presenter');
+/** inside a fixed 16:9 frame (pmsg/index.html scales a 1600×900 iframe): the frame page owns full screen, arrows and the address bar */
+const FRAMED = (() => { try { return window.parent !== window && !!window.parent.document; } catch (e) { return false; } })();
+if (FRAMED) document.documentElement.classList.add('framed');
 let cur = -1, typed = '', t0 = null;
 
 const title = s => { const h = s.querySelector(`h1 [lang="${lang()}"], h2 [lang="${lang()}"]`) || s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; };
@@ -53,6 +56,7 @@ function show(i, from) {
   document.documentElement.classList.toggle('dark', slides[i].classList.contains('full') || slides[i].classList.contains('section'));
   document.documentElement.classList.toggle('td3d', slides[i].classList.contains('full'));
   if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  if (FRAMED) parent.postMessage({ deck: 'slide', i: i + 1, n: N }, location.origin);
   mountAround(i);
   if (C) {
     C.bar.style.width = (N > 1 ? i / (N - 1) * 100 : 100) + '%';
@@ -114,6 +118,7 @@ function keys(e) {
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown') { e.preventDefault(); next(); }
   else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); prev(); }
   else if (k === 'Home') show(0); else if (k === 'End') show(N - 1);
+  else if ((k === 'f' || k === 'F') && FRAMED) parent.postMessage({ deck: 'fs' }, location.origin);
   else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }
   else if (k === 'n' || k === 'N') C.notes.classList.toggle('on');
   else if (k === 'o' || k === 'O') { overview(); C.over.classList.toggle('on'); }
@@ -171,4 +176,6 @@ if (PRESENTER) {
   });
   onLang(() => { if (C.notes) show(cur, 'lang'); const c = cur; cur = -1; show(c); });
   show((parseInt(location.hash.slice(1)) || 1) - 1);
+  if (FRAMED) document.querySelectorAll('.top a').forEach(a => { if (!a.getAttribute('href').startsWith('#')) a.target = '_top'; });
+  window.deck = { next, prev, show: i => show(i - 1), key: k => keys({ key: k, target: document.body, preventDefault() { } }) };
 }
