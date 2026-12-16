@@ -66,11 +66,12 @@
   <div style="width:100%">
     <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Giriş</div>
     <h2>Sunumun amacı ve kapsamı</h2>
-    <p class="dek">Üç temel soru, generatör ile şebeke arasındaki ilişkiyi açıklayacaktır.</p>
-    <div class="cards c3 q">
+    <p class="dek">Üç temel soru ve bir uygulama, generatör ile şebeke arasındaki ilişkiyi açıklayacaktır.</p>
+    <div class="cards c4 q">
       <a class="card" href="#3"><span class="n">01</span><h3>Enerji dönüşümü</h3><p>Rüzgârın mekanik gücü nasıl elektrik gücüne dönüşür?</p></a>
       <a class="card" href="#12"><span class="n">02</span><h3>Güç elektroniği</h3><p>Değişken hızda çalışan PMSG, 50 Hz şebekeye nasıl bağlanır?</p></a>
       <a class="card" href="#18"><span class="n">03</span><h3>Reaktif güç</h3><p>Gerilim nasıl desteklenir, kompanzasyon nasıl kontrol edilir?</p></a>
+      <a class="card" href="#34"><span class="n">04</span><h3>Uygulama</h3><p>Dikey türbin kümesinde kondansatör çizelgesi: QUBO ve QAOA</p></a>
     </div>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
@@ -495,6 +496,100 @@
   <aside class="notes" lang="tr">Rüzgârın değişkenliği aktif güçte dalgalanmalara yol açabilir. Reaktif güç kontrolü ise bağlantı noktasında gerilimi destekler. Güç elektroniği harmonik üretme potansiyeline sahiptir; filtre ve uygun anahtarlama kontrolü kullanılır. Tam dönüştürücülü PMSG’nin mekanik ataleti şebekeye doğrudan bağlı değildir; özel kontrol ile sentetik atalet veya hızlı frekans desteği sağlanabilir. Zayıf şebekede PLL, gerilim kontrolü ve diğer dönüştürücüler arasındaki etkileşim önem kazanır. Şebeke kodu, üretici kapasitesi ve sistem çalışmaları birlikte değerlendirilmelidir.</aside>
 </section>
 
+<!-- U1 · uygulama: dikey türbin ve eksenel PMSG -->
+<section class="slide split" data-time="70">
+  <div>
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>Uygulama: 50 kW dikey eksenli türbin ve eksenel akılı PMSG</h2>
+    <p class="dek">Dönem ödevinin makalesi bu sunumdaki fikirleri küçük bir santralde sayılarla sınıyor.</p>
+    <ul><li><b>H-Darrieus rotor:</b> R = 6,5 m, H = 13 m, 3 kanat; C<sub>p</sub> ≈ 0,34 (λ ≈ 4); 50 kW'a 12 m/s'de ulaşır</li><li><b>Çift rotorlu eksenel akılı PMSG:</b> çekirdeksiz stator, 32 kutup, 17,9 Hz, 8,1 kN·m, verim ≈ %86,8</li><li><b>Tork dalgalanması:</b> üç kanadın toplamı ortalamanın %51'i kadar, 3P ≈ 3 Hz → dönüştürücünün hızlı denetiminin işi</li></ul>
+    <p class="src">Kaynak: Paraschivoiu, J. Propulsion and Power 4(4), 1988 (DMST); Gieras, Wang, Kamper, Axial Flux PM Brushless Machines, Springer, 2008.</p>
+  </div>
+  <div class="vis"><div data-model="vawt" class="td inl"></div></div>
+  <aside class="notes" lang="tr">Şimdiye kadar anlattıklarımı dönem ödevimin makalesinde küçük bir sistemde sayılarla sınadım. Türbin 50 kilovatlık H-Darrieus tipi dikey eksenli bir türbin. Aerodinamiği çift-çoklu akım tüpü modeliyle hesapladım. Generatör çift rotorlu, çekirdeksiz statorlu eksenel akılı bir PMSG. Disk biçimli olduğu için milin altına, yere yakın yerleşiyor. Demir olmadığı için vuruntu torku yok. Dikey eksenli türbinin özelliği tork dalgalanması: her kanat turda hücum açısını değiştiriyor ve üç kanadın toplam torku ortalamanın yarısı kadar dalgalanıyor. Bu dalgalanma saniyede üç kez olduğu için kondansatör bankasıyla değil, dönüştürücünün hızlı akım denetimiyle bastırılmalı.</aside>
+</section>
+
+<!-- U2 · zayıf fider -->
+<section class="slide split" data-time="80">
+  <div>
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>Zayıf fiderde 1 MW'lık küme: gerilim iki yönde bozulur</h2>
+    <p class="dek">20 türbin, bir köy yükü ve üç kondansatör bankası aynı barada.</p>
+    <ul><li>Yük: tepe 0,8 MW, cos φ = 0,90; fider: S<sub>sc</sub> = 10 MVA, X/R = 1,5; trafo merkezi 1,02 pu</li><li>Bankalar 100 / 200 / 400 kvar: 0–700 kvar, 100 kvar adımlarla</li><li><b>Banka hiç yoksa:</b> 30 örnek günde 53 saat V &lt; 0,95 pu</li><li><b>Hepsi sürekli açıksa:</b> saatlerin %34'ünde V &gt; 1,05 pu</li></ul>
+    <p class="try">Rüzgârı 1 MW'a çıkarıp yükü azaltın: gerilim banka kapalıyken bile yüksek. Kondansatör yalnız kapasitif Q verir.</p>
+    <p class="src">Fider, yük ve rüzgâr profilleri örnektir; ölçüm değildir. Gerilim tam AC iki bara çözümüyle hesaplanır.</p>
+  </div>
+  <div class="vis"><div data-sim="vq-fider"></div></div>
+  <aside class="notes" lang="tr">Küme zayıf bir dağıtım fiderinin ucunda bir köy yüküyle aynı barayı paylaşıyor. Gerilim değişimi yaklaşık olarak R çarpı P artı X çarpı Q bölü V. Akşam rüzgâr yokken ve yük yüksekken gerilim 0,93 pu'ya kadar düşüyor; bankalar bunu düzeltiyor. Gece rüzgâr güçlü ve yük düşükken gerilim yükseliyor; bu durumda kondansatörün yapabileceği tek şey devre dışı kalmak. Bankaları sürekli açık bıraksak saatlerin üçte birinde gerilim 1,05'i aşıyor. Dolayısıyla bankaları saat saat açıp kapatmak, yani bir kademe çizelgesi gerekiyor.</aside>
+</section>
+
+<!-- U3 · QUBO -->
+<section class="slide split" data-time="100">
+  <div>
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>Kademe çizelgesi bir QUBO problemidir</h2>
+    <p class="dek">Her banka, her saat açık ya da kapalı: x<sub>k,t</sub> ∈ {0, 1}.</p>
+    <div class="eq">$$\begin{aligned} J &= \textstyle\sum_t \big[\lambda_V (V_t-1)^2 + L_t\big]\\ &\quad + c_{sw} \textstyle\sum_{t,k} (x_{k,t}-x_{k,t-1})^2\\ &= \mathbf{x}^{\!\top} \mathbf{Q}\,\mathbf{x} + c_0 \end{aligned}$$</div>
+    <ul><li>Gerilim doğrusallaştırılır: V<sub>t</sub> ≈ V<sub>t</sub><sup>0</sup> + a<sub>t</sub> Σ q<sub>k</sub> x<sub>k,t</sub>; x² = x ile her terim ikinci derece</li><li>3 banka × 4 saat = 12 ikili değişken = <b>12 kübit</b>; x = (1 − z)/2 ile Ising Hamiltonyeni</li><li>Kısıt yok: her bit dizisi geçerli bir çizelge</li></ul>
+    <p class="try">Hücrelere tıklayıp çizelge kurun; c<sub>sw</sub>'yi artırın: optimum daha az anahtarlar.</p>
+    <p class="src">Kaynak: Lucas, Front. Phys. 2, 5 (2014); Liu, Cañizares, Huang, IEEE Trans. Power Syst. 24(2), 2009.</p>
+  </div>
+  <div class="vis"><div data-sim="vq-qubo"></div></div>
+  <aside class="notes" lang="tr">Amaç fonksiyonunun üç terimi var: gerilim sapması, fider kaybı ve anahtarlama sayısı. Anahtarlama terimi bankanın yıpranmasını temsil ediyor ve ardışık saatleri birbirine bağlıyor. Gerilimi her saat için doğrusallaştırınca, ikili değişkenlerde x kare eşittir x olduğu için amaç tam olarak x devrik Q x biçimine geliyor: bu bir QUBO. Üç banka ve dört saatlik bir pencere on iki ikili değişken, yani on iki kübit. Sağdaki ızgara akşam tepesinin dört saati. Kırmızı noktalar 4096 çizelge içindeki kesin optimum. Anahtarlama maliyetini artırınca optimum çizelge daha az kademe değiştiriyor.</aside>
+</section>
+
+<!-- U4 · sonuçlar -->
+<section class="slide split" data-time="90">
+  <div>
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>30 örnek günde optimum çizelge</h2>
+    <p class="dek">Tam AC güç akışıyla; J gün başına kWh-eşdeğeri, bant dışı saat 720 saatin toplamı.</p>
+    <table class="t">
+      <tr><th>Strateji</th><th>J</th><th>Bant dışı saat</th><th>Anahtarlama / gün</th></tr>
+      <tr><td>Banka yok</td><td>1204</td><td>53</td><td>0</td></tr>
+      <tr><td>En iyi sabit kademe</td><td>650</td><td>8</td><td>1,6</td></tr>
+      <tr><td>Gerilim rölesi</td><td>659</td><td>0</td><td>5,5</td></tr>
+      <tr><td>QUBO, 4 saatlik pencere</td><td>367</td><td>0</td><td>10,2</td></tr>
+      <tr><td><b>Kesin optimum (DP)</b></td><td><b>364</b></td><td><b>0</b></td><td><b>9,3</b></td></tr>
+    </table>
+    <p class="take"><b>Sonuç.</b> 4 saatlik QUBO pencereleri tüm günün kesin optimumuna ortalama %0,78 yaklaşıyor; fider kaybı bankasız duruma göre %25 az.</p>
+  </div>
+  <div class="vis"><div data-sim="vq-gun"></div></div>
+  <aside class="notes" lang="tr">Otuz örnek günün ortalamaları. Banka hiç kullanılmazsa 53 saat gerilim bandın dışında. Gün boyu sabit bir kademe akşamları düzeltiyor ama rüzgârlı gecelerde gerilimi 1,07'ye çıkarıyor. Gerilim rölesi bandı koruyor ama gerilimi bandın kenarında tutuyor. Optimum çizelge gerilim cezasını röleye göre altıda birine indiriyor. Sağda örnek bir gün: gece rüzgâr güçlü, bankalar kapalı; yük arttıkça kademe 200, 400 ve akşam tepesinde 700 kvar'a çıkıyor. Stratejileri değiştirerek gösterebilirim.</aside>
+</section>
+
+<!-- U5 · QAOA -->
+<section class="slide split" data-time="100">
+  <div>
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>QAOA: derinlik, gürültü ve parametre aktarımı</h2>
+    <p class="dek">12 kübitlik 24 örnek; durum vektörü simülasyonu (PennyLane ile doğrulandı).</p>
+    <div class="eq">$$|\boldsymbol\gamma,\boldsymbol\beta\rangle = \prod_{l=1}^{p} e^{-i\beta_l\sum_q X_q}\, e^{-i\gamma_l C}\,|+\rangle^{\otimes n}$$</div>
+    <ul><li>p = 1 → 8: yaklaşıklık oranı 0,88 → 0,98; optimumu bulma olasılığı rastgele örneklemenin 20 → 600 katı</li><li>Örnekler arası sabit (aktarılan) parametreler başarımın çoğunu korur</li><li>ε<sub>2</sub> = 5·10⁻³'te derinlik artışının kazancı kaybolur; ≈ 10⁻³ gerekir</li></ul>
+    <p class="try">Kapı hatasını artırın: en iyi derinlik küçülür.</p>
+    <p class="src">Kaynak: Farhi, Goldstone, Gutmann, arXiv:1411.4028 (2014); Zhou vd., Phys. Rev. X 10, 021067 (2020).</p>
+  </div>
+  <div class="vis"><div data-sim="vq-qaoa"></div></div>
+  <aside class="notes" lang="tr">QAOA, maliyet Hamiltonyeni ile karıştırıcıyı p kez sırayla uygulayan bir devre. Kesik siyah çizgi rastgele örnekleme: 4096'da bir. Gürültüsüz durumda p arttıkça optimumu tek ölçümde görme olasılığı düzenli artıyor ve p eşittir 8'de yaklaşık yüzde 15'e çıkıyor. Parametreleri her örnekte yeniden optimize etmek yerine örneklerin medyanını kullanmak sonucu çok az bozuyor. Gürültüyü küresel depolarize bir modelle ekledim: iki-kübit kapı hatası binde beş olunca daha derin devre artık yardımcı olmuyor. Bu kaba bir model; sonuçları eğilim olarak okumak gerekiyor.</aside>
+</section>
+
+<!-- U6 · dürüst sonuç -->
+<section class="slide center" data-time="70">
+  <div style="width:100%">
+    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
+    <h2>Bu boyutta kuantum üstünlüğü yok</h2>
+    <p class="dek">Problem zamanda bir zincir: klasik dinamik programlama onu kolayca kesin çözüyor.</p>
+    <div class="cards c3">
+      <div class="card good"><span class="n">4,5 ms</span><h3>Klasik kesin çözüm</h3><p>Dinamik programlama tüm günü, tam AC maliyetle kesin çözer; 50 taramalı tavlama 2,5 ms.</p></div>
+      <div class="card warn"><span class="n">ε₂ ≲ 10⁻³</span><h3>QAOA</h3><p>Derinlikle düzenli iyileşir, parametreleri aktarılabilir; ama p = 8'de 336 CNOT ve düşük hata oranı gerekir.</p></div>
+      <div class="card hl"><span class="n">Q(U)</span><h3>Aşırı gerilim</h3><p>Kondansatör çözemez; PMSG'nin tam ölçekli dönüştürücüsü endüktif Q ile çözer.</p></div>
+    </div>
+    <p class="take"><b>Hiyerarşi.</b> Yavaş katman: bankaların saatlik çizelgesi (QUBO). Hızlı katman: dönüştürücünün Q(U) kontrolü ve 3 Hz'lik tork dalgalanmasının bastırılması. QAOA'nın sınanması gereken yer: çok baralı, çok bankalı, zincir yapısını kaybeden problemler.</p>
+    <p class="src">Kaynak: Jiang, Li, AIP Advances 16, 025118 (2026) — QAOA ile kondansatör ve gerilim optimizasyonu (anahtarlama cezası olmadan).</p>
+  </div>
+  <aside class="notes" lang="tr">Dürüst olmak gerekirse bu boyutta bir kuantum üstünlüğü yok. Problem zamanda bir zincir olduğu için dinamik programlama her saatte yalnız sekiz banka durumunu taşıyarak bütün günü milisaniyeler içinde kesin çözüyor. QAOA ise derinlikle düzenli iyileşiyor ama düşük hata oranlı donanım istiyor. İkinci önemli bulgu fiziksel: kondansatör aşırı gerilimi düzeltemez; bunu PMSG'nin tam ölçekli dönüştürücüsü endüktif reaktif güçle yapabilir. Bu da bizi sunumun ana konusuna geri getiriyor: dönüştürücünün reaktif güç yeteneği. QAOA'nın gerçekten sınanması gereken yer çok baralı, çok bankalı ve zincir yapısı olmayan problemler.</aside>
+</section>
+
 <!-- 34 -->
 <section class="slide split" data-time="90">
   <div>
@@ -502,6 +597,7 @@
     <h2>Sonuç: generatör, dönüştürücü ve şebeke birlikte tasarlanır</h2>
     <p class="dek">PMSG’nin değişken hız avantajı, tam ölçekli dönüştürücü ve kontrollü reaktif güç ile şebekeye taşınır.</p>
     <p class="take"><b>Temel çıkarım.</b> Reaktif güç için ayrı rotor uyartımı gerekmez. Tam dönüştürücü şebeke tarafında Q üretip emebilir; bu kabiliyet çalışma noktasına ve ekipman sınırlarına bağlıdır.</p>
+    <p class="take"><b>Uygulama.</b> Kondansatör bankaları düşük gerilimi saatlik bir çizelgeyle düzeltir; aşırı gerilimi ise yalnız dönüştürücünün endüktif Q'su düzeltir.</p>
     <p class="try">Rüzgârı değiştirin: P değişir, Q kapasitesi daralır; gerilim hedefini değiştirin: yalnız Q değişir.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
@@ -521,6 +617,11 @@
       <li>NERC. <i>Reliability Guideline: Reactive Power Planning</i> (2016).</li>
       <li>Design and tuning of wind power plant voltage controller with embedded application of wind turbines and STATCOMs. <i>IET Renewable Power Generation</i>. <a href="https://doi.org/10.1049/iet-rpg.2016.0199">doi:10.1049/iet-rpg.2016.0199</a></li>
       <li>NREL. <i>Synchrophasor Applications for Wind Power Plants</i>, NREL/TP-5D00-60772.</li>
+      <li>Paraschivoiu, I. (1988). Double-multiple streamtube model for studying vertical-axis wind turbines. <i>J. Propulsion and Power</i>, 4(4), 370–377. <a href="https://doi.org/10.2514/3.23076">doi:10.2514/3.23076</a></li>
+      <li>Gieras, J. F., Wang, R.-J., Kamper, M. J. <i>Axial Flux Permanent Magnet Brushless Machines</i>, 2. baskı, Springer, 2008.</li>
+      <li>Farhi, E., Goldstone, J., Gutmann, S. (2014). A Quantum Approximate Optimization Algorithm. <a href="https://arxiv.org/abs/1411.4028">arXiv:1411.4028</a></li>
+      <li>Lucas, A. (2014). Ising formulations of many NP problems. <i>Frontiers in Physics</i>, 2, 5. <a href="https://doi.org/10.3389/fphy.2014.00005">doi:10.3389/fphy.2014.00005</a></li>
+      <li>Jiang, C., Li, J. (2026). Digital twin system for collaborative optimization of reactive power and voltage of new energy grid-connected distribution based on quantum computing enhancement. <i>AIP Advances</i>, 16, 025118. <a href="https://doi.org/10.1063/5.0306617">doi:10.1063/5.0306617</a></li>
     </ol>
     <p class="src">Etkileşimli şekiller ve örnek hesaplar sunum için hazırlanmış şematik modellerdir; gerçek santral ölçümü değildir.</p>
   </div>
