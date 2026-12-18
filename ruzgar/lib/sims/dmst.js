@@ -12,20 +12,20 @@ const LAMS = Array.from({ length: 29 }, (_, i) => 1 + 0.25 * i);
 const R = DESIGN.vawt.R;
 
 export function mount(el, opts = {}) {
-  const compact = opts.compact === 'true';
+  const compact = opts.compact === 'true', stack = opts.stack === '1';   // data-stack="1": iki grafik alt alta (slayt)
   const F = figure(el, {
     tr: '<b>H-Darrieus, DMST.</b> Her yan akım tüpünde iki aktüatör diski art arda: önce rüzgâr yönünde ilk yarı, sonra izdeki ikinci yarı. Azimut ψ = 0 kanadın rüzgâr üstü yarıya girdiği yerdir, ψ = 90° rüzgâra en yakın nokta. Statik profil verisi kullanılır (dinamik stall yok), bu yüzden sayılar bir üst sınır eğilimindedir.',
     en: '<b>H-Darrieus, DMST.</b> Each streamtube carries two actuator discs in series: first the upwind half, then the downwind half in the wake. Azimuth ψ = 0 is where the blade enters the upwind half, ψ = 90° the point nearest the wind. A static aerofoil polar is used (no dynamic stall), so the numbers lean towards an upper bound.'
   });
   const defs = [
-    { key: 'lam', label: { tr: 'Uç hız oranı λ', en: 'Tip-speed ratio λ' }, min: 1, max: 7, step: 0.05, value: DESIGN.vawt.lambdaOpt, fmt: v => num(v, 2) },
+    { key: 'lam', label: { tr: 'Uç hız oranı λ', en: 'Tip-speed ratio λ' }, min: 1, max: 7, step: 0.05, value: opts.lam ? +opts.lam : DESIGN.vawt.lambdaOpt, fmt: v => num(v, 2) },
     { key: 'sig', label: { tr: 'Katılık σ = Bc/R', en: 'Solidity σ = Bc/R' }, min: 0.1, max: 0.5, step: 0.01, value: 0.254, fmt: v => num(v, 3) }
   ];
   if (!compact) defs.push({ key: 'nb', type: 'seg', label: { tr: 'Kanat sayısı B (σ sabit)', en: 'Number of blades B (σ fixed)' }, options: [{ v: 2, label: '2' }, { v: 3, label: '3' }, { v: 4, label: '4' }], value: 3 });
   const st = controls(F.box, defs, update);
-  const row = h('div', { class: 'figrow' }); F.box.append(row);
+  const row = h('div', stack ? { style: 'display:grid;gap:6px' } : { class: 'figrow' }); F.box.append(row);
   const c1 = h('canvas', { class: 'plot' + (compact ? ' tall' : '') }), c2 = h('canvas', { class: 'plot' + (compact ? ' tall' : '') }), c3 = h('canvas', { class: 'plot tall' }), c4 = h('canvas', { class: 'plot' });
-  row.append(c1, c2);
+  row.append(c1, c2); if (stack) { c1.className = c2.className = 'plot'; c1.style.setProperty('--np', 2.2); c2.style.setProperty('--np', 2.2); }
   const row2 = h('div', { class: 'figrow', style: 'margin-top:14px' }); if (!compact) { F.box.append(row2); row2.append(c3, c4); }
   const p1 = new Plot(c1, { x: { min: 1, max: 8, label: { tr: 'Uç hız oranı λ = ΩR/V', en: 'Tip-speed ratio λ = ΩR/V' } }, y: { min: 0, max: 0.5, label: 'C_p' }, legendPos: 'right' });
   const p2 = new Plot(c2, { x: { min: 0, max: 360, label: { tr: 'Azimut ψ (°)', en: 'Azimuth ψ (°)' } }, y: { label: { tr: 'tork katsayısı  (ψ başına)', en: 'torque coefficient  (per ψ)' } }, legendPos: 'right' });
@@ -39,11 +39,12 @@ export function mount(el, opts = {}) {
     const nb = st.nb ?? 3, sg = st.sig, pr = par(sg, nb);
     sol = D.solveDMST(st.lam, { ...pr, nHalf: 60 }); opt = D.optimum(pr);
     const cur = getCurve(sg, nb), lo = getCurve(Math.max(0.1, sg - 0.1), nb), hi = getCurve(Math.min(0.5, sg + 0.15), nb);
-    p1.draw({ series: [
+    p1.draw({ series: stack ? [{ data: cur, color: COLORS[0], width: 2.4 }] : [
       { data: lo, label: `σ = ${num(Math.max(0.1, sg - 0.1), 2)}`, color: COLORS[2], width: 1.4 },
       { data: cur, label: `σ = ${num(sg, 2)}`, color: COLORS[0], width: 2.4 },
       { data: hi, label: `σ = ${num(Math.min(0.5, sg + 0.15), 2)}`, color: COLORS[3], width: 1.4 }],
       marks: [{ type: 'hline', y: DESIGN.vawt.CpMax, color: AXIS, dash: [5, 4], label: { tr: 'tasarım C_p 0,34', en: 'design C_p 0.34' } }, { type: 'vline', x: st.lam, color: ACC, dash: [2, 3] }, { type: 'point', x: st.lam, y: sol.Cp, color: ACC }] });
+    if (stack) { p2.cfg.y.max = Math.max(...sol.qSum) * 2.0; p2.cfg.legendPos = 'left'; }
     const xs = sol.psiDeg.map(x => x), single = xs.map((x, i) => [x, sol.q[i]]), sum = xs.map((x, i) => [x, sol.qSum[i]]);
     p2.draw({ series: [{ data: single, label: { tr: 'tek kanat', en: 'one blade' }, color: COLORS[2], width: 1.6 }, { data: sum, label: { tr: `${nb} kanat toplamı`, en: `sum of ${nb} blades` }, color: ACC, width: 2.4 }],
       marks: [{ type: 'band', x0: 0, x1: 180, color: 'rgba(61,106,153,.06)' }, { type: 'hline', y: sol.Cq, color: FG, dash: [4, 3], label: { tr: 'ortalama', en: 'mean' } }, { type: 'hline', y: 0, color: AXIS }, { type: 'text', x: 90, y: Math.min(...sol.q) * 0.95, text: { tr: 'rüzgâr üstü yarı', en: 'upwind half' }, align: 'center', color: BLUE }, { type: 'text', x: 270, y: Math.min(...sol.q) * 0.95, text: { tr: 'rüzgâr altı yarı', en: 'downwind half' }, align: 'center', color: MUTED }] });
