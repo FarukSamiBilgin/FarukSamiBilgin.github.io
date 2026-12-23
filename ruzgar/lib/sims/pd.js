@@ -1105,7 +1105,7 @@ export function system(el) {
     c.strokeStyle = GREEN; c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx - O.Qm / 5.5 * R, py); c.lineTo(cx + O.Qm / 5.5 * R, py); c.stroke();
     c.fillStyle = BLUE; c.beginPath(); c.arc(px, py, 6 * k, 0, TAU); c.fill();
     txt(c, 'Q', cx + R * 1.1, cy - 10 * k, { k, size: 11.5, color: MU }); txt(c, 'P', cx - 10 * k, cy - R * 1.02, { k, size: 11.5, color: MU });
-    txt(c, 'P–Q sınırı (5,5 MVA)', cx, cy - R - 12 * k, { k, size: 11.5, color: MU });
+    txt(c, 'P–Q sınırı (5,5 MVA)', cx + R, cy - R - 24 * k, { k, size: 11.5, color: MU, align: 'right' });
   });
   loop(el, (tt, dt) => {
     T = tt; const W = S.cv.clientWidth, gap = W * 0.03, bw = (W - gap * 6) / 5, rate = O ? O.P / 5 : 0;

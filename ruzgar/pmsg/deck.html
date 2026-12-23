@@ -41,8 +41,40 @@
 .slide .td.inl{height:min(66vh,700px);min-height:0;margin:0;border-radius:12px}
 .slide.full .over{background:rgba(12,12,12,.84);padding:.45em .8em .55em;border-radius:12px;max-width:none;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .slide.full .over h2{font-size:1.2em}
-.slide.full .td .scale{top:calc(var(--bar) + 132px)}
+.slide.full .td .scale{top:calc(var(--bar) + 186px)}
 @media (max-width:820px){.slide .cards{grid-template-columns:1fr!important}}
+
+.slide:not(.full) .kicker{color:#ac271d;font-weight:650;letter-spacing:.045em}
+.slide.title h1{font-size:2.15em;font-weight:520;line-height:1.07}
+.slide.title .by{margin-top:1.6em}
+.slide h2{font-weight:560;text-wrap:balance}
+.slide.split h2{font-size:1.48em;margin-bottom:.42em}
+.slide.split .dek{font-size:.87em;line-height:1.36;color:var(--fg)}
+.slide .explain{font-size:.77em;line-height:1.43}
+.slide .insight{font-size:.74em;line-height:1.42;border-left:4px solid #ca3225;padding-left:.78em;margin:.9em 0 .4em}
+.slide .src{font-size:.49em;line-height:1.35;color:#60605a}
+.slide .eq{background:#efefea;border-radius:9px;padding:.32em .2em;margin:.55em 0;font-size:.94em}
+.slide .eq .katex-display{margin:.15em 0;overflow-x:auto}
+.slide .eq .katex{font-size:.96em}
+.slide .dense .eq{font-size:.82em;margin:.31em 0;padding:.2em}
+.slide .dense .dek{font-size:.81em}
+.slide .dense .insight{margin-top:.55em}
+.slide .dense .explain,.slide .dense .insight{font-size:.71em}
+.slide.center .dek,.slide.center .insight{max-width:49em}
+.slide.center .cards{margin:1em 0}
+.slide.center .card p{font-size:.72em;line-height:1.42}
+.slide .card .n{font-size:1.17em;color:#b02820}
+.slide.split .card{padding:.55em}
+.slide.split .card h3{font-size:.76em}
+.slide.split .card p{font-size:.65em}
+.slide .results table.t{font-size:.66em;width:100%;font-variant-numeric:tabular-nums}
+.slide .results table.t :is(td,th){padding:.52em .38em;line-height:1.28;text-align:right}
+.slide .results table.t th{font-size:.91em}
+.slide .results table.t :is(td,th):first-child{text-align:left}
+.slide .results tr:last-child{background:#e7eee9}
+.slide ol.refs{columns:2;column-gap:3em;max-width:none;margin-top:1em}
+.slide ol.refs li{break-inside:avoid;margin:0 0 .9em;font-size:.65em}
+.slide.full .over .hint{font-size:.62em;color:#f5f4ef;margin:.3em 0 0;max-width:none}
 </style>
 </head>
 <body data-page="sunum">
@@ -51,11 +83,10 @@
 <!-- 1 -->
 <section class="slide title" data-time="60">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin elektrik şebekelerine etkisi</div>
+    <div class="kicker">Rüzgârdan şebekeye</div>
     <h1>Kalıcı mıknatıslı senkron generatörler</h1>
-    <p class="dek">Rüzgâr enerjisi dönüşümü, reaktif güç kompanzasyonu ve şebeke kontrolü</p>
-    <p class="by"><b>Faruk Sami</b> · 16 Aralık 2026</p>
-    <p class="small">Rüzgâr → elektrik → şebeke. Her grafik tarayıcıda hesaplanıyor: kaydırıcıları oynatabilirsiniz. Tuşlar: → ← slayt, F tam ekran, P konuşmacı penceresi, N notlar, O genel bakış, Q telefon kumandası.</p>
+    <p class="dek">Rüzgârın hızı sürekli değişiyor. Türbin şebekeye nasıl 50 Hz’de güç aktarabiliyor?</p>
+    <p class="explain">PMSG ile elektrik üretimi ve reaktif güç kompanzasyonu</p><p class="by"><b>Faruk Sami Bilgin</b> · 16 Aralık 2026</p>
   </div>
   <div class="vis"><div data-model="hawt" class="td inl"></div></div>
   <aside class="notes" lang="tr">Herkese merhaba. Bugün bir rüzgâr türbininin, rüzgârı nasıl elektriğe dönüştürdüğünü ve ürettiği elektriğin şebekeye nasıl aktarıldığını inceleyeceğiz. Özellikle kalıcı mıknatıslı senkron generatör, kısaca PMSG, üzerinde duracağım. Burada iki temel mühendislik sorunumuz var. Rüzgâr sürekli değiştiği hâlde elektriği nasıl verimli üretebiliriz? Ürettiğimiz elektriği şebekenin gerilimini ve frekansını bozmadan nasıl aktarabiliriz? Önce fiziksel sistemi tanıyacağız. Ardından reaktif güç kontrolünü ve kendi tasarım örneğimizde bu kontrolü nasıl optimize edebileceğimizi göreceğiz.</aside>
@@ -64,14 +95,14 @@
 <!-- 2 -->
 <section class="slide center" data-time="60">
   <div style="width:100%">
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Giriş</div>
-    <h2>Sunumun amacı ve kapsamı</h2>
-    <p class="dek">Üç temel soru ve bir uygulama, generatör ile şebeke arasındaki ilişkiyi açıklayacaktır.</p>
-    <div class="cards c4 q">
-      <a class="card" href="#3"><span class="n">01</span><h3>Enerji dönüşümü</h3><p>Rüzgârın mekanik gücü nasıl elektrik gücüne dönüşür?</p></a>
-      <a class="card" href="#12"><span class="n">02</span><h3>Güç elektroniği</h3><p>Değişken hızda çalışan PMSG, 50 Hz şebekeye nasıl bağlanır?</p></a>
-      <a class="card" href="#18"><span class="n">03</span><h3>Reaktif güç</h3><p>Gerilim nasıl desteklenir, kompanzasyon nasıl kontrol edilir?</p></a>
-      <a class="card" href="#34"><span class="n">04</span><h3>Uygulama</h3><p>Dikey türbin kümesinde kondansatör çizelgesi: QUBO ve QAOA</p></a>
+    <div class="kicker">Sunumun akışı</div>
+    <h2>Bir türbin şebekeye nasıl uyum sağlar?</h2>
+    <p class="dek">Önce tek bir türbinin içinde enerjiyi izleyelim. Ardından 20 türbin aynı hatta bağlandığında gerilimin nasıl değiştiğine bakalım.</p>
+    <div class="cards c2">
+      <a class="card" href="#3"><span class="n">01</span><h3>Kanatlar nasıl güç üretir?</h3><p>Rüzgârın mili nasıl döndürdüğünü ve mıknatısların bobinlerde nasıl gerilim oluşturduğunu izleyeceğiz.</p></a>
+      <a class="card" href="#12"><span class="n">02</span><h3>Frekans nasıl sabit kalır?</h3><p>Değişken hızla dönen bir generatörü 50 Hz’lik şebekeye bağlayacağız.</p></a>
+      <a class="card" href="#18"><span class="n">03</span><h3>Gerilimi nasıl dengeleriz?</h3><p>Aktif ve reaktif gücün aynı cihazın kapasitesini nasıl paylaştığını hesaplayacağız.</p></a>
+      <a class="card" href="#34"><span class="n">04</span><h3>Hangi planı seçelim?</h3><p>Bir köy hattında gerilim sınırlarını ve ekipmanın ne sıklıkta açılıp kapandığını karşılaştıracağız.</p></a>
     </div>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
@@ -81,10 +112,11 @@
 <!-- 3 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Enerji dönüşümü</div>
-    <h2>Rüzgârdan şebekeye enerji dönüşümü</h2>
-    <p class="dek">Enerji önce kanatlarda mekanik güce, sonra generatörde elektrik gücüne dönüşür.</p>
-    <h3>Enerji zincirinin fiziksel anlamı</h3><p>Türbin hızı ile şebeke frekansının aynı olması gerekmez. Tam ölçekli dönüştürücü, generatörün değişken hızda çalışmasını mümkün kılar.</p><p class="try">Rüzgâr hızını değiştirin: her kademede kalan gücü ve kayıpları izleyin.</p>
+    <div class="kicker">Enerji dönüşümü</div>
+    <h2>Kanatlardan prize giden yol</h2>
+    <p class="dek">Rüzgâr kanatları döndürür. Mil bu hareketi generatöre taşır. Generatör de mekanik gücü elektrik gücüne çevirir.</p>
+    <p class="explain">Dönüştürücü, türbinin hızından bağımsız olarak şebekenin frekansına uyum sağlar. Trafo bağlantı gerilimini ayarlar.</p>
+    <p class="insight">Rüzgâr hızını artırın. Her aşamada ne kadar güç kaldığını karşılaştırın. Kanatlar havadaki gücün yalnızca bir kısmını alır.</p>
     <p class="src">Kaynak: Burton vd., Wind Energy Handbook (2021); Raouf vd., Energies 16, 2147 (2023).</p>
   </div>
   <div class="vis"><div data-sim="pd-chain"></div></div>
@@ -94,11 +126,12 @@
 <!-- 4 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Enerji dönüşümü</div>
-    <h2>Rüzgâr türbininin mekanik gücü</h2>
-    <p class="dek">Rüzgâr hızı iki katına çıktığında, diğer koşullar sabitse mevcut rüzgâr gücü sekiz katına çıkar.</p>
+    <div class="kicker">Enerji dönüşümü</div>
+    <h2>Rüzgâr iki kat hızlanırsa ne olur?</h2>
+    <p class="dek">Aynı sürede rotordan iki kat fazla hava geçer. Her kilogram hava da dört kat fazla hareket enerjisi taşır.</p>
     <div class="eq">$$P_m = \tfrac12\,\rho\,A\,C_p(\lambda,\beta)\,v^3$$</div>
-    <ul><li>ρ: hava yoğunluğu [kg/m³]; A = πR²: rotor alanı [m²]; v: rüzgâr hızı [m/s]</li><li>C<sub>p</sub> kanat açısı β ve uç hız oranı λ ile değişir</li><li>Betz sınırı: C<sub>p</sub> ≤ 16/27 ≈ 0,593</li></ul>
+    <p class="explain">Mevcut güç böylece sekiz katına çıkar. Pₘ, bu gücün kanatların mile aktardığı kısmıdır.</p>
+    <p class="insight">ρ hava yoğunluğu, A kanatların taradığı alan, v rüzgâr hızıdır. Cₚ yakalanan payı gösterir. İdeal Betz sınırı %59,3’tür.</p>
     <p class="src">Kaynak: Burton vd., Wind Energy Handbook (2021); Raouf vd., Energies 16, 2147 (2023).</p>
   </div>
   <div class="vis"><div data-sim="pd-power"></div></div>
@@ -108,11 +141,12 @@
 <!-- 5 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Enerji dönüşümü</div>
-    <h2>Değişken hız ve maksimum güç takibi (MPPT)</h2>
-    <p class="dek">Amaç, nominal gücün altında optimum uç hız oranını koruyarak daha fazla enerji yakalamaktır.</p>
+    <div class="kicker">Enerji dönüşümü</div>
+    <h2>Kanatlar ne kadar hızlı dönmeli?</h2>
+    <p class="dek">Bir kanadın ucu 60 m/s hızla giderken rüzgâr 10 m/s esiyorsa uç hız oranı λ = 6 olur.</p>
     <div class="eq">$$\lambda = \frac{\omega_m R}{v}$$</div>
-    <ul><li><b>Nominal altı:</b> MPPT ile tork / hız kontrolü</li><li><b>Nominal üstü:</b> pitch ile güç sınırlama</li></ul><p class="small">Şematik C<sub>p</sub> eğrisi (Heier modeli); ölçüm verisi değildir.</p>
+    <p class="explain">ωₘ rotorun açısal hızı, R yarıçapıdır. Çarpımları kanat ucunun hızını verir. Grafiğin tepesi, seçilen kanat açısında en verimli oranı gösterir.</p>
+    <p class="insight">Maksimum güç noktası takibi (MPPT) bu oranı korur. Anma gücünün üstünde kanat açısı β gücü sınırlar.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-mppt"></div></div>
@@ -122,10 +156,11 @@
 <!-- 6 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / PMSG fiziği</div>
-    <h2>PMSG’nin yapısı</h2>
-    <p class="dek">Kalıcı mıknatıslar rotor manyetik alanını sağlar; üç fazlı sargılar statorda bulunur.</p>
-    <ul><li><b>Stator:</b> üç fazlı sargılar (sabit)</li><li><b>Rotor:</b> N–S kalıcı mıknatıslar (milde döner)</li><li><b>Hava aralığı:</b> dönen alan ile stator arasındaki manyetik bağlaşım</li></ul><p class="small">Şekil: idealize edilmiş makine kesiti.</p>
+    <div class="kicker">Generatörün yapısı</div>
+    <h2>Mıknatıslar ne işe yarar?</h2>
+    <p class="dek">Kalıcı mıknatıslı senkron generatörde (PMSG) mıknatıslar manyetik alanı oluşturur. Mili döndüren enerjiyi rüzgâr sağlar.</p>
+    <p class="explain">Rotor, mil ve mıknatıslarla birlikte döner. Stator sabit kalır ve üç fazın bakır sargılarını taşır.</p>
+    <p class="insight">Kesitte aradaki ince boşluğa bakın. Manyetik alan bu hava aralığını geçer ve sargılardan geçen akı değişir.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-cross"></div></div>
@@ -135,18 +170,20 @@
 <!-- 7 -->
 <section class="slide full" data-steps data-time="120">
   <div data-model="pmsg-radial"></div>
-  <div class="over"><div class="kicker">3B teknik görsel · öğretim amaçlı</div><h2>PMSG: gerçekçi generatör kesiti</h2></div>
+  <div class="over"><div class="kicker">Radyal akılı PMSG • 3B kesit</div>
+    <h2>Rotor döner, sargılar sabit kalır</h2><p class="hint">Mıknatıslarla bakır sargılar arasındaki hava aralığını izleyin.</p></div>
   <aside class="notes" lang="tr">Bu üç boyutlu kesit, bir radyal akılı generatörün parçalarını gösteriyor. Modeli adım adım açtığımızda ortada rotor ve mil, çevresinde ise sabit stator sargıları yer alıyor. Rüzgâr mili döndürdüğünde rotorla birlikte mıknatısların konumu da değişiyor. Böylece mıknatısların manyetik alanı hava aralığından stator sargılarına ulaşarak zaman içinde değişen bir manyetik akı oluşturuyor. Rotor ile stator temas etmeden enerji dönüşümü gerçekleştirebiliyoruz. Bu çizim belli bir üreticinin imalat dosyası değil, parçaların ilişkisini anlamak için hazırlanmış temsili bir model. Şimdi bu mekanik hareketten nasıl elektrik gerilimi elde ettiğimizi açıklayalım.</aside>
 </section>
 
 <!-- 8 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / PMSG fiziği</div>
-    <h2>Elektromanyetik indüksiyon</h2>
-    <p class="dek">Rotorun dönüşü stator sargısındaki akıyı değiştirir; değişen akı gerilim indükler.</p>
+    <div class="kicker">Elektromanyetik indüksiyon</div>
+    <h2>Dönüş nasıl gerilim üretir?</h2>
+    <p class="dek">Bir mıknatıs bobine yaklaşıp uzaklaşırken bobinin içinden geçen manyetik akı değişir. Bu değişim uçlarda gerilim oluşturur.</p>
     <div class="eq">$$e = -\frac{d\psi}{dt},\qquad \psi = N_s\,\Phi\ \ [\mathrm{Wb\cdot tur}]$$</div>
-    <h3>Neden üç faz?</h3><p>Üç sargının elektriksel konumu 120° farklıdır. Gerilimler de 120° faz farkıyla oluşur.</p>
+    <p class="explain">Φ bir sarımdan geçen akıdır. Nₛ sarımın her birinden aynı akı geçerse toplam akı bağlanımı ψ = NₛΦ olur.</p>
+    <p class="insight">Faraday yasasına göre ψ ne kadar hızlı değişirse gerilimin büyüklüğü o kadar artar. Eksi işareti Lenz yasasını ifade eder.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-faraday"></div></div>
@@ -156,10 +193,11 @@
 <!-- 9 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Animasyon</div>
-    <h2>Rotor dönüşü ve üç fazlı indüksiyon</h2>
-    <p class="dek">Dört kutuplu ideal makine ve 120° faz farkı.</p>
-    <p>Rotor dönerken stator yerinde kalır. N ve S kutupları geçtikçe her sargıya bağlanan akı değişir. Dört kutuplu makinede bir mekanik tur iki elektriksel çevrim oluşturur.</p><p class="try">Kutup çifti sayısını değiştirin: bir turdaki elektriksel çevrim sayısı p’ye eşittir.</p>
+    <div class="kicker">Üç fazlı üretim</div>
+    <h2>Neden üç ayrı dalga görüyoruz?</h2>
+    <p class="dek">Üç fazın sargıları farklı konumlarda durur. Aynı mıknatıs kutbu her fazın önünden farklı bir anda geçer.</p>
+    <p class="explain">Bir elektriksel çevrim 360°’dir. Fazlar arasındaki 120° fark, dalga tepelerinin bir çevrimin üçte biri kadar arayla gelmesi demektir.</p>
+    <p class="insight">İki kutup çifti seçin. Rotor bir tur atarken tek bir fazın iki tam çevrim yaptığını izleyin.</p>
     <p class="src">Kaynak: Öğretim amaçlı görselleştirme; ölçekli mühendislik çizimi veya saha ölçümü değildir.</p>
   </div>
   <div class="vis"><div data-sim="pd-threephase"></div></div>
@@ -169,11 +207,12 @@
 <!-- 10 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / PMSG fiziği</div>
-    <h2>Senkron hız ve kutup çifti sayısı</h2>
-    <p class="dek">PMSG’de rotor alanı mekanik rotorla birlikte döner; elektriksel frekans kutup sayısına bağlıdır.</p>
+    <div class="kicker">Senkron hız</div>
+    <h2>15 devir/dakika kaç hertz eder?</h2>
+    <p class="dek">Her kutup çifti, rotor bir tur attığında bir elektriksel çevrim oluşturur. Hertz, bir saniyedeki çevrim sayısıdır.</p>
     <div class="eq">$$\omega_e = p\,\omega_m \qquad f_e = \frac{p\,n}{60}$$</div>
-    <ul><li>p: kutup çifti sayısı; n: mekanik hız [dev/dk]</li><li>Örnek: p = 40, n = 15 dev/dk → f<sub>e</sub> = 40 × 15 / 60 = 10 Hz</li><li>Şebeke 50 Hz; dönüştürücü iki tarafı ayırır</li></ul>
+    <p class="explain">p kutup çifti sayısı, n dakikadaki tur sayısıdır. 80 kutup için p = 40 olur. Rotor dakikada 15 tur, yani saniyede çeyrek tur atar.</p>
+    <p class="insight">40 × 0,25 = 10 Hz. Generatör 10 Hz üretirken şebeke 50 Hz’de çalışır. İki tarafı dönüştürücü bağlar.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-freq"></div></div>
@@ -183,13 +222,11 @@
 <!-- 11 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / PMSG fiziği</div>
-    <h2>PMSG neden rüzgâr santrallerinde kullanılır?</h2>
-    <p class="dek">Doğrudan tahrik mümkündür; ancak her PMSG türbini dişlisiz olmak zorunda değildir.</p>
-    <div class="cards c1">
-      <div class="card good"><h3>Avantajlar</h3><ul><li>Harici rotor uyartımı gerektirmez: fırça ve uyarma kaybı yok</li><li>Düşük devirli, çok kutuplu tasarım mümkün</li><li>Tam dönüştürücü ile hız ve şebeke kontrolü ayrılabilir</li></ul></div>
-      <div class="card warn"><h3>Tasarım kısıtları</h3><ul><li>Mıknatıs maliyeti, tedariki ve sıcaklıkla demanyetizasyon riski</li><li>Büyük doğrudan tahrik makinesinde çap ve kütle</li><li>Dönüştürücü maliyeti, kayıpları ve akım sınırı</li></ul></div>
-    </div>
+    <div class="kicker">Makine seçimi</div>
+    <h2>Dişli kutusu gerekli mi?</h2>
+    <p class="dek">Çok kutuplu bir PMSG, yavaş dönen türbin miline doğrudan bağlanabilir. Bu düzene doğrudan tahrik denir.</p>
+    <p class="explain">Dişli kutusu kaldırıldığında mekanik parça sayısı azalır. Ancak düşük hızda aynı güç için daha yüksek tork gerekir. Generatör büyüyebilir.</p>
+    <p class="insight">Mıknatıslar ayrı bir rotor uyartımına gerek bırakmaz. Tasarımda mıknatıs maliyeti ve sıcaklıkla alan kaybı da hesaba katılır.</p>
     <p class="src">Kaynak: Burton vd., Wind Energy Handbook (2021); Raouf vd., Energies 16, 2147 (2023).</p>
   </div>
   <div class="vis"><div data-sim="pd-ddrive"></div></div>
@@ -199,10 +236,11 @@
 <!-- 12 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Dönüştürücü ve kontrol</div>
-    <h2>Tam ölçekli AC–DC–AC dönüştürücü</h2>
-    <p class="dek">Type 4 mimaride generatör ile şebeke arasındaki tüm güç elektronik olarak işlenir.</p>
-    <ul><li><b>Makine tarafı (MSC):</b> AC → DC; tork / rotor hızı / MPPT kontrolü</li><li><b>DC bara (C<sub>dc</sub>):</b> kısa süreli enerji tamponu</li><li><b>Şebeke tarafı (GSC):</b> DC → AC; DC bara gerilimi ve P–Q kontrolü</li><li>L filtre + trafo → PCC</li></ul>
+    <div class="kicker">Güç elektroniği</div>
+    <h2>10 Hz’den 50 Hz’e nasıl geçilir?</h2>
+    <p class="dek">Tam ölçekli dönüştürücü, generatörün ürettiği gücün tamamını iki aşamada işler.</p>
+    <p class="explain">Makine tarafı (MSC) değişken frekanslı alternatif akımı (AC) doğru akıma (DC) çevirir. Aradaki DC bara kısa süreli enerji depolar.</p>
+    <p class="insight">Şebeke tarafı (GSC) şebekeyle eş zamanlı 50 Hz’lik AC çıkış oluşturur. Filtre dalgalanmaları azaltır, trafo gerilimi ayarlar.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-b2b"></div></div>
@@ -212,18 +250,20 @@
 <!-- 13 -->
 <section class="slide full" data-steps data-time="120">
   <div data-model="converter"></div>
-  <div class="over"><div class="kicker">Animasyon · öğretim amaçlı</div><h2>AC–DC–AC enerji akışı</h2></div>
+  <div class="over"><div class="kicker">AC–DC–AC dönüştürücü</div>
+    <h2>İki dönüştürücü arasında enerji akışı</h2><p class="hint">Turuncu işaretler enerjinin hangi yönde aktığını gösterir.</p></div>
   <aside class="notes" lang="tr">Bu üç boyutlu animasyon, az önce anlattığımız enerji yolunun fiziksel bir temsilidir. Generatörden gelen değişken frekanslı üç fazlı elektrik önce makine tarafı dönüştürücüsüne ulaşıyor. Burada doğru akıma çevriliyor ve DC baraya aktarılıyor. Ardından şebeke tarafı dönüştürücüsü doğru akımı şebekeyle uyumlu alternatif akıma dönüştürüyor. Hareket eden işaretler enerji akışının yönünü temsil ediyor; bunlar gerçek akım dalga biçimleri değil. Burada aklımızda tutmamız gereken ayrım şu: makine tarafı dönüştürücüsü rotorun hızını ve torkunu, şebeke tarafı dönüştürücüsü ise DC bara gerilimini ve şebekeye verilen reaktif gücü kontrol ediyor.</aside>
 </section>
 
 <!-- 14 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Dönüştürücü ve kontrol</div>
-    <h2>d–q koordinat sistemi neden kullanılır?</h2>
-    <p class="dek">Dönen referans eksenleri, üç fazlı sinüzoidal büyüklükleri kontrol edilebilir sabit bileşenlere ayırır.</p>
+    <div class="kicker">Akım kontrolü</div>
+    <h2>Dönen eksenler neyi kolaylaştırır?</h2>
+    <p class="dek">Dönen bir oku aynı hızla dönen bir kameradan izlediğinizi düşünün. Ok kameraya göre sabit görünür.</p>
     <div class="eq">$$abc \xrightarrow{\text{Clarke}} \alpha\beta \xrightarrow{\text{Park},\ \theta} dq$$</div>
-    <ul><li><b>Makine tarafı:</b> d ekseni rotor mıknatıs akısına hizalanır</li><li><b>Şebeke tarafı:</b> d ekseni şebeke gerilimine hizalanır; PLL bu açıyı kestirir</li></ul>
+    <p class="explain">Clarke dönüşümü üç fazı iki sabit eksende gösterir. Park dönüşümü bu eksenleri θ açısı kadar döndürür. Dengeli ve kararlı durumda d ve q bileşenleri sabit görünür.</p>
+    <p class="insight">Makine tarafında d ekseni mıknatıs akısını, şebeke tarafında şebeke gerilimini izler.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-dq"></div></div>
@@ -233,11 +273,12 @@
 <!-- 15 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Dönüştürücü ve kontrol</div>
-    <h2>PMSG elektromanyetik torku</h2>
-    <p class="dek">Rotor akısı ile stator akımının etkileşimi elektromanyetik torku oluşturur.</p>
+    <div class="kicker">Elektromanyetik tork</div>
+    <h2>Akım, milin dönüşünü nasıl etkiler?</h2>
+    <p class="dek">Generatörden akım çektiğimizde rotorun dönüşüne karşı bir tork oluşur. Bu torku sargı akımıyla ayarlarız.</p>
     <div class="eq">$$T_e = \tfrac32\,p\left[\psi_f i_q + (L_d - L_q) i_d i_q\right]$$</div>
-    <ul><li>p: kutup çifti; ψ<sub>f</sub>: mıknatıs akı bağlanımı [Wb]; L<sub>d</sub>, L<sub>q</sub> [H]</li><li>Yüzey mıknatıslı ideal PMSG’de L<sub>d</sub> ≈ L<sub>q</sub> → T<sub>e</sub> ≈ 3/2 · p ψ<sub>f</sub> i<sub>q</sub></li><li>Bu durumda tork i<sub>q</sub> ile ayarlanır</li></ul>
+    <p class="explain">İlk terim, mıknatısın akı bağlanımı ψ<sub>f</sub> ile q ekseni akımının etkileşimini gösterir. p kutup çifti sayısıdır.</p>
+    <p class="insight">Yüzey mıknatıslı makinede iki eksenin endüktansları yaklaşık eşittir. Böylece ikinci terim küçülür ve torku büyük ölçüde i<sub>q</sub> belirler.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-torque"></div></div>
@@ -247,12 +288,12 @@
 <!-- 16 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Dönüştürücü ve kontrol</div>
-    <h2>Makine tarafı dönüştürücüsü (MSC)</h2>
-    <p class="dek">Hız referansına ulaşmak için tork akımı ayarlanır; iç akım döngüsü PWM komutunu üretir.</p>
+    <div class="kicker">Makine tarafı kontrolü</div>
+    <h2>Rotor hızını nasıl sabitleriz?</h2>
+    <p class="dek">Rüzgârın torku Tₘ, generatörün karşı torkundan büyükse rotor hızlanır. İki tork eşitlendiğinde hız sabit kalır.</p>
     <div class="eq">$$J\frac{d\omega_m}{dt} = T_m - T_e$$</div>
-    <p class="flow">Rüzgâr / MPPT ω* → hız hatası, PI → i<sub>q</sub>* → iç akım PI + PWM → MSC + PMSG → ölçülen hız (geri besleme)</p>
-    <p><b>Sonuç:</b> generatör, şebekenin 50 Hz frekansından bağımsız olarak optimum mekanik hızda çalışabilir.</p>
+    <p class="explain">J rotorun atalet momentidir. Aynı tork farkı, ataleti büyük bir rotorda daha yavaş bir hız değişimi yaratır.</p>
+    <p class="insight">Hız hedefi aşınca denetleyici karşı torku artırır. Akım denetimi ve darbe genişlik modülasyonu (PWM) bu komutu uygular.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-msc"></div></div>
@@ -261,12 +302,13 @@
 
 <!-- 17 -->
 <section class="slide split" data-time="80">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Dönüştürücü ve kontrol</div>
-    <h2>DC bara geriliminin fiziksel anlamı</h2>
-    <p class="dek">Kondansatördeki enerji, makine ve şebeke tarafındaki aktif güç farkına göre değişir.</p>
+  <div class="dense">
+    <div class="kicker">DC bara</div>
+    <h2>Fazla güç nereye gider?</h2>
+    <p class="dek">Generatörden 70 kW gelirken şebekeye 50 kW aktaralım. Kayıpları ihmal edersek 20 kW’lık fark kondansatörü şarj eder.</p>
     <div class="eq">$$\begin{gathered}E_{dc} = \tfrac12 C_{dc}V_{dc}^2\\ C_{dc}V_{dc}\frac{dV_{dc}}{dt} = P_{MSC} - P_{GSC} - P_{\text{kayıp}}\end{gathered}$$</div>
-    <ul><li>P<sub>giriş</sub> &gt; P<sub>çıkış</sub> + kayıp → V<sub>dc</sub> yükselir</li><li>P<sub>giriş</sub> &lt; P<sub>çıkış</sub> + kayıp → V<sub>dc</sub> düşer</li><li>GSC aktif gücü ayarlayarak dengeyi kurar</li></ul>
+    <p class="explain">C kapasiteyi, V gerilimi, E depolanan enerjiyi gösterir. Bu örnekte fark 0,1 saniye sürerse kondansatörde 2 kJ ek enerji birikir.</p>
+    <p class="insight">DC gerilimi yükselir. Şebeke tarafı dönüştürücüsü çıkış gücünü artırarak dengeyi yeniden kurar.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-dclink"></div></div>
@@ -275,12 +317,14 @@
 
 <!-- 18 -->
 <section class="slide split" data-time="80">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç temelleri</div>
-    <h2>Aktif, reaktif ve görünür güç</h2>
-    <p class="dek">Reaktif güç ortalama net iş yapmaz; ancak AC sistemde elektrik ve manyetik alanlar için gereklidir.</p>
+  <div class="dense">
+    <div class="kicker">Güç üçgeni</div>
+    <h2>Güç faktörü bize ne söyler?</h2>
+    <p class="dek">Aktif güç P işe veya ısıya dönüşür. Reaktif güç Q, alanlarda depolanıp geri dönen enerjiyle ilişkilidir.</p>
     <div class="eq">$$S^2 = P^2 + Q^2,\qquad \cos\varphi = \frac{P}{S}$$</div>
+    <p class="explain">Görünür güç S, cihazın taşıdığı yükü gösterir. Güç faktörü P/S’dir. Örneğin 4 MW ve 3 MVAr birlikte 5 MVA eder.</p>
     <div class="eq">$$\begin{gathered}P = \sqrt3\,V_{LL} I\cos\varphi\\ Q = \sqrt3\,V_{LL} I\sin\varphi\\ S = \sqrt3\,V_{LL} I\end{gathered}$$</div>
+    <p class="insight">Dengeli üç fazda V<sub>LL</sub> hatlar arası gerilim, I hat akımıdır. φ gerilimle akım arasındaki faz farkıdır.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-triangle"></div></div>
@@ -290,10 +334,11 @@
 <!-- 19 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç temelleri</div>
-    <h2>Endüktif ve kapasitif reaktif güç</h2>
-    <p class="dek">Akımın gerilime göre fazı, alan enerjisinin alışverişini ve reaktif güç yönünü belirler.</p>
-    <ul><li><b>Endüktif yük:</b> akım geri kalır; manyetik alan enerjisi alışverişi</li><li><b>Kapasitif yük:</b> akım önde gider; elektrik alanı enerjisi alışverişi</li></ul><p class="small">Pasif yük işaret kuralı. Bu sunumda santral açısından pozitif Q, şebekeye reaktif güç verilmesidir.</p>
+    <div class="kicker">Reaktif güç</div>
+    <h2>Bobin ve kondansatör nasıl dengelenir?</h2>
+    <p class="dek">Bir bobin enerjiyi manyetik alanda, kondansatör elektrik alanında depolar. İkisi de bu enerjiyi devreye geri verir.</p>
+    <p class="explain">Bobinde akım gerilimin gerisinde, kondansatörde ilerisindedir. Bu zıt etkiler aynı noktada birbirini kısmen dengeleyebilir.</p>
+    <p class="insight">Santralden şebekeye verilen reaktif gücü pozitif, şebekeden çekileni negatif kabul ediyoruz.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-wave" data-mode="lc"></div></div>
@@ -303,10 +348,12 @@
 <!-- 20 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Animasyon</div>
-    <h2>Faz farkı ve reaktif güç</h2>
-    <p class="dek">Gerilim ve akım arasındaki açı değişince P/S ve Q/S değişir.</p>
-    <div class="eq">$$p(t) = v(t)\,i(t),\qquad \overline{p} = P = S\cos\varphi$$</div><p class="try">φ’yi kaydırın veya otomatik taramayı açın: mavi alan kaynağa geri dönen enerjidir.</p>
+    <div class="kicker">Anlık güç</div>
+    <h2>Enerji ne zaman geri döner?</h2>
+    <p class="dek">Grafikte gerilim ve akımı aynı anda okuyun. İşaretleri ters olduğunda çarpımları negatiftir. Bu sırada enerji kaynağa döner.</p>
+    <div class="eq">$$p(t) = v(t)\,i(t),\qquad \overline{p} = P = S\cos\varphi$$</div>
+    <p class="explain">Küçük p anlık gücü, büyük P bir çevrimdeki ortalamayı gösterir. Mavi bölgeler geri dönen enerjiyi temsil eder.</p>
+    <p class="insight">Faz farkını 0°’den 90°’ye getirin. İdeal durumda giden ve dönen enerji eşitlenir. Akım sürer, ortalama güç sıfıra iner.</p>
     <p class="src">Kaynak: Öğretim amaçlı görselleştirme; ölçekli mühendislik çizimi veya saha ölçümü değildir.</p>
   </div>
   <div class="vis"><div data-sim="pd-wave"></div></div>
@@ -316,12 +363,12 @@
 <!-- 21 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç temelleri</div>
-    <h2>Reaktif güç neden şebeke gerilimini etkiler?</h2>
-    <p class="dek">Hat empedansı nedeniyle güç akışı, bağlantı noktasındaki gerilimi değiştirir.</p>
+    <div class="kicker">Hat ve gerilim</div>
+    <h2>Reaktif güç gerilimi nasıl değiştirir?</h2>
+    <p class="dek">Hat üzerinden akım geçtiğinde santral ucu ile şebeke ucu arasında gerilim farkı oluşur.</p>
     <div class="eq">$$V_p - V_g \approx \frac{R\,P + X\,Q}{V_g}$$</div>
-    <p>Santral / PCC (V<sub>p</sub>) → hat Z = R + jX → şebeke (V<sub>g</sub>); P, Q şebekeye doğru pozitif.</p>
-    <p class="small">Q enjeksiyonu genellikle yerel gerilimi yükseltir; Q emilimi düşürür. Yaklaşım küçük değişimler için geçerlidir; grafik tam çözümü de gösterir.</p>
+    <p class="explain">Vₚ santral, V<sub>g</sub> şebeke gerilimidir. Hat direnci R ile aktif güç P, hat reaktansı X ile reaktif güç Q bu farka katkı verir.</p>
+    <p class="insight">P’yi sabit tutup Q’yu artırın. Bu modelde yerel gerilim yükselir. Değişim büyüdükçe yaklaşık hesapla tam çözümü karşılaştırın.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-vdrop"></div></div>
@@ -331,11 +378,12 @@
 <!-- 22 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç kontrolü</div>
-    <h2>Şebeke tarafı d–q akımı ve P–Q kontrolü</h2>
-    <p class="dek">Gerilim yönüne hizalı d ekseni aktif gücü, q ekseni reaktif gücü kontrol eder.</p>
+    <div class="kicker">Şebeke tarafı kontrolü</div>
+    <h2>Aktif ve reaktif güç nasıl ayrılır?</h2>
+    <p class="dek">d eksenini şebeke gerilimiyle aynı yöne çevirdiğimizde gerilimin q bileşeni yaklaşık sıfır olur.</p>
     <div class="eq">$$\begin{gathered}P = \tfrac32(v_d i_d + v_q i_q)\\ Q = \tfrac32(v_q i_d - v_d i_q)\end{gathered}$$</div>
-    <ul><li>v<sub>q</sub> ≈ 0 ise: P ≈ 3/2 v<sub>d</sub> i<sub>d</sub>, Q ≈ −3/2 v<sub>d</sub> i<sub>q</sub></li><li>Pozitif Q için bu tanımda i<sub>q</sub> negatiftir</li><li>Genlik koruyan Park dönüşümü</li></ul>
+    <p class="explain">Denklemlerde v<sub>q</sub> içeren terimler kaybolur. Aktif gücü i<sub>d</sub>, reaktif gücü i<sub>q</sub> ile ayarlayabiliriz.</p>
+    <p class="insight">Bu eksen ve akım yönüyle Q = −1,5 v<sub>d</sub> i<sub>q</sub> olur. Şebekeye pozitif Q vermek için i<sub>q</sub> negatif olmalıdır.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-gridpq"></div></div>
@@ -345,11 +393,11 @@
 <!-- 23 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç kontrolü</div>
-    <h2>Şebeke tarafı dönüştürücü kontrolü (GSC)</h2>
-    <p class="dek">Dış döngüler akım referansı, hızlı iç döngüler dönüştürücü gerilim komutu üretir.</p>
-    <p class="flow">V<sub>dc</sub>* − V<sub>dc</sub> → DC bara PI → i<sub>d</sub>*<br>Q* − Q (veya V* − V) → Q / V kontrolü → i<sub>q</sub>*<br>→ akım sınırı + iç akım PI → PWM + GSC</p>
-    <p class="small">PLL → şebeke açısı θ; akım ve gerilim ölçümleri → geri besleme. Şema, şebeke takipli (grid-following) VSC için sadeleştirilmiştir.</p>
+    <div class="kicker">Şebeke tarafı kontrolü</div>
+    <h2>Dönüştürücü hatayı nasıl düzeltir?</h2>
+    <p class="dek">Şebeke tarafı dönüştürücüsü (GSC) ölçtüğü değerleri hedeflerle karşılaştırır. İki ayrı denetim döngüsü kullanır.</p>
+    <p class="explain">DC bara gerilimi yükselirse aktif güç aktarımı artar. Bağlantı gerilimi düşerse gerilim kontrolü reaktif güç desteği ister.</p>
+    <p class="insight">Faz kilitlemeli döngü (PLL) şebeke açısını izler. İç denetleyici, akım sınırını gözeterek anahtarlama darbelerini ayarlar.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-gsc"></div></div>
@@ -359,11 +407,12 @@
 <!-- 24 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Reaktif güç kontrolü</div>
-    <h2>Reaktif güç kapasitesi: P–Q çalışma bölgesi</h2>
-    <p class="dek">Dönüştürücünün görünür güç ve akım sınırları aynı anda sağlanabilecek P ve Q’yu belirler.</p>
+    <div class="kicker">Dönüştürücü kapasitesi</div>
+    <h2>Ne kadar reaktif güç verebiliriz?</h2>
+    <p class="dek">Aktif ve reaktif güç aynı dönüştürücünün kapasitesini paylaşır. Grafikte dairenin içi ideal çalışma bölgesidir.</p>
     <div class="eq">$$|Q| \le \sqrt{S_{max}^2 - P^2}$$</div>
-    <p><b>Gerçek sınırlar:</b> akım, AC gerilim, DC bara, sıcaklık ve üretici kabiliyet eğrisi.</p><p class="small">Örnek: S<sub>max</sub> = 5,5 MVA; ideal dairesel sınır.</p>
+    <p class="explain">S<sub>max</sub> cihazın görünür güç sınırıdır. P arttıkça karekökün içindeki fark küçülür. Hem verebileceğimiz hem çekebileceğimiz Q azalır.</p>
+    <p class="insight">Gerçek cihazda akım, sıcaklık ve gerilim sınırları bu bölgeyi daha da daraltabilir.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-pq"></div></div>
@@ -373,10 +422,11 @@
 <!-- 25 -->
 <section class="slide split" data-time="50">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Animasyon</div>
-    <h2>P–Q kapasitesi: hareketli çalışma bölgesi</h2>
-    <p class="dek">5,5 MVA nominal dönüştürücü için ideal görünür güç sınırı.</p>
-    <p>Aktif güç arttıkça izin verilen reaktif güç aralığı daralır. 5 MW’ta |Q|<sub>max</sub> ≈ 2,29 MVAr.</p>
+    <div class="kicker">Çalışma noktası</div>
+    <h2>5 MW üretirken ne kadar pay kalır?</h2>
+    <p class="dek">Dönüştürücünün görünür güç sınırı 5,5 MVA. Aktif güç 5 MW olduğunda kullanılabilir reaktif güç aralığı yaklaşık −2,29 ile +2,29 MVAr arasındadır.</p>
+    <p class="explain">Yatay eksende 5 MW’ı bulun. Bu noktadan geçen dikey çizginin çemberi kestiği iki uç, reaktif güç sınırlarını gösterir.</p>
+    <p class="insight">Aktif gücü azaltın. Dikey aralık genişler ve gerilim desteği için daha fazla kapasite kalır.</p>
     <p class="src">Kaynak: Öğretim amaçlı görselleştirme; ölçekli mühendislik çizimi veya saha ölçümü değildir.</p>
   </div>
   <div class="vis"><div data-sim="pd-pq" data-anim="1"></div></div>
@@ -386,11 +436,11 @@
 <!-- 26 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Kompanzasyon</div>
-    <h2>Reaktif güç kompanzasyonu nedir?</h2>
-    <p class="dek">Amaç, ihtiyaç duyulan reaktif gücü uygun noktada sağlayarak gerilimi ve akım kullanımını yönetmektir.</p>
-    <ul><li><b>Endüktif ihtiyaç:</b> transformatör ve hat reaktansı Q tüketir → kapasitör, GSC veya STATCOM ile Q enjeksiyonu</li><li><b>Kapasitif fazlalık:</b> uzun kablolar düşük yükte Q üretir → şönt reaktör veya kontrollü Q emilimi</li></ul>
-    <p class="small">Örnek 50 MW santral, 33 kV kablo ≈ 0,086 MVAr/km (faz başına 0,25 µF/km varsayımı); şematik değerler.</p>
+    <div class="kicker">Kompanzasyon</div>
+    <h2>Reaktif güç nerede dengelenir?</h2>
+    <p class="dek">Bir yükün ihtiyaç duyduğu reaktif gücü yakında sağlarsak uzak hattan taşınan akımı ve hat kayıplarını azaltabiliriz.</p>
+    <p class="explain">Transformatörlerin çektiği reaktif gücü kondansatörle karşılayabiliriz. Uzun kablolar düşük yükte fazla kapasitif güç sağlarsa reaktör kullanabiliriz.</p>
+    <p class="insight">Örnekteki 33 kV kablo, faz başına 0,25 µF/km kapasite ve 50 Hz’de yaklaşık 0,086 MVAr/km sağlar.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-compneed"></div></div>
@@ -400,11 +450,12 @@
 <!-- 27 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Kompanzasyon</div>
-    <h2>Şönt kapasitör ve reaktör bankları</h2>
-    <p class="dek">Pasif kompanzasyon ekonomik ve basittir; fakat gerilim değişimlerine tepkisi sınırlıdır.</p>
+    <div class="kicker">Pasif kompanzasyon</div>
+    <h2>Gerilim düşünce destek neden azalır?</h2>
+    <p class="dek">Şönt bağlantıda cihazı hatta paralel bağlarız. Kondansatör reaktif güç verir, reaktör çeker.</p>
     <div class="eq">$$Q_C = \omega C\,V_{LL}^2,\qquad |Q_L| = \frac{V_{LL}^2}{\omega L}$$</div>
-    <p class="small">C ve L faz başına, yıldız bağlantı; V<sub>LL</sub> hatlar arası RMS gerilim, ω = 2πf.</p>
+    <p class="explain">C kapasite, L endüktans, ω açısal frekanstır. Yıldız bağlı üç fazda her iki gücün büyüklüğü de hatlar arası gerilimin karesiyle değişir.</p>
+    <p class="insight">Gerilim normalin %80’ine düşerse aynı kondansatörün desteği %64’e iner. En çok desteğe ihtiyaç duyduğumuz anda kapasite azalır.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-shunt"></div></div>
@@ -414,10 +465,11 @@
 <!-- 28 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Kompanzasyon</div>
-    <h2>SVC ve STATCOM çalışma prensibi</h2>
-    <p class="dek">Her iki FACTS cihazı reaktif güç kontrol eder; STATCOM gerilim kaynaklı dönüştürücü kullanır.</p>
-    <ul><li><b>SVC</b> (TCR + TSC, değişken şönt süseptans): Q ≈ B V²; düşük gerilimde Q desteği hızla azalır</li><li><b>STATCOM</b> (VSC + DC bara): Q ≈ V I<sub>q</sub>; akım sınırlı dinamik destek</li></ul>
+    <div class="kicker">Dinamik kompanzasyon</div>
+    <h2>SVC ile STATCOM nasıl ayrılır?</h2>
+    <p class="dek">Gerilim düştüğünde iki cihazın sağlayabildiği reaktif güç farklı hızlarda azalır.</p>
+    <p class="explain">SVC, yani statik var kompanzatörü, bobin ve kondansatörleri kontrol eder. En yüksek süseptansta Q ≈ BV² olur. %80 gerilimde desteğin %64’ü kalır.</p>
+    <p class="insight">STATCOM, yani statik senkron kompanzatör, akımı ayarlar. Akım sınırında Q ≈ VI<sub>q</sub> olduğu için aynı örnekte yaklaşık %80 destek kalır.</p>
     <p class="src">Kaynak: IET RPG, doi:10.1049/iet-rpg.2016.0199; NERC, Reactive Power Planning.</p>
   </div>
   <div class="vis"><div data-sim="pd-facts"></div></div>
@@ -427,10 +479,12 @@
 <!-- 29 -->
 <section class="slide split" data-time="90">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Santral ve şebeke</div>
-    <h2>Santral seviyesinde reaktif güç koordinasyonu</h2>
-    <p class="dek">PCC ölçümü merkezi denetleyiciye iletilir; Q komutları türbinlere ve kompanzasyon cihazlarına dağıtılır.</p>
-    <div class="eq">$$Q^* = K\,(V^* - V_{PCC})$$</div><p class="small">PCC: ortak bağlantı noktası. Üç türbinli şematik santral; 2. ve 3. türbin iz bölgesinde.</p>
+    <div class="kicker">Santral kontrolü</div>
+    <h2>Türbinler desteği nasıl paylaşır?</h2>
+    <p class="dek">Santral denetleyicisi, şebekeyle ortak bağlantı noktasındaki (PCC) gerilimi ölçer. Tüm türbinler için ortak bir hedef belirler.</p>
+    <div class="eq">$$Q^* = K\,(V^* - V_{PCC})$$</div>
+    <p class="explain">V* hedef, V<sub>PCC</sub> ölçülen gerilimdir. K, gerilim farkına ne kadar reaktif güçle karşılık verileceğini belirler.</p>
+    <p class="insight">Gerilim hedefin altına indiğinde pozitif Q talebi oluşur. Denetleyici bu talebi türbinlerin o anda kullanabildiği kapasiteye göre dağıtır.</p>
     <p class="src">Kaynak: IET RPG, doi:10.1049/iet-rpg.2016.0199; NERC, Reactive Power Planning.</p>
   </div>
   <div class="vis"><div data-sim="pd-plant"></div></div>
@@ -440,10 +494,11 @@
 <!-- 30 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Santral ve şebeke</div>
-    <h2>Reaktif güç kontrol modları</h2>
-    <p class="dek">Kontrol hedefi, şebeke işletmecisinin bağlantı koşullarına ve işletme senaryosuna göre seçilir.</p>
-    <ul><li><b>Sabit Q:</b> Q* = sabit MVAr; aktif güç değişse de hedef korunur</li><li><b>Sabit güç faktörü:</b> Q* = P tan φ</li><li><b>Gerilim / droop:</b> Q* ≈ K(V* − V); gerilim düşerse Q enjeksiyonu artar</li></ul>
+    <div class="kicker">Kontrol hedefleri</div>
+    <h2>Hangi büyüklük sabit tutulacak?</h2>
+    <p class="dek">Aynı dönüştürücü, şebekenin ihtiyacına göre farklı hedefleri izleyebilir.</p>
+    <p class="explain"><b>Sabit Q</b> modunda üretim değişse de reaktif güç hedefi korunur. <b>Sabit güç faktöründe</b> Q = P tan φ olduğundan hedef üretimle birlikte değişir.</p>
+    <p class="insight"><b>Gerilim kontrolünde</b> hedefi ölçülen gerilim belirler. Gerilim düştükçe denetleyici akım sınırına kadar daha fazla destek ister.</p>
     <p class="src">Kaynak: IET RPG, doi:10.1049/iet-rpg.2016.0199; NERC, Reactive Power Planning.</p>
   </div>
   <div class="vis"><div data-sim="pd-qmodes"></div></div>
@@ -453,10 +508,11 @@
 <!-- 31 -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Santral ve şebeke</div>
-    <h2>Şebeke arızasında gerilim desteği (LVRT)</h2>
-    <p class="dek">Gerilim çökmesinde türbinin bağlı kalması ve kontrollü akım vermesi şebeke güvenliğine katkı sağlar.</p>
-    <ul><li><b>Gerilim düştüğünde:</b> akım kapasitesi P ve Q arasında paylaşılır</li><li><b>Kontrol hedefi:</b> bağlı kalma, reaktif akım desteği, DC bara güvenliği</li></ul><p class="small">Temsili gerilim çökmesi; şebeke kodu eğrisi değildir.</p>
+    <div class="kicker">Şebeke arızası</div>
+    <h2>Gerilim aniden düşerse ne olur?</h2>
+    <p class="dek">Düşük gerilimde bağlı kalma yeteneğine LVRT denir. Türbin belirli arıza koşullarında şebekeden ayrılmadan destek verebilir.</p>
+    <p class="explain">Daha düşük gerilimde aynı aktif gücü aktarmak için daha fazla akım gerekir. Dönüştürücü akım sınırına gelince aktif güç aktarımını azaltması gerekebilir.</p>
+    <p class="insight">Grafikte çökme anını izleyin. Denetleyici reaktif akıma pay ayırırken DC baradaki enerji birikimini de sınırlamalıdır. Eğri temsilidir.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-lvrt"></div></div>
@@ -465,13 +521,14 @@
 
 <!-- 32 -->
 <section class="slide split" data-time="80">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Sayısal örnek</div>
-    <h2>Sayısal örnek: 5 MW PMSG türbini</h2>
-    <p class="dek">Güç faktörü hedefi ve dönüştürücü kapasitesi birlikte kontrol edilmelidir.</p>
+  <div class="dense">
+    <div class="kicker">Sayısal örnek</div>
+    <h2>0,95 güç faktörü sağlanabilir mi?</h2>
+    <p class="dek">5 MW üreten türbinin 0,95 güç faktörüne ulaşması için gereken reaktif gücü hesaplayalım.</p>
     <div class="eq">$$\begin{gathered}\varphi = \arccos 0{,}95 \approx 18{,}2^\circ\\ Q = P\tan\varphi \approx 1{,}64\ \mathrm{MVAr}\end{gathered}$$</div>
+    <p class="explain">5,5 MVA’lık dönüştürücü bu gücü verebilir mi?</p>
     <div class="eq">$$Q_{max} = \sqrt{5{,}5^2 - 5^2} \approx 2{,}29\ \mathrm{MVAr}$$</div>
-    <p class="small">Varsayım: pozitif Q enjeksiyonu; dengeli nominal gerilim ve ideal görünür güç sınırı.</p>
+    <p class="insight">1,64 MVAr talep, 2,29 MVAr sınırının altında. Nominal gerilimde ideal modele göre yaklaşık 0,65 MVAr ek pay kalır.</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-calc"></div></div>
@@ -481,15 +538,15 @@
 <!-- 33 -->
 <section class="slide split" data-time="90">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Sonuç</div>
-    <h2>Şebekeye etkiler ve mühendislik önlemleri</h2>
-    <p class="dek">Reaktif güç kontrolü yalnızca bir boyuttur; değişken üretim ve dönüştürücü davranışı da değerlendirilmelidir.</p>
+    <div class="kicker">Şebekeye etkiler</div>
+    <h2>Hangi soruna hangi önlem gerekir?</h2>
+    <p class="dek">Önce hangi büyüklüğün değiştiğini belirleyelim. Her sorunun çözümü farklıdır.</p>
     <div class="cards c2">
-      <a class="card" href="#21"><h3>Gerilim</h3><p>Q kontrolü, STATCOM, şönt kompanzasyon</p></a>
-      <div class="card"><h3>Frekans</h3><p>Aktif güç rezervi, sentetik atalet kontrolü</p></div>
-      <div class="card"><h3>Güç kalitesi</h3><p>Filtre, PWM, harmonik ve flicker analizi</p></div>
-      <a class="card" href="#29"><h3>Zayıf şebeke</h3><p>Kısa devre gücü, PLL ve kontrol koordinasyonu</p></a>
-    </div><p class="try">Sağda konuyu seçin, önlemi açıp kapatın.</p>
+      <a class="card" href="#21"><h3>Gerilim</h3><p>Gerilim düşünce hatta reaktif güç verilir.</p></a>
+      <div class="card"><h3>Frekans</h3><p>Üretim azalınca ayrılan aktif güç rezervi kullanılır.</p></div>
+      <div class="card"><h3>Güç kalitesi</h3><p>Filtreler, akım dalgasını bozan harmonikleri azaltır.</p></div>
+      <a class="card" href="#29"><h3>Zayıf şebeke</h3><p>Türbinlerin gerilim denetimleri birlikte ayarlanır.</p></a>
+    </div><p class="insight">Grafikte bir sorun seçin. Önlemi etkinleştirince eğri nasıl değişiyor?</p>
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-impacts"></div></div>
@@ -499,10 +556,11 @@
 <!-- U1 · uygulama: dikey türbin ve eksenel PMSG -->
 <section class="slide split" data-time="70">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Uygulama: 50 kW dikey eksenli türbin ve eksenel akılı PMSG</h2>
-    <p class="dek">Dönem ödevinin makalesi bu sunumdaki fikirleri küçük bir santralde sayılarla sınıyor.</p>
-    <ul><li><b>H-Darrieus rotor:</b> R = 6,5 m, H = 13 m, 3 kanat; C<sub>p</sub> ≈ 0,34 (λ ≈ 4); 50 kW'a 12 m/s'de ulaşır</li><li><b>Çift rotorlu eksenel akılı PMSG:</b> çekirdeksiz stator, 32 kutup, 17,9 Hz, 8,1 kN·m, verim ≈ %86,8</li><li><b>Tork dalgalanması:</b> üç kanadın toplamı ortalamanın %51'i kadar, 3P ≈ 3 Hz → dönüştürücünün hızlı denetiminin işi</li></ul>
+    <div class="kicker">Tasarım örneği</div>
+    <h2>50 kW’lık dikey eksenli türbin</h2>
+    <p class="dek">Bu kez kanatlar dikey bir mil çevresinde döner. Üç kanatlı H-Darrieus rotorun yarıçapı 6,5 m, yüksekliği 13 m’dir.</p>
+    <p class="explain">Rotor rüzgâra 13 × 13 = 169 m² alan sunar. Tasarımda 12 m/s rüzgâr ve yaklaşık 0,34 güç katsayısıyla, hava yoğunluğu 1,225 kg/m³ alındığında mil gücü 61 kW civarındadır.</p>
+    <p class="insight">Çift rotorlu generatörde 32 kutup vardır. Kanat kuvveti tur boyunca değiştiği için mildeki tork da dalgalanır.</p>
     <p class="src">Kaynak: Paraschivoiu, J. Propulsion and Power 4(4), 1988 (DMST); Gieras, Wang, Kamper, Axial Flux PM Brushless Machines, Springer, 2008.</p>
   </div>
   <div class="vis"><div data-model="vawt" class="td inl"></div></div>
@@ -512,21 +570,19 @@
 <!-- U1b · çalışmanın mantığı -->
 <section class="slide center" data-time="70">
   <div style="width:100%">
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Çalışmanın mantığı: rüzgârdan kademe çizelgesine</h2>
-    <p class="dek">Her adım bir öncekinin çıktısını kullanır; her çizelge sonunda tam AC güç akışıyla yeniden değerlendirilir.</p>
-    <div class="cards c4 chainc">
-      <div class="card"><span class="n">01</span><h3>Rüzgâr ve yük</h3><p>Weibull (k = 2, 20 m'de c = 6,39 m/s), saatlik AR(1) 0,85; kırsal yük; 30 örnek gün</p></div>
-      <a class="card" href="#36"><span class="n">02</span><h3>Türbin</h3><p>DMST: C<sub>p</sub> = 0,34; güç eğrisi 3,5 – 12 – 22 m/s</p></a>
-      <a class="card" href="#37"><span class="n">03</span><h3>KMSG ve dönüştürücü</h3><p>Eksenel akılı KMSG, kayıp modeli; evirici cos φ = 1</p></a>
-      <a class="card" href="#39"><span class="n">04</span><h3>Bara</h3><p>İki bara, tam AC: gerilim ve fider kaybı; bankalar 100/200/400 kvar</p></a>
+    <div class="kicker">Simülasyon yöntemi</div>
+    <h2>Rüzgâr verisinden saatlik plana</h2>
+    <p class="dek">Her saat için aynı soruyu soruyoruz. Gerilimi dengede tutmak için üç kondansatör grubundan hangilerini devreye almalıyız?</p>
+    <div class="cards c4">
+      <div class="card"><span class="n">01</span><h3>Rüzgâr ve tüketim</h3><p>30 örnek gün için saatlik rüzgâr hızı ve köyün elektrik talebi üretilir.</p></div>
+      <a class="card" href="#36"><span class="n">02</span><h3>Mekanik güç</h3><p>Kanatların rüzgârdan aldığı güç hesaplanır.</p></a>
+      <a class="card" href="#37"><span class="n">03</span><h3>Elektrik üretimi</h3><p>Generatör kayıpları çıkarılır. Evirici birim güç faktöründe çalışır.</p></a>
+      <a class="card" href="#39"><span class="n">04</span><h3>Hat gerilimi</h3><p>Üretim ve talep birlikte kullanılarak gerilim ve hat kaybı bulunur.</p></a>
+    </div><div class="cards c3">
+      <a class="card" href="#40"><span class="n">05</span><h3>Karar</h3><p>Dört saatlik bir zaman aralığında her grup için saatte bir karar verilir.</p></a>
+      <a class="card" href="#44"><span class="n">06</span><h3>Çözüm</h3><p>Klasik yöntemlerin sonuçları, kuantum devresi simülasyonuyla karşılaştırılır.</p></a>
+      <a class="card" href="#41"><span class="n">07</span><h3>Kontrol</h3><p>Her plan tam AC güç akışıyla sınanır. Gerilim ihlalleri, kayıplar ve anahtarlamalar sayılır.</p></a>
     </div>
-    <div class="cards c3 chainc">
-      <a class="card" href="#40"><span class="n">05</span><h3>QUBO</h3><p>4 saatlik pencere: 3 banka × 4 saat = 12 ikili değişken; gerilim doğrusallaştırılır</p></a>
-      <a class="card" href="#44"><span class="n">06</span><h3>Çözücüler</h3><p>QAOA (durum vektörü), kesin tarama, dinamik programlama, tavlama, gerilim rölesi</p></a>
-      <a class="card" href="#41"><span class="n">07</span><h3>Değerlendirme</h3><p>Her çizelge tam AC ile: amaç J, bant dışı saat, anahtarlama sayısı</p></a>
-    </div>
-    <p class="take"><b>İki zaman ölçeği.</b> Yavaş katman: bankaların saatlik çizelgesi (bu çalışmadaki QUBO). Hızlı katman: 3 Hz'lik tork dalgalanmasının bastırılması ve Q(U) kontrolü, yani dönüştürücünün işi.</p>
   </div>
   <aside class="notes" lang="tr">Tasarım ve optimizasyonu birbirine bağlı yedi adımda gerçekleştirdik. İlk olarak saatlik rüzgâr hızı ve yük için otuz örnek gün oluşturduk. Rüzgâr hızından türbinin mekanik gücünü, generatör ve dönüştürücü kayıplarını dikkate alarak da elektrik gücünü hesapladık. Bu güç ile köy yükünü iki baralı bir şebeke modeline verdik. Barada gerilimi düzeltmek için üç ayrı kondansatör bankası bulunuyor. Bunların her saatte açık veya kapalı olmasına karar veren bir optimizasyon modeli kurduk. Farklı çözücülerin çizelgelerini tam AC güç akışıyla tekrar değerlendirdik. Saatlik bankalar yavaş karar katmanı; dönüştürücü ise hızlı elektriksel ve mekanik kontrol katmanıdır.</aside>
 </section>
@@ -534,11 +590,11 @@
 <!-- U1c · aerodinamik -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Dikey türbinin aerodinamiği: çift-çoklu akım tüpü</h2>
-    <p class="dek">Kanat her turda rüzgârı iki kez keser: önce ön yarıda, sonra ön yarının izinde.</p>
-    <ul><li>Ham DMST tepe değeri C<sub>p</sub> = 0,420 (λ = 4,06); kollar, kule ve dinamik stall için 0,81 çarpanı → <b>C<sub>p</sub> = 0,34</b> (ödev varsayımı)</li><li>Katılık σ = Bc/R = 0,254: 3 kanat, NACA 0018, kiriş 0,55 m</li><li>Optimum λ'da üç kanadın toplam torku ortalamanın <b>%51'i</b> kadar dalgalanır; 3P, anma hızında ≈ 3,1 Hz</li></ul>
-    <p class="try">λ'yı değiştirin: tork dalgalanması ve C<sub>p</sub> birlikte değişir. Katılığı artırın: optimum λ küçülür.</p>
+    <div class="kicker">Türbin aerodinamiği</div>
+    <h2>Dönüş boyunca tork neden değişir?</h2>
+    <p class="dek">Kanat önce doğrudan rüzgârla, sonra rotorun arkasında yavaşlayan havayla karşılaşır. Çift çoklu akım tüpü modeli (DMST) bu iki geçişi ayrı hesaplar.</p>
+    <p class="explain">Modelde en yüksek Cₚ yaklaşık 0,42’dir. Kol, kule ve dinamik akış etkileri için varsayılan 0,81 katsayısıyla tasarım değeri 0,34 olur.</p>
+    <p class="insight">Üç kanadın toplam torkundaki dalgalanma, ortalama torkun %51’i düzeyindedir. Anma hızında saniyede yaklaşık üç kez tekrarlanır.</p>
     <p class="src">Kaynak: Paraschivoiu, J. Propulsion and Power 4(4), 1988 (DMST). Statik profil verisi; dinamik stall yok.</p>
   </div>
   <div class="vis"><div data-sim="dmst" data-lam="4.05" data-stack="1"></div></div>
@@ -548,18 +604,19 @@
 <!-- U1d · eksenel KMSG 3B -->
 <section class="slide full" data-steps data-time="120">
   <div data-model="pmsg-axial"></div>
-  <div class="over"><div class="kicker">3B tasarım modeli · ana ölçüler makaledeki tasarımdan</div><h2>Eksenel akılı KMSG: çift rotor, çekirdeksiz stator</h2></div>
+  <div class="over"><div class="kicker">Eksenel akılı PMSG • 3B tasarım</div>
+    <h2>İki rotor arasında sabit bobinler</h2><p class="hint">Manyetik akı, iki disk arasındaki statoru mil doğrultusunda geçer.</p></div>
   <aside class="notes" lang="tr">Bu üç boyutlu model, seçtiğimiz eksenel akılı generatörü gösteriyor. Radyal akılı generatörde manyetik alan hava aralığını yarıçap yönünde geçerken burada alan, mil doğrultusuna paralel bir yol izleyerek iki rotor diski arasındaki statordan geçiyor. Modeli açtığımızda iki disk üzerindeki dönüşümlü kuzey ve güney mıknatıslarını ve aradaki bobinleri görüyoruz. Stator çekirdeksiz tasarlanmış, yani bobinler demir dişler olmadan yerleştirilmiş. Bu tasarım demir dişlerden kaynaklanan vuruntu torkunu önler, ancak sargıların ve manyetik aralığın boyutlandırılması önemlidir. Ana ölçüler seçilen tasarıma dayanırken bazı mekanik bağlantı ayrıntıları temsili olarak çizilmiştir.</aside>
 </section>
 
 <!-- U1e · KMSG verimi -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>KMSG verimi kısmi yükte en yüksek</h2>
-    <p class="dek">Kayıplar anma noktasından ölçeklenir: bakır ∝ tork², tel içi girdap ∝ hız², ek kayıp ∝ güç, mekanik ∝ hız.</p>
-    <ul><li>Anmada bakır kaybı 6,5 kW (%13), verim %86,8: çekirdeksiz statorda sargı manyetik aralığın içinde, bakır kesiti sınırlı</li><li>En yüksek verim <b>%90,0</b> (6,25 m/s); 12 m/s'de %85,3</li><li>Anma üstünde rotor yavaşlar, tork %35'e kadar artar: 22 m/s'de %80</li><li>Sabit 0,88 yerine değişken verim: enerji −%1,6, bant dışı saat 53 → 53, DP J 364,4 → 362,0</li></ul>
-    <p class="try">Rüzgârı 12 m/s'nin üstüne çıkarın: şebeke gücü sabit kalır, bakır kaybı artar.</p>
+    <div class="kicker">Generatör kayıpları</div>
+    <h2>Verim nerede en yüksek?</h2>
+    <p class="dek">Verim, elektrik çıkışının mekanik girişe oranıdır. Bu modelde generatör 6,25 m/s rüzgârda yaklaşık %90 ile en yüksek verime ulaşır.</p>
+    <p class="explain">Anma noktasında bakır kaybı 6,5 kW, generatör verimi %86,8’dir. Anma üstünde rotor yavaşlarken aynı gücü taşımak için tork artar.</p>
+    <p class="insight">Bakır kaybı modelde torkun karesiyle artar. Değişken verimle hesaplanan enerji %1,6 azalır. Bant dışındaki süre yine 53 saattir.</p>
     <p class="src">Gieras, Wang, Kamper, Axial Flux PM Brushless Machines, Springer, 2008. Kayıp katsayıları tasarımın anma noktasından; ölçüm değildir. Dönüştürücü verimi 0,97 tipiktir.</p>
   </div>
   <div class="vis"><div data-sim="vq-verim"></div></div>
@@ -569,11 +626,11 @@
 <!-- U2 · zayıf fider -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Zayıf fiderde 1 MW'lık küme: gerilim iki yönde bozulur</h2>
-    <p class="dek">20 türbin, bir köy yükü ve üç kondansatör bankası aynı barada.</p>
-    <ul><li>Yük: tepe 0,8 MW, cos φ = 0,90; fider: S<sub>sc</sub> = 10 MVA, X/R = 1,5; trafo merkezi 1,02 pu</li><li>Bankalar 100 / 200 / 400 kvar: 0–700 kvar, 100 kvar adımlarla</li><li><b>Banka hiç yoksa:</b> 30 örnek günde 53 saat V &lt; 0,95 pu</li><li><b>Hepsi sürekli açıksa:</b> saatlerin %34'ünde V &gt; 1,05 pu</li></ul>
-    <p class="try">Rüzgârı 1 MW'a çıkarıp yükü azaltın: gerilim banka kapalıyken bile yüksek. Kondansatör yalnız kapasitif Q verir.</p>
+    <div class="kicker">Dağıtım hattı</div>
+    <h2>Aynı hatta iki farklı gerilim sorunu</h2>
+    <p class="dek">20 türbinin toplam kurulu gücü 1 MW. Köyün en yüksek talebi 0,8 MW. Üretim ve tüketim aynı dağıtım hattına bağlıdır.</p>
+    <p class="explain">Akşam yük artınca gerilim düşer. Bankalar devre dışıyken 720 saatin 53’ünde gerilim nominal değerin %95’inin altına iner.</p>
+    <p class="insight">Gece tüketim azalır. Üç banka sürekli devrede kalırsa saatlerin %34’ünde gerilim %105’i aşar. Bu yüzden 100, 200 ve 400 kvar’lık grupları saatlik planlıyoruz.</p>
     <p class="src">Fider, yük ve rüzgâr profilleri örnektir; ölçüm değildir. Gerilim tam AC iki bara çözümüyle hesaplanır.</p>
   </div>
   <div class="vis"><div data-sim="vq-fider"></div></div>
@@ -582,13 +639,13 @@
 
 <!-- U3 · QUBO -->
 <section class="slide split" data-time="100">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Kademe çizelgesi bir QUBO problemidir</h2>
-    <p class="dek">Her banka, her saat açık ya da kapalı: x<sub>k,t</sub> ∈ {0, 1}.</p>
+  <div class="dense">
+    <div class="kicker">Optimizasyon modeli</div>
+    <h2>Dört saatte 4.096 olası plan</h2>
+    <p class="dek">Bir kondansatör grubu (banka) devredeyse 1, devre dışıysa 0 yazalım. Üç banka ve dört saat için 12 karar, yani 2¹² farklı plan vardır.</p>
     <div class="eq">$$\begin{aligned} J &= \textstyle\sum_t \big[\lambda_V (V_t-1)^2 + L_t\big]\\ &\quad + c_{sw} \textstyle\sum_{t,k} (x_{k,t}-x_{k,t-1})^2\\ &= \mathbf{x}^{\!\top} \mathbf{Q}\,\mathbf{x} + c_0 \end{aligned}$$</div>
-    <ul><li>Gerilim doğrusallaştırılır: V<sub>t</sub> ≈ V<sub>t</sub><sup>0</sup> + a<sub>t</sub> Σ q<sub>k</sub> x<sub>k,t</sub>; x² = x ile her terim ikinci derece</li><li>3 banka × 4 saat = 12 ikili değişken = <b>12 kübit</b>; x = (1 − z)/2 ile Ising Hamiltonyeni</li><li>Kısıt yok: her bit dizisi geçerli bir çizelge</li></ul>
-    <p class="try">Hücrelere tıklayıp çizelge kurun; c<sub>sw</sub>'yi artırın: optimum daha az anahtarlar.</p>
+    <p class="explain">J, gerilim sapmasını, hat kaybını (L) ve anahtarlama bedelini (c<sub>sw</sub>) toplar. Düşük J daha iyi bir plan demektir.</p>
+    <p class="insight">Gerilimi doğrusal yaklaştırınca maliyet ikili değişkenlerin ikinci dereceden ifadesine dönüşür. Buna kısıtsız ikili ikinci dereceden optimizasyon (QUBO) denir.</p>
     <p class="src">Kaynak: Lucas, Front. Phys. 2, 5 (2014); Liu, Cañizares, Huang, IEEE Trans. Power Syst. 24(2), 2009.</p>
   </div>
   <div class="vis"><div data-sim="vq-qubo"></div></div>
@@ -597,10 +654,10 @@
 
 <!-- U4 · sonuçlar -->
 <section class="slide split" data-time="90">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>30 örnek günde optimum çizelge</h2>
-    <p class="dek">Tam AC güç akışıyla; J gün başına kWh-eşdeğeri, bant dışı saat 720 saatin toplamı.</p>
+  <div class="results">
+    <div class="kicker">30 günlük simülasyon</div>
+    <h2>Hangi plan daha iyi sonuç verdi?</h2>
+    <p class="dek">J günlük toplam maliyeti kWh eşdeğeriyle gösterir. Bant dışı süre 720 saatin toplamıdır.</p>
     <table class="t">
       <tr><th>Strateji</th><th>J</th><th>Bant dışı saat</th><th>Anahtarlama / gün</th></tr>
       <tr><td>Banka yok</td><td>1204</td><td>53</td><td>0</td></tr>
@@ -609,7 +666,8 @@
       <tr><td>QUBO, 4 saatlik pencere</td><td>367</td><td>0</td><td>10,2</td></tr>
       <tr><td><b>Kesin optimum (DP)</b></td><td><b>364</b></td><td><b>0</b></td><td><b>9,3</b></td></tr>
     </table>
-    <p class="take"><b>Sonuç.</b> 4 saatlik QUBO pencereleri tüm günün kesin optimumuna ortalama %0,78 yaklaşıyor; fider kaybı bankasız duruma göre %25 az.</p>
+    <p class="insight">Röle ve QUBO gerilimi bantta tuttu. QUBO ile günlük maliyet 659’dan 367’ye indi, anahtarlama sayısı 5,5’ten 10,2’ye çıktı.</p>
+    <p class="src">DP dinamik programlamadır. J, kayıplara gerilim ve anahtarlama cezalarını da ekler. Farkın tamamı enerji tasarrufu sayılmaz.</p>
   </div>
   <div class="vis"><div data-sim="vq-gun"></div></div>
   <aside class="notes" lang="tr">Burada otuz örnek günde farklı kontrol yöntemlerinin sonuçlarını karşılaştırıyoruz. J'nin düşük olması tercih edilir çünkü gerilim sapması, fider kaybı ve anahtarlama maliyeti birlikte azalır. Bankalar hiç kullanılmadığında 720 saatin 53'ünde gerilim hedef bandının dışındadır ve J yaklaşık 1204 çıkar. Gerilim rölesi bant dışı saatleri sıfıra indiriyor, ancak amaç değeri 659. Dört saatlik QUBO çizelgesi yaklaşık 367, tam günlük kesin dinamik programlama çözümü ise 364. Bu, QUBO yaklaşımının örnek problemde kesin sonuca yakın olduğunu gösteriyor; yuvarlanmamış hesaplarda fark yaklaşık yüzde 0,78. Bu sonuçlar saha performansı değil, aynı örnek profiller üzerinden yapılan simülasyon karşılaştırmasıdır.</aside>
@@ -618,11 +676,11 @@
 <!-- U4b · gerilim haritası -->
 <section class="slide split" data-time="80">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>720 saatin gerilim haritası</h2>
-    <p class="dek">Her hücre bir saat, tam AC güç akışıyla. Mavi düşük, kırmızı yüksek gerilim; × bandın dışı.</p>
-    <ul><li>Banka yok: bant dışı 53 saatin <b>52'si 17:00–21:00</b> akşam tepesinde</li><li>Kesin optimum: saatlerin <b>%97,5'i</b> 0,98–1,02 pu'da; en düşük 0,985 pu</li><li>Röle %64, en iyi sabit kademe %70; sabit kademe rüzgârlı gecelerde 1,072 pu'ya çıkar</li><li>Optimumda üst uç bankasız durumla aynı (1,045 pu): kondansatör gerilimi aşağı çekemez</li></ul>
-    <p class="try">Stratejileri değiştirin; fareyle bir hücrenin gerilimini okuyun.</p>
+    <div class="kicker">Gerilim haritası</div>
+    <h2>Sorun hangi saatlerde yoğunlaşıyor?</h2>
+    <p class="dek">Her satır bir gün, her sütun bir saat. Mavi düşük, kırmızı yüksek gerilimi gösterir. Çarpı işaretleri hedef bandının dışındaki saatleri belirtir.</p>
+    <p class="explain">Bankalar devre dışıyken 53 ihlalin 52’si 17.00 ile 21.00 arasında gerçekleşir. Sabit kademede ise rüzgârlı gecelerde gerilim 1,072 pu’ya çıkar.</p>
+    <p class="insight">1 pu nominal gerilimdir. Kesin optimum planda saatlerin %97,5’i 0,98 ile 1,02 pu arasında kalır. Stratejiyi değiştirip akşam saatlerini karşılaştırın.</p>
     <p class="src">Profiller örnektir (Weibull + AR(1) rüzgâr, kırsal yük şekli); ölçüm değildir.</p>
   </div>
   <div class="vis"><div data-sim="vq-harita"></div></div>
@@ -632,11 +690,11 @@
 <!-- U4c · anahtarlama maliyeti -->
 <section class="slide split" data-time="70">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Anahtarlama maliyeti: banka ömrü ile gerilim kalitesi</h2>
-    <p class="dek">c<sub>sw</sub>, bir anahtarlamanın banka ömründen tükettiği payın kWh-eşdeğeri; her nokta 30 günün DP optimumu.</p>
-    <ul><li>c<sub>sw</sub> = 0: günde 23 anahtarlama, J<sub>V</sub> = 45,5 kWh-e (alt sınır)</li><li>c<sub>sw</sub> = 50: günde 1,4 anahtarlama, J<sub>V</sub> = 162 kWh-e</li><li>Dirsek c<sub>sw</sub> ≈ 3–5: 6–9 anahtarlama, alt sınıra 13–24 kWh-e yakın</li><li>Fider kaybı 277–283 kWh: neredeyse sabit</li></ul>
-    <p class="try">c<sub>sw</sub>'yi 0'dan 50'ye götürün: anahtarlama azalır, gerilim cezası artar.</p>
+    <div class="kicker">Anahtarlama maliyeti</div>
+    <h2>Daha az anahtarlamanın bedeli nedir?</h2>
+    <p class="dek">Her açma ve kapama ekipmanı yıpratır. Modelde c<sub>sw</sub>, bu işlemin maliyetine verdiğimiz ağırlıktır.</p>
+    <p class="explain">Ağırlığı 0’dan 50’ye çıkarınca günlük işlem sayısı 23’ten 1,4’e düşer. Gerilim sapmasının günlük cezası ise 45,5’ten 162 kWh eşdeğerine çıkar.</p>
+    <p class="insight">Eğrinin 3 ile 5 arasındaki kıvrımına bakın. Bu örnekte günde 6 ile 9 işlemle gerilim cezası en düşük değerine yakın kalır.</p>
     <p class="src">Anahtarlama cezası içermeyen QAOA çalışması: Jiang, Li, AIP Advances 16, 025118 (2026).</p>
   </div>
   <div class="vis"><div data-sim="vq-pareto"></div></div>
@@ -645,13 +703,13 @@
 
 <!-- U5 · QAOA -->
 <section class="slide split" data-time="100">
-  <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>QAOA: derinlik, gürültü ve parametre aktarımı</h2>
-    <p class="dek">12 kübitlik 24 örnek; durum vektörü simülasyonu (PennyLane ile doğrulandı).</p>
+  <div class="dense">
+    <div class="kicker">Kuantum simülasyonu</div>
+    <h2>Daha iyi planlar nasıl öne çıkar?</h2>
+    <p class="dek">Kuantum Yaklaşık Optimizasyon Algoritması (QAOA), düşük maliyetli planların ölçümde çıkma olasılığını artırmayı amaçlar.</p>
     <div class="eq">$$|\boldsymbol\gamma,\boldsymbol\beta\rangle = \prod_{l=1}^{p} e^{-i\beta_l\sum_q X_q}\, e^{-i\gamma_l C}\,|+\rangle^{\otimes n}$$</div>
-    <ul><li>p = 1 → 8: yaklaşıklık oranı 0,88 → 0,98; optimumu bulma olasılığı rastgele örneklemenin 20 → 600 katı</li><li>Örnekler arası sabit (aktarılan) parametreler başarımın çoğunu korur</li><li>ε<sub>2</sub> = 5·10⁻³'te derinlik artışının kazancı kaybolur; ≈ 10⁻³ gerekir</li></ul>
-    <p class="try">Kapı hatasını artırın: en iyi derinlik küçülür.</p>
+    <p class="explain">C maliyeti kodlar. X farklı planlar arasında geçiş sağlar. γ ve β bu işlemleri ayarlar. p, işlem çiftinin kaç kez tekrarlandığını gösterir.</p>
+    <p class="insight">24 örnekte p, 1’den 8’e çıkınca yaklaşıklık oranı 0,88’den 0,98’e yükseldi. Gürültü modelinde iki kübitlik kapı hatası %0,5’e çıkınca kazanç kayboldu.</p>
     <p class="src">Kaynak: Farhi, Goldstone, Gutmann, arXiv:1411.4028 (2014); Zhou vd., Phys. Rev. X 10, 021067 (2020).</p>
   </div>
   <div class="vis"><div data-sim="vq-qaoa"></div></div>
@@ -661,11 +719,11 @@
 <!-- U5b · QUBO matrisi ve QAOA dağılımı -->
 <section class="slide split" data-time="90">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>QUBO matrisi ve QAOA'nın ölçüm dağılımı</h2>
-    <p class="dek">Örnek pencere: 16:00–20:00, 12 kübit (24 test örneğinin dışında). Olasılıklar tarayıcıda durum vektörüyle hesaplanır.</p>
-    <ul><li>Matris bantlı: saat blokları yalnız aynı bankanın ardışık saatleriyle bağlı (−c<sub>sw</sub> = −3) → zaman zinciri</li><li>p = 8: ölçümlerin <b>%59'u</b> 4096 çizelgenin en iyi 10'unda; optimum 0,105</li><li>p = 1: %4,3 ve 6,6·10⁻³</li><li>Optimuma %1 yakın 7 çizelge olasılığı paylaşır: r yüksek (0,98), P<sub>opt</sub> görece düşük</li></ul>
-    <p class="try">p'yi 1'den 8'e çıkarın; matris hücresinin üstüne gelip katsayının anlamını okuyun.</p>
+    <div class="kicker">Simüle edilen ölçümler</div>
+    <h2>0,98 oranı ne anlama geliyor?</h2>
+    <p class="dek">Yaklaşıklık oranı, çözüm kalitesini özetler. En iyi planın tek ölçümde çıkma olasılığını ayrıca hesaplarız.</p>
+    <p class="explain">Soldaki matriste aynı saatteki kararlar blok oluşturur. Komşu saatleri birbirine bağlayan terim, aynı bankanın durum değiştirme maliyetidir.</p>
+    <p class="insight">Sağdaki ayrı örnekte p = 8 iken ölçümlerin %59’u en iyi 10 plana düşer. Tek başına en iyi planın payı %10,5’tir. Birbirine yakın planlar olasılığı paylaşır.</p>
     <p class="src">Kaynak: Farhi, Goldstone, Gutmann, arXiv:1411.4028 (2014); Zhou vd., Phys. Rev. X 10, 021067 (2020). Tarayıcıdaki hesap Python (numpy) sonucuyla 10⁻⁵ içinde aynı.</p>
   </div>
   <div class="vis"><div data-sim="vq-dagilim"></div></div>
@@ -675,15 +733,14 @@
 <!-- U6 · dürüst sonuç -->
 <section class="slide center" data-time="70">
   <div style="width:100%">
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Uygulama</div>
-    <h2>Bu boyutta kuantum üstünlüğü yok</h2>
-    <p class="dek">Problem zamanda bir zincir: klasik dinamik programlama onu kolayca kesin çözüyor.</p>
+    <div class="kicker">Yöntem karşılaştırması</div>
+    <h2>Bu örnekte klasik yöntem neden etkili?</h2>
+    <p class="dek">Üç bankanın her saatte yalnızca sekiz olası durumu var. Bir sonraki karar için önceki saatin hangi durumda bittiğini bilmek yeterli.</p>
     <div class="cards c3">
-      <div class="card good"><span class="n">4,5 ms</span><h3>Klasik kesin çözüm</h3><p>Dinamik programlama tüm günü, tam AC maliyetle kesin çözer; 50 taramalı tavlama 2,5 ms.</p></div>
-      <div class="card warn"><span class="n">ε₂ ≲ 10⁻³</span><h3>QAOA</h3><p>Derinlikle düzenli iyileşir, parametreleri aktarılabilir; ama p = 8'de 336 CNOT ve düşük hata oranı gerekir.</p></div>
-      <div class="card hl"><span class="n">Q(U)</span><h3>Yüksek gerilim</h3><p>Kondansatör gerilimi aşağı çekemez; PMSG'nin tam ölçekli dönüştürücüsü endüktif Q ile çeker.</p></div>
-    </div>
-    <p class="take"><b>Hiyerarşi.</b> Yavaş katman: bankaların saatlik çizelgesi (QUBO). Hızlı katman: dönüştürücünün Q(U) kontrolü ve 3 Hz'lik tork dalgalanmasının bastırılması. QAOA'nın sınanması gereken yer: çok baralı, çok bankalı, zincir yapısını kaybeden problemler.</p>
+      <div class="card"><span class="n">4,5 ms</span><h3>Dinamik programlama (DP)</h3><p>Her saat için sekiz duruma ulaşmanın en düşük maliyeti saklanır. Bu denemede bir günün kesin çözümü 4,5 milisaniye sürdü.</p></div>
+      <div class="card"><span class="n">336 CNOT</span><h3>Kuantum devresi</h3><p>Sekiz katmanlı devrede iki kübiti birbirine bağlayan bu işlem 336 kez kullanılır. Her işlem yeni bir hata olasılığı getirir.</p></div>
+      <div class="card"><span class="n">≈ %0,1</span><h3>Hata duyarlılığı</h3><p>Simülasyonda ek katmanların faydasını korumak için iki kübitlik kapıların hata oranının yaklaşık bu düzeyde veya altında kalması gerekti.</p></div>
+    </div><p class="insight">Bu ölçekte dinamik programlama en düşük maliyeti hızla buldu. Simülasyon, kuantum yönteminin hız üstünlüğü olduğunu göstermiyor.</p>
     <p class="src">Kaynak: Jiang, Li, AIP Advances 16, 025118 (2026) — QAOA ile kondansatör ve gerilim optimizasyonu (anahtarlama cezası olmadan).</p>
   </div>
   <aside class="notes" lang="tr">Bu çalışmanın önemli bir sonucu, bu boyuttaki problemde kuantum üstünlüğü göstermemiş olmamızdır. Üç bankanın sadece sekiz farklı durumu var ve her saat bir önceki saate bağlı. Bu yapı sayesinde klasik dinamik programlama bütün günü kesin olarak ve milisaniyeler içinde çözebiliyor. QAOA derinlikle iyileşiyor, fakat bu örnekte klasik çözüm daha uygundur ve kuantum donanımının hata sınırları da önemlidir. Elektriksel açıdan diğer sonuç şudur: kapasitör yalnız kapasitif destek sağlar. Yüksek gerilim durumlarında reaktif güç emebilen dönüştürücü ya da uygun bir reaktör gibi ek kaynaklara ihtiyaç vardır. Daha karmaşık, çok baralı problemlerde kuantum yaklaşımının katkısı ayrıca araştırılmalıdır.</aside>
@@ -692,12 +749,11 @@
 <!-- 34 -->
 <section class="slide split" data-time="90">
   <div>
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Sonuç</div>
-    <h2>Sonuç: generatör, dönüştürücü ve şebeke birlikte tasarlanır</h2>
-    <p class="dek">PMSG’nin değişken hız avantajı, tam ölçekli dönüştürücü ve kontrollü reaktif güç ile şebekeye taşınır.</p>
-    <p class="take"><b>Temel çıkarım.</b> Reaktif güç için ayrı rotor uyartımı gerekmez. Tam dönüştürücü şebeke tarafında Q üretip emebilir; bu kabiliyet çalışma noktasına ve ekipman sınırlarına bağlıdır.</p>
-    <p class="take"><b>Uygulama.</b> Kondansatör bankaları düşük gerilimi saatlik bir çizelgeyle düzeltir; gerilimi aşağı çekmek ise dönüştürücünün endüktif Q'sunu gerektirir.</p>
-    <p class="try">Rüzgârı değiştirin: P değişir, Q kapasitesi daralır; gerilim hedefini değiştirin: yalnız Q değişir.</p>
+    <div class="kicker">Sonuç</div>
+    <h2>Rüzgâr değişirken dengeyi kim sağlar?</h2>
+    <p class="dek">Türbin rüzgâra göre hızlanıp yavaşlayabilir. Tam ölçekli dönüştürücü, generatörün değişken frekansını şebekenin 50 Hz frekansından ayırır.</p>
+    <p class="explain">Makine tarafı torku, şebeke tarafı DC bara gerilimini ve reaktif gücü düzenler. Aktif üretim arttıkça gerilim desteğine kalan kapasite daralır.</p>
+    <p class="insight">20 türbinlik örnekte saatlik plan, bant dışı süreyi 53 saatten sıfıra indirdi. Yüksek gerilimi düşürmek için gerektiğinde reaktif güç çekebilen bir cihaz gerekir.</p>
     <p class="src">Kaynak: Raouf vd. (2023), doi:10.3390/en16052147; Energies 6, 3405 (2013).</p>
   </div>
   <div class="vis"><div data-sim="pd-system"></div></div>
@@ -707,8 +763,9 @@
 <!-- 35 -->
 <section class="slide center" data-time="30">
   <div style="width:100%">
-    <div class="kicker">Rüzgâr santrallerinin şebekeye etkisi / Kaynakça</div>
+    <div class="kicker">Kaynaklar ve yöntem</div>
     <h2>Kaynakça</h2>
+    <p class="dek">Türbin tasarımı, şebeke kontrolü ve optimizasyon</p>
     <ol class="refs">
       <li>Burton, T. vd. <i>Wind Energy Handbook</i>, 3. baskı, Wiley, 2021.</li>
       <li>Raouf, A. vd. (2023). Wind Energy Conversion Systems Based on a Synchronous Generator: Comparative Review of Control Methods and Performance. <i>Energies</i>, 16(5), 2147. <a href="https://doi.org/10.3390/en16052147">doi:10.3390/en16052147</a></li>
@@ -722,6 +779,7 @@
       <li>Lucas, A. (2014). Ising formulations of many NP problems. <i>Frontiers in Physics</i>, 2, 5. <a href="https://doi.org/10.3389/fphy.2014.00005">doi:10.3389/fphy.2014.00005</a></li>
       <li>Jiang, C., Li, J. (2026). Digital twin system for collaborative optimization of reactive power and voltage of new energy grid-connected distribution based on quantum computing enhancement. <i>AIP Advances</i>, 16, 025118. <a href="https://doi.org/10.1063/5.0306617">doi:10.1063/5.0306617</a></li>
     </ol>
+    <p class="insight">Uygulamadaki 30 gün, modelle üretilmiş örnek günlerdir. Sonuçlar seçilen türbin, hat ve yük varsayımları için geçerlidir.</p>
     <p class="src">Etkileşimli şekiller ve örnek hesaplar sunum için hazırlanmış şematik modellerdir; gerçek santral ölçümü değildir.</p>
   </div>
   <aside class="notes" lang="tr">Sunumun temel kaynakları burada yer alıyor. PMSG ve dönüştürücü kontrolü için senkron generatör tabanlı rüzgâr sistemleri üzerine çalışmalar; reaktif güç planlaması için NERC ve NREL kaynakları; dikey eksenli türbin ve eksenel akılı generatör için ilgili mühendislik çalışmaları kullanıldı. QUBO ve QAOA bölümlerinde ise ikili optimizasyon ve kuantum algoritmaları üzerine yayınlardan yararlanıldı. Sunumdaki interaktif şekiller, tasarım hesapları ve örnek şebeke sonuçları öğretim amaçlı ve varsayımlara dayalı modellerdir. Bunların gerçek santral ölçümü olmadığını özellikle belirtmek isterim. Sorularınız varsa cevaplamaya hazırım.</aside>
