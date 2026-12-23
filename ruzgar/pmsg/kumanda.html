@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<meta name="referrer" content="no-referrer">
+<title>PMSG sunum kumandası</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121212'/%3E%3Crect x='10' y='5' width='12' height='22' rx='3' fill='none' stroke='%23f2f2f0' stroke-width='2'/%3E%3Ccircle cx='16' cy='22' r='1.6' fill='%23da291c'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#121212;color:#f4f4f0;font:17px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 20px 170px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#a4a4a0;position:sticky;top:0;background:#121212;padding:8px 0 10px;z-index:2}
+.st{display:flex;align-items:center;gap:7px;font-weight:600}
+.st i{width:9px;height:9px;border-radius:50%;background:#e8c15a}
+.st.ok{color:#8fdca5}.st.ok i{background:#4cc36b}.st.bad{color:#ef8e84}.st.bad i{background:#ef5a4c}
+.clock{font-variant-numeric:tabular-nums;color:#ddd;font-weight:600;cursor:pointer}
+.meta{color:#a4a4a0;font-size:14px;letter-spacing:.06em;margin-top:6px}
+h1{font-size:26px;line-height:1.22;margin:4px 0 14px;font-weight:650}
+.note{font-size:var(--fs,21px);line-height:1.6;color:#f4f4f0;white-space:pre-wrap}
+.note.empty{color:#8a8a85;font-style:italic}
+.next{margin-top:22px;padding-top:12px;border-top:1px solid #343432;color:#b6b6b0;font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tools button,.tools select{height:40px;border-radius:12px;border:1px solid #3c3c39;background:#1f1f1e;color:#e8e8e4;font-family:inherit;font-weight:500;font-size:14px;padding:0 12px}
+.tools select{flex:1;min-width:0;max-width:100%}
+.tools button.on{background:#e8e8e4;color:#121212}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#121212 22%);padding:26px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;gap:12px;justify-content:center}
+.bar button{flex:1;max-width:320px;height:76px;border:0;border-radius:18px;font-family:inherit;font-weight:650;font-size:21px;line-height:1;color:#fff;background:#2c2c2a;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bar button.go{background:#da291c;flex:1.6}
+.bar button:active{transform:scale(.98)}
+.bar button:disabled{opacity:.35}
+.empty-state{padding-top:20vh;text-align:center;color:#c9c9c4}
+.empty-state h1{font-size:24px}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="top"><div class="st" id="st"><i></i><span>Bağlanıyor…</span></div><div class="clock" id="clock" title="Dokunarak sıfırla">00:00</div></div>
+  <div class="meta" id="meta">&nbsp;</div>
+  <h1 id="title">Sunuma bağlanılıyor</h1>
+  <div class="note empty" id="note">Bilgisayarda sunum açık olmalı. Bağlantı kurulunca konuşmacı notları burada görünecek.</div>
+  <div class="next" id="next"></div>
+  <div class="tools">
+    <select id="jump" aria-label="Slayta git"><option>Slayta git…</option></select>
+    <button type="button" id="black" title="Bilgisayardaki sunumu karart">Ekranı karart</button>
+    <button type="button" id="smaller" aria-label="Yazıyı küçült">A−</button>
+    <button type="button" id="bigger" aria-label="Yazıyı büyüt">A+</button>
+  </div>
+</main>
+<div class="bar"><button type="button" id="prev">← Geri</button><button type="button" class="go" id="nextb">İleri →</button></div>
+<script type="module">
+import { Relay, brokersFrom } from './relay.js';
+
+const $ = id => document.getElementById(id);
+const hp = new URLSearchParams(location.hash.slice(1));
+const key = hp.get('k');
+if (!key) {
+  document.querySelector('.bar').remove();
+  $('app').innerHTML = '<div class="empty-state"><h1>Eşleşme bağlantısı yok</h1><p>Bilgisayardaki sunumda “Telefon kumandası” düğmesine (ya da Q tuşuna) basın ve QR kodunu telefon kamerasıyla okutun.</p></div>';
+  throw new Error('no key');
+}
+
+let state = null, lastHeard = 0, t0 = null, fs = 21;
+try { fs = +localStorage.getItem('pmsg-fs') || 21; } catch (e) { }
+document.documentElement.style.setProperty('--fs', fs + 'px');
+
+const relay = new Relay({ key, role: 'remote', brokers: brokersFrom(hp.get('r')), onMessage, onStatus: status });
+function status() {
+  const st = $('st'), up = relay.list.filter(b => b.up).length, live = Date.now() - lastHeard < 9000;
+  st.className = 'st ' + (live ? 'ok' : up ? '' : 'bad');
+  st.querySelector('span').textContent = live ? 'Bağlı' : up ? 'Sunum bekleniyor…' : 'İnternete ulaşılamıyor…';
+  const on = live && state;
+  $('prev').disabled = !on || state.i <= 1; $('nextb').disabled = !on;
+}
+function onMessage(m) {
+  lastHeard = Date.now();
+  if (m.t === 'state') {
+    if (t0 === null) t0 = Date.now();
+    const first = !state || state.i !== m.i;
+    state = { ...(state || {}), ...m };
+    $('meta').textContent = `SLAYT ${m.i} / ${m.n}`;
+    $('title').textContent = m.title || '—';
+    $('note').textContent = m.note || 'Bu slayt için not yok.';
+    $('note').classList.toggle('empty', !m.note);
+    $('next').textContent = m.next ? 'Sıradaki: ' + m.next : 'Son slayt';
+    $('black').classList.toggle('on', !!m.black);
+    if (m.titles) {
+      $('jump').innerHTML = '<option value="">Slayta git…</option>' + m.titles.map((t, i) => `<option value="${i + 1}">${i + 1}. ${t.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</option>`).join('');
+    }
+    if (first) scrollTo(0, 0);
+  }
+  status();
+}
+const send = (c, extra = {}) => { navigator.vibrate && navigator.vibrate(12); relay.send({ t: 'cmd', c, ...extra }); };
+$('prev').onclick = () => send('prev');
+$('nextb').onclick = () => send('next');
+$('black').onclick = () => send('black');
+$('jump').onchange = e => { const i = +e.target.value; if (i) send('go', { i }); e.target.selectedIndex = 0; };
+const zoom = d => { fs = Math.max(15, Math.min(34, fs + d)); document.documentElement.style.setProperty('--fs', fs + 'px'); try { localStorage.setItem('pmsg-fs', fs); } catch (e) { } };
+$('smaller').onclick = () => zoom(-2); $('bigger').onclick = () => zoom(2);
+$('clock').onclick = () => { t0 = Date.now(); tick(); };
+function tick() {
+  if (t0 === null) return;
+  const s = Math.floor((Date.now() - t0) / 1000);
+  $('clock').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(tick, 1000);
+
+// keep asking until the computer answers; afterwards a light heartbeat shows that the link is alive
+let hello = 0;
+async function beat() {
+  if (!relay.up) return;
+  if (!state || Date.now() - lastHeard > 9000) { relay.send({ t: 'hello' }); hello++; }
+  else relay.send({ t: 'ping' });
+}
+setInterval(() => { beat(); status(); }, 3000);
+relay.onStatus = () => { status(); beat(); };
+
+// keep the phone screen on while presenting
+let lock = null;
+async function wake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); beat(); } });
+document.addEventListener('click', () => { if (!lock) wake(); }, { once: true });
+
+// swipe on the notes moves the slides too
+let sx = null, sy = 0;
+$('app').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$('app').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && state) send(dx < 0 ? 'next' : 'prev'); }, { passive: true });
+
+relay.start().then(() => { status(); wake(); });
+window.__pmsgPhone = { relay, state: () => state };
+</script>
+</body>
+</html>

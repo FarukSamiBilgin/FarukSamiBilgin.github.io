@@ -119,6 +119,7 @@ function keys(e) {
   else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); prev(); }
   else if (k === 'Home') show(0); else if (k === 'End') show(N - 1);
   else if ((k === 'f' || k === 'F') && FRAMED) parent.postMessage({ deck: 'fs' }, location.origin);
+  else if ((k === 'q' || k === 'Q') && FRAMED) parent.postMessage({ deck: 'remote' }, location.origin);
   else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }
   else if (k === 'n' || k === 'N') C.notes.classList.toggle('on');
   else if (k === 'o' || k === 'O') { overview(); C.over.classList.toggle('on'); }

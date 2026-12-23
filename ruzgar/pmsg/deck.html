@@ -55,7 +55,7 @@
     <h1>Kalıcı mıknatıslı senkron generatörler</h1>
     <p class="dek">Rüzgâr enerjisi dönüşümü, reaktif güç kompanzasyonu ve şebeke kontrolü</p>
     <p class="by"><b>Faruk Sami</b> · 16 Aralık 2026</p>
-    <p class="small">Rüzgâr → elektrik → şebeke. Her grafik tarayıcıda hesaplanıyor: kaydırıcıları oynatabilirsiniz. Tuşlar: → ← slayt, F tam ekran, P konuşmacı penceresi, N notlar, O genel bakış.</p>
+    <p class="small">Rüzgâr → elektrik → şebeke. Her grafik tarayıcıda hesaplanıyor: kaydırıcıları oynatabilirsiniz. Tuşlar: → ← slayt, F tam ekran, P konuşmacı penceresi, N notlar, O genel bakış, Q telefon kumandası.</p>
   </div>
   <div class="vis"><div data-model="hawt" class="td inl"></div></div>
   <aside class="notes" lang="tr">Herkese merhaba. Bugün bir rüzgâr türbininin, rüzgârı nasıl elektriğe dönüştürdüğünü ve ürettiği elektriğin şebekeye nasıl aktarıldığını inceleyeceğiz. Özellikle kalıcı mıknatıslı senkron generatör, kısaca PMSG, üzerinde duracağım. Burada iki temel mühendislik sorunumuz var. Rüzgâr sürekli değiştiği hâlde elektriği nasıl verimli üretebiliriz? Ürettiğimiz elektriği şebekenin gerilimini ve frekansını bozmadan nasıl aktarabiliriz? Önce fiziksel sistemi tanıyacağız. Ardından reaktif güç kontrolünü ve kendi tasarım örneğimizde bu kontrolü nasıl optimize edebileceğimizi göreceğiz.</aside>
@@ -367,7 +367,7 @@
     <p class="src">Kaynak: NERC, Reactive Power Planning (2016); NREL, Synchrophasor Applications (2013/2014).</p>
   </div>
   <div class="vis"><div data-sim="pd-pq"></div></div>
-  <aside class="notes" lang="tr">Dönüştürücünün belirli bir görünür güç kapasitesi vardır. Bu kapasiteyi aktif güç ve reaktif güç birlikte kullanır. Dairenin yarıçapı S maksimum, yani ideal görünür güç sınırıdır. P yatay eksende aktif gücü, Q dikey eksende reaktif gücü gösterir. Formülde belirli bir aktif güç üretimi için geriye ne kadar reaktif güç kapasitesi kaldığını hesaplıyoruz. Aktif güç arttıkça reaktif güç için kullanılabilecek alan daralır. Bu ideal sınırın dışında çalışamayız. Gerçek bir sistemde akım, gerilim, sıcaklık ve üretici tarafından verilen çalışma bölgesi de ayrıca kontrol edilmelidir.</aside>
+  <aside class="notes" lang="tr">Dönüştürücünün belirli bir görünür güç kapasitesi vardır. Bu kapasiteyi aktif güç ve reaktif güç birlikte kullanır. Dairenin yarıçapı S maksimum, yani ideal görünür güç sınırıdır. Yatay eksen reaktif gücü Q'yu, dikey eksen aktif gücü P'yi gösterir. Formülde belirli bir aktif güç üretimi için geriye ne kadar reaktif güç kapasitesi kaldığını hesaplıyoruz. Aktif güç arttıkça reaktif güç için kullanılabilecek alan daralır. Bu ideal sınırın dışında çalışamayız. Gerçek bir sistemde akım, gerilim, sıcaklık ve üretici tarafından verilen çalışma bölgesi de ayrıca kontrol edilmelidir.</aside>
 </section>
 
 <!-- 25 -->
@@ -380,7 +380,7 @@
     <p class="src">Kaynak: Öğretim amaçlı görselleştirme; ölçekli mühendislik çizimi veya saha ölçümü değildir.</p>
   </div>
   <div class="vis"><div data-sim="pd-pq" data-anim="1"></div></div>
-  <aside class="notes" lang="tr">Bu hareketli grafikte görünür gücü 5,5 megavolt-amper olan bir dönüştürücü görüyoruz. Aktif güç eksenindeki çalışma noktasını değiştirirsek yukarı ve aşağı hareket edebileceğimiz, yani reaktif güç sağlayabileceğimiz alanın nasıl küçüldüğünü izleyebiliriz. Örneğin aktif güç 5 megavattayken ideal reaktif güç sınırı yaklaşık artı veya eksi 2,29 megavar olur. Aktif güç arttıkça bu sınır azalır. Bu yüzden şebeke gerilim desteği talep ettiğinde sadece reaktif güç hedefini değil, o anda üretilen aktif gücü de bilmek gerekir. Bu durum bizi kompanzasyon yöntemlerine götürüyor.</aside>
+  <aside class="notes" lang="tr">Bu hareketli grafikte görünür gücü 5,5 megavolt-amper olan bir dönüştürücü görüyoruz. Aktif güç arttıkça çalışma noktası yukarı çıkıyor; yeşil çizgi, o güçte sağa ve sola, yani reaktif güç verme ve çekme yönünde ne kadar gidebileceğimizi gösteriyor ve giderek kısalıyor. Örneğin aktif güç 5 megavattayken ideal reaktif güç sınırı yaklaşık artı veya eksi 2,29 megavar olur. Aktif güç arttıkça bu sınır azalır. Bu yüzden şebeke gerilim desteği talep ettiğinde sadece reaktif güç hedefini değil, o anda üretilen aktif gücü de bilmek gerekir. Bu durum bizi kompanzasyon yöntemlerine götürüyor.</aside>
 </section>
 
 <!-- 26 -->
