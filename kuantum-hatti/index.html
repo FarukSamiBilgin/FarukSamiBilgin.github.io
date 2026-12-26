@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1b1a">
+<title>Josephson'dan Josephson'a kuantum hattı — etkileşimli sunum · Faruk Sami</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M3 16 H9 M23 16 H29 M9 8 V24 H23 V8 Z'/%3E%3Cpath stroke='%23da291c' d='M12 12 L20 20 M20 12 L12 20'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* A real slide: the deck is laid out once at 1600 × 900 (16:9) and scaled as a picture to fit any screen,
+   so text and figures never reflow or overlap. The deck itself lives in deck.html. */
+html,body{margin:0;height:100%;width:100%;position:fixed;inset:0;background:#1b1b1a;overflow:hidden;-webkit-text-size-adjust:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;box-shadow:0 10px 40px rgba(0,0,0,.45);background:#f4f4f0}
+#stage iframe{width:1600px;height:900px;border:0;display:block}
+.nav{position:fixed;z-index:5;display:flex;gap:10px}
+.nav button{width:48px;height:48px;border-radius:24px;border:1px solid #555;background:rgba(40,40,38,.85);color:#eee;font:500 24px/1 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.nav button:hover{background:#da291c;border-color:#da291c}
+.nav .n{color:#aaa;font:500 13px/48px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;min-width:56px;text-align:center;letter-spacing:.06em}
+.nav.side{flex-direction:column;align-items:center}
+.rot{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;color:#cfcfca;font:500 14px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;display:none;padding:0 16px}
+.rot b{color:#fff}
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="deck" title="Kuantum hattı sunumu" allow="fullscreen"></iframe></div>
+<div class="rot" id="rot">📱 Sunumu tam boyutta görmek için telefonu <b>yatay</b> çevirin.</div>
+<div class="nav" id="nav"><button type="button" id="prev" aria-label="Önceki slayt">‹</button><span class="n" id="num"></span><button type="button" id="next" aria-label="Sonraki slayt">›</button></div>
+<script>
+const W0 = 1600, H0 = 900, stage = document.getElementById('stage'), frame = document.getElementById('deck'), nav = document.getElementById('nav'), rot = document.getElementById('rot'), num = document.getElementById('num');
+frame.src = 'deck.html' + location.search + location.hash;
+const D = () => { try { return frame.contentWindow.deck; } catch (e) { return null; } };
+
+/* fit the 16:9 slide to the window; arrows go beside it when there is room, otherwise under it */
+function fit() {
+  const W = innerWidth, H = innerHeight, side = 64;
+  let s = Math.min(W / W0, H / H0), pillar = (W - W0 * s) / 2;
+  const sideNav = pillar >= side || W > H;
+  if (sideNav && pillar < side) s = Math.min((W - 2 * side) / W0, H / H0);            // landscape phone: make room for the arrows
+  if (!sideNav) s = Math.min(W / W0, (H - 70) / H0);
+  const w = W0 * s, h = H0 * s, x = (W - w) / 2, y = sideNav ? (H - h) / 2 : Math.max(0, (H - 70 - h) / 2);
+  stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  nav.className = 'nav' + (sideNav ? ' side' : '');
+  if (sideNav) { nav.style.cssText = `left:0;right:0;top:${H / 2 - 24}px;justify-content:space-between;padding:0 ${Math.max(6, (x - 48) / 2)}px;pointer-events:none;flex-direction:row`; num.style.display = 'none'; }
+  else { nav.style.cssText = `left:50%;transform:translateX(-50%);top:${y + h + 12}px`; num.style.display = ''; }
+  nav.querySelectorAll('button').forEach(b => b.style.pointerEvents = 'auto');
+  rot.style.display = H > W && W < 760 ? 'block' : 'none';
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
+
+document.getElementById('prev').onclick = () => { const d = D(); d && d.prev(); frame.focus(); };
+document.getElementById('next').onclick = () => { const d = D(); d && d.next(); frame.focus(); };
+frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) { } });
+
+/* keys pressed while the focus is outside the frame */
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const d = D(); if (!d) return;
+  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' '].includes(e.key)) e.preventDefault();
+  if (e.key === 'f' || e.key === 'F') return toggleFs();
+  d.key(e.key);
+});
+function toggleFs() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (el.requestFullscreen || el.webkitRequestFullscreen || (() => { })).call(el);
+}
+/* the deck reports the current slide and asks for full screen */
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || !e.data.deck) return;
+  if (e.data.deck === 'fs') toggleFs();
+  if (e.data.deck === 'slide') { num.textContent = `${e.data.i} / ${e.data.n}`; if (location.hash !== '#' + e.data.i) history.replaceState(null, '', '#' + e.data.i); }
+});
+addEventListener('hashchange', () => { const d = D(), i = parseInt(location.hash.slice(1)); if (d && i) d.show(i); });
+
+/* swipe on the dark margins too */
+let tx = null, ty = 0;
+addEventListener('touchstart', e => { if (e.target.closest('button')) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; const d = D(); if (d && Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) dx < 0 ? d.next() : d.prev(); }, { passive: true });
+</script>
+<script type="module" src="host.js"></script>
+</body>
+</html>

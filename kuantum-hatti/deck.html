@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="tr" data-lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Josephson’dan Josephson’a kuantum hattı — etkileşimli sunum · Faruk Sami Bilgin</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cg stroke='%23f2f2f0' stroke-width='2' fill='none'%3E%3Cpath d='M3 16 H9 M23 16 H29 M9 8 V24 H23 V8 Z'/%3E%3Cpath stroke='%23da291c' d='M12 12 L20 20 M20 12 L12 20'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<link rel="stylesheet" href="lib/style.css"><link rel="stylesheet" href="lib/deck.css"><link rel="stylesheet" href="lib/kuantum.css">
+</head>
+<body data-page="sunum">
+<div class="slides">
+<!-- 1 -->
+<section class="slide title"  data-time="50">
+<div><div class="kicker">Elektrik Devrelerinin Sayısal Yöntemlerle Analizi</div>
+<h1>Josephson ekleminden Josephson eklemine bir kuantum hattı</h1>
+<p class="dek">Mikrodalga, magnon, ses, ışık ve fiber: beş ayrı dünya, tek devre dili.</p>
+<p class="by"><b>Faruk Sami Bilgin</b><br><span style="font-size:.8em;color:var(--muted)">Dersin öğretim üyesi: Prof. Dr. Ali Bekir Yıldız · Kocaeli Üniversitesi</span></p>
+<p class="small">→ ilerler · modelleri fareyle çevirin · Q telefonu kumanda yapar · O bütün slaytlar</p></div>
+<div class="vis"><div data-model="hat" class="td inl"></div></div>
+<aside class="notes">Açılış. İki kuantum işlemcisini fiberle bağlamak istiyoruz. Yolda bilgi beş kez kılık değiştiriyor. Bu sunumda her kılığı aynı şeye, bir LC devresine çevireceğiz. Bütün modeller ve grafikler tarayıcıda o anda hesaplanıyor. Bu bir yöntem gösterimidir, yeni bir aygıt iddiası değildir.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide center"  data-time="70">
+<div style="width:100%"><div class="kicker">Problem ve yol</div><h2>Mikrodalga üşür, ışık üşümez</h2><p class="dek">Süperiletken kübitler 10 GHz’te konuşur. Oda sıcaklığında bu frekansta her yerde 625 ısıl foton vardır; bizimki tek. Işıkta ise ortam bomboştur. Bilgiyi ışığa çevirip yollamamız gerekir.</p>
+<div class="yol"><div style="--k:#3d6a99"><b>Eklem</b><span>Titreşen: süperiletken faz. Bilgi burada durur.</span></div><div style="--k:#a07420"><b>Kavite</b><span>Titreşen: mikrodalga alanı. Dalga boyu 3 cm.</span></div><div style="--k:#4a7a49"><b>Magnon</b><span>Titreşen: mıknatıslanma. Milyarlarca spin birlikte.</span></div><div style="--k:#8a5a9a"><b>Fonon</b><span>Titreşen: kristal. Aynı frekans, dalga boyu 384 nm.</span></div><div style="--k:#da291c"><b>Işık</b><span>Titreşen: optik alan. 200 THz, fibere girer.</span></div></div>
+<p class="insight">Her durak bir LC devresidir. Her ok, iki LC arasında bir bağdır. Karşı uçta aynı yol tersine yürünür.</p></div>
+<aside class="notes">Neden bu kadar durak? Mikrodalga ile ışığın frekansı arasında yirmi bin kat var ve birbirlerini neredeyse görmezler. Magnon mikrodalgayla, ses ışıkla iyi anlaşır; magnon ile ses de aynı kristalde yaşar. Renkler sunum boyunca sabit: mavi eklem, sarı kavite, yeşil magnon, mor ses, kırmızı ışık.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide full" data-steps data-time="120">
+<div class="over"><div class="kicker">Genel bakış</div><h2>Hattın tamamı</h2></div><div data-model="hat"></div>
+<aside class="notes">Her adımda bir durağa yaklaş. Topun rengi o andaki kılığını gösterir. Model şematiktir; gerçek ölçüler sonraki slaytlardaki modellerde.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Ortak dil</div><h2>LC osilatörü</h2></div><div data-model="lc"></div>
+<aside class="notes">Bütün sunum bu devreye dayanıyor. Önce yük, sonra akım, sonra salınım. Beşinci adımda kuantum: enerji basamaklı. Son adımda ikinci devre: enerjinin tümüyle geçişi. Hattın tamamı bu son hareketin zinciridir.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Ortak dil</div><h2>İki büyüklük, tek dönen ok</h2><p class="dek">Yük ile akı çeyrek periyot arayla salınır. İkisini tek karmaşık sayıda toplarsak ikinci derece denklem kaybolur.</p><div class="eq">$$a=\frac{\varphi+iZq}{\sqrt{2\hbar Z}}\qquad\Rightarrow\qquad\dot a=-i\omega a$$</div><div class="eq">$$\omega=\frac1{\sqrt{LC}},\quad Z=\sqrt{\frac LC}$$</div><p class="explain">Okun boyunun karesi, ħω cinsinden enerjidir. Kayıp varsa ok sarmal çizerek kısalır.</p><p class="try">Kaybı artırın: ok sarmal çizer, Q düşer.</p></div><div class="vis"><div data-sim="devre:lc"></div></div>
+<aside class="notes">Soldaki devrede yük ve akım, sağda aynı şeyin fazör hali. Mühendisin fazörü ile kuantumcunun a operatörü aynı nesnedir. L ve C kaydırıcılarıyla 10 GHz'i yakala: 2,55 nH ve 99 fF, bu bizim kavitemizin eşdeğer devresi.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Ortak dil</div><h2>Kuantum: enerji basamaklı</h2><p class="dek">Yük ile akı aynı anda tam bilinemez. Bu tek kural, basamakları da boşluktaki titreşimi de doğurur.</p><div class="eq">$$[\hat\varphi,\hat q]=i\hbar\ \Rightarrow\ [\hat a,\hat a^\dagger]=1$$</div><div class="eq">$$\hat H=\hbar\omega\big(\hat a^\dagger\hat a+\tfrac12\big)$$</div><ul class="oku"><li><b>a†</b><span>yaratma: bir basamak çıkar, √(n+1)</span></li><li><b>a</b><span>yok etme: bir basamak iner, √n</span></li><li><b>n = 0</b><span>boş, ama durgun değil: ½ ħω kalır</span></li></ul><p class="try">Düğmelerle foton ekleyin, silin.</p></div><div class="vis"><div data-sim="devre:merdiven"></div></div>
+<aside class="notes">Pembe eğri, akının nerede bulunabileceğini gösterir. n arttıkça uçlara yığılır, klasik sarkaç gibi. Boş durumda bile yayılma var: buna sıfır noktası titreşimi diyoruz ve bütün bağ katsayıları bununla orantılı.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Ortak dil</div><h2>İki LC’nin bağı</h2><p class="dek">Bağ zayıf, frekanslar eşse enerji tümüyle geçer. Frekans biraz kaçarsa geçiş yarım kalır.</p><div class="eq">$$\hat H_{12}=\hbar g\,(\textcolor{#3d6a99}{\hat a_1^\dagger}\textcolor{#a07420}{\hat a_2}+\textcolor{#3d6a99}{\hat a_1}\textcolor{#a07420}{\hat a_2^\dagger})$$</div><div class="eq">$$g=\tfrac12\,\Gamma_{12}\sqrt{Z_1Z_2},\qquad t_{\text{geçiş}}=\frac{\pi}{2g}$$</div><p class="explain">Birinden bir uyarım silinir, ötekinde bir uyarım doğar. Hattaki dört bağın hepsi bu biçimdedir.</p><p class="try">Frekans farkını 20 MHz yapın: geçiş yarıda kalır.</p></div><div class="vis"><div data-sim="devre:bagli"></div></div>
+<aside class="notes">8,7 MHz bizim eklem–kavite bağımız: 29 nanosaniyede tam geçiş. Gamma, karşılıklı ters endüktans; ders notundaki trafo bağından farkı yok.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Eklem</div><h2>Josephson eklemi</h2></div><div data-model="eklem"></div>
+<aside class="notes">Birinci adımda gerçek ölçekli kübit, yarım milimetre. Sonra bin kat yaklaşıp ekleme iniyoruz. Yalıtkan 1-2 nanometre; görünsün diye kalın çizildi. Saatler iki yandaki süperiletken dalganın fazı.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Eklem</div><h2>Elektriksel sarkaç</h2><p class="dek">Eklem, akımı fazın sinüsüyle taşıyan kayıpsız bir bobindir. Kondansatörle birlikte sarkacın denklemini verir.</p><div class="eq">$$i=I_c\sin\phi,\qquad\dot\phi=\frac{2\pi}{\Phi_0}u$$</div><div class="eq">$$C\ddot\varphi+I_c\sin\phi=0$$</div><p class="explain">Küçük salınımda sıradan LC: L<sub>J</sub> = 3,11 nH. Büyük salınımda yavaşlar.</p><p class="try">Genliği 150° yapın: frekans belirgin düşer.</p></div><div class="vis"><div data-sim="kubit:sarkac"></div></div>
+<aside class="notes">Ders notundaki akı kontrollü doğrusal olmayan endüktans tam olarak budur. Frekansın genliğe bağlı olması klasikte bir kusur, kuantumda ise kübitin varlık nedeni.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Eklem</div><h2>Eşit olmayan basamaklar = kübit</h2><p class="dek">Potansiyel parabolden saptığı için üst basamaklar sıkışır. 0–1 geçişinin frekansı ötekilerden ayrılır.</p><div class="eq">$$\hat H=4E_C\hat n^2-E_J\cos\hat\phi$$</div><div class="eq">$$\hbar\textcolor{#3d6a99}{\omega_q}\simeq\sqrt{8E_JE_C}-E_C$$</div><p class="explain">Yalnız iki basamağı seçip kullanabiliriz: |0⟩ ve |1⟩. Bilgi bu ikisinin karışımıdır, α|0⟩ + β|1⟩.</p><p class="try">E<sub>C</sub>’yi artırın: aralıklar daha çok ayrılır.</p></div><div class="vis"><div data-sim="kubit:basamak"></div></div>
+<aside class="notes">Basamaklar her kaydırıcı hareketinde yeniden köşegenleştiriliyor. Bizim değerler: 52,6 GHz ve 250 MHz. Sonuç 10,00 ve 9,73 GHz. LC'de hepsi eşit olurdu, o zaman tek basamak seçemezdik.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Eklem</div><h2>Bilgiyi yazmak</h2><p class="dek">Kübitin durumu bir küre üzerinde bir oktur. Mikrodalga darbesi oku döndürür; darbenin süresi açıyı belirler.</p><div class="eq">$$|\psi\rangle=\cos\tfrac{\Omega t}2\,|0\rangle-i\sin\tfrac{\Omega t}2\,|1\rangle$$</div><ul class="oku"><li><b>π</b><span>20 ns: 0’dan 1’e tam dönüş</span></li><li><b>π/2</b><span>10 ns: yarı yarıya karışım</span></li><li><b>δ ≠ 0</b><span>eksen eğilir, ok kutba varamaz</span></li></ul><p class="try">Farkı 40 MHz yapın: ok artık |1⟩’e ulaşmaz.</p></div><div class="vis"><div data-sim="kubit:bloch"></div></div>
+<aside class="notes">Sarı ok dönme ekseni. Rezonansta yatay. Frekans kaçınca eğiliyor. Laboratuvarda kübitin frekansı bu eğri ölçülerek bulunur.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Kavite</div><h2>Mikrodalga kavitesi</h2></div><div data-model="kavite"></div>
+<aside class="notes">Gerçek ölçüler, milimetre. Alan okları Maxwell çözümünün kendisi. Elektrik ve manyetik alanın sırayla parlaması, LC'deki yük ve akımın aynısı. Son adımda YIG küre duvar dibinde.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Kavite</div><h2>Hangi dalga sığar?</h2><p class="dek">Duvarda elektrik alan sıfırdır. Kutuya yalnız tam sayıda yarım dalga sığar.</p><div class="eq">$$\textcolor{#a07420}{f_{m0p}}=\frac c2\sqrt{\Big(\frac m{\ell_x}\Big)^2+\Big(\frac p{\ell_z}\Big)^2}$$</div><div class="eq">$$C_c=\frac{\varepsilon_0\ell_x\ell_z}{4\ell_y},\quad L_c=\frac{2\mu_0\ell_y}{\pi^2}$$</div><p class="explain">Tavan ile taban kondansatör, yan duvarlar tek sarımlık bobindir: 99 fF ve 2,55 nH.</p><p class="try">Kutuyu daraltın: bütün frekanslar yükselir.</p></div><div class="vis"><div data-sim="dalga:mod"></div></div>
+<aside class="notes">Renk sayfaya dik elektrik alan, oklar manyetik alan. Biri en büyükken öteki sıfır. 21,2 mm kare taban 10 GHz verir. Sağdaki merdiven komşu modları gösterir: en yakını 5,8 GHz yukarıda.</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Kavite</div><h2>Kapıyı ayarlamak</h2><p class="dek">Delikten giren hız duvarda kaybolan hıza eşitse hiçbir şey geri dönmez: kritik bağ.</p><div class="eq">$$S_{11}=\frac{\textcolor{#a07420}{\kappa_e}}{\textcolor{#a07420}{\kappa_c}/2+i(\omega-\omega_c)}-1$$</div><div class="eq">$$S_{11}(\omega_c)=\frac{\kappa_e-\kappa_i}{\kappa_e+\kappa_i}$$</div><p class="explain">Bu, direnci hatta uydurmanın kavite hâlidir. Giriş hızı yarıçapın 7,6’ncı kuvvetiyle büyür.</p><p class="try">2,50 · 2,83 · 3,30 mm’de 3B çözümün noktaları görünür.</p></div><div class="vis"><div data-sim="dalga:s11"></div></div>
+<aside class="notes">Yarım milimetrelik fark kaviteyi az bağlıdan çok bağlıya geçiriyor. Noktalar NGSolve ile üç boyutlu tam dalga çözümünden; çizgi iki sayılık devre modeli. Üst üste düşüyorlar.</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Kavite</div><h2>Küçük rezonatör: halka ve plaka</h2></div><div data-model="halka"></div>
+<aside class="notes">Gerçek oranlar: 4 mikronluk halka, 95 mikronluk plakalar. Alan çizgileri Biot–Savart ile tarayıcıda hesaplanıyor. Kutunun boyunu dalga boyu belirler, bunu halkanın yarıçapı. Bedeli büyük kondansatör. Bu, birlikte çalışan bir aygıt tasarımı değil, formülü gösteren örnek.</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide full" data-steps data-time="130">
+<div class="over"><div class="kicker">Magnon</div><h2>Presesyondan spin dalgasına</h2></div><div data-model="magnon"></div>
+<aside class="notes">Topaç benzetmesiyle başla. Dördüncü adım Kittel modu: bizim magnonumuz. Beşinci dalga, altıncı duran dalga. Son adımda biçimin etkisi: yüzey yükleri ve ters alan.</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Magnon</div><h2>Presesyon, sönüm, rezonans</h2><p class="dek">Tork hem alana hem mıknatıslanmaya diktir. Bu yüzden mıknatıslanma alana yatmaz, çevresinde döner.</p><div class="eq">$$\dot{\textcolor{#4a7a49}{\mathbf M}}=-\gamma\,\textcolor{#4a7a49}{\mathbf M}\times\mathbf B+\frac{\alpha}{M_s}\textcolor{#4a7a49}{\mathbf M}\times\dot{\textcolor{#4a7a49}{\mathbf M}}$$</div><div class="eq">$$\textcolor{#4a7a49}{\omega_m}=\gamma B,\qquad\textcolor{#4a7a49}{\gamma_m}=2\alpha\,\omega_m$$</div><p class="explain">Frekansı alanla ayarlanan bir LC’dir: Mₓ akı, M<sub>y</sub> yük rolündedir.</p><p class="try">Mikrodalgayı 6 mT açın: 357 mT’da açı büyür, 300 mT’da büyümez.</p></div><div class="vis"><div data-sim="dalga:llg"></div></div>
+<aside class="notes">Denklem her karede sayısal olarak çözülüyor. 357 mT, 10 GHz demek. Alanı değiştirince mavi ok ile yeşil ok senkronu kaybeder. Gerçek YIG'de sönüm 5 çarpı 10 üzeri eksi 5'tir; burada görünsün diye büyük.</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Magnon</div><h2>Kittel modu: biçim frekansı belirler</h2><p class="dek">Yüzeyde biriken manyetik yük içeride ters alan doğurur. Spinler dıştaki alanı değil, içtekini görür.</p><div class="eq">$$\begin{gathered}\textcolor{#4a7a49}{\omega_m}=\gamma\sqrt{B_1B_2}\\[2pt]\begin{aligned}B_1&=B+\mu_0M_s(N_x-N_z)\\ B_2&=B+\mu_0M_s(N_y-N_z)\end{aligned}\end{gathered}$$</div><p class="explain">Üç çarpanın toplamı 1’dir. B₁ = B₂ ise uç çember çizer, değilse elips.</p><p class="insight">Biz alanı filme dik seçiyoruz: sese bağlanmanın yolu bu. Bedeli en yüksek alan, 533 mT.</p><p class="try">Dört biçimi sırayla seçin; aynı frekans için gereken alanı izleyin.</p></div><div class="vis"><div data-sim="dalga:kittel"></div></div>
+<aside class="notes">Noktalar magnum.np ile yapılan mikromanyetik benzetim, çizgiler Kittel'in 1948 formülü. İğnede küçük fark var: benzetimdeki iğne sonlu uzunlukta bir silindir, formül sonsuz iğne için.</aside>
+</section>
+
+<!-- 19 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Magnon</div><h2>Diskin gerçek modları</h2><p class="dek">Disk sonsuz film değildir. Ters alan her yerde aynı olmadığından spinler bölge bölge ayrı salınır.</p><ul class="oku"><li><b>9,56</b><span>alan dik: ana mod ortada toplanır</span></li><li><b>10,25</b><span>bir halka: 0,7 GHz yukarıda</span></li><li><b>8,38</b><span>alan düzlemde: yalnız iki kenarda yaşayan mod</span></li></ul><p class="insight">En yakın komşu 0,7 GHz uzakta, kaviteyle bağ 0,18 GHz. Tek mod varsaymak iyi, ama kusursuz değil.</p><p class="src">Çap 1 µm, kalınlık 192 nm · mikromanyetik benzetim, magnum.np</p><p class="try">Mod kaydırıcısını gezdirin, alan yönünü değiştirin.</p></div><div class="vis"><div data-sim="dalga:disk"></div></div>
+<aside class="notes">Bu haritalar benzetimin kendi verisi; tarayıcı yalnız zamanda döndürüyor. Kırmızı ve mavi karşıt yönlere sapan bölgeler. Çok halkalı modlarda artılar eksileri götürür, düzgün mikrodalga onları zor görür.</aside>
+</section>
+
+<!-- 20 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Magnon</div><h2>Holstein–Primakoff: spinden LC’ye</h2><p class="dek">Spinin merdiveni sonludur. Ama uyarım az, spin çoksa ilk basamakları LC’ninkinden ayırt edilemez.</p><div class="eq">$$\hat S^+=\sqrt{2S-\textcolor{#4a7a49}{\hat a^\dagger\hat a}}\;\textcolor{#4a7a49}{\hat a}\ \simeq\ \sqrt{2S}\,\textcolor{#4a7a49}{\hat a}$$</div><div class="eq">$$\hat S^z=S-\textcolor{#4a7a49}{\hat a^\dagger\hat a}$$</div><p class="explain">Spini bir basamak çevirmek, bir magnon yaratmaktır. Bizim örnekte 4,2 milyar spin var; yapılan hata milyarda birden küçük.</p><p class="try">2S’yi artırın: iki eğri üst üste gelir.</p></div><div class="vis"><div data-sim="dalga:hp"></div></div>
+<aside class="notes">Kare köklü ifade yaklaşık değil, tamdır. Yaklaşıklık kökü açınca başlıyor. Ekleme göre önemli fark: magnonun basamakları eşit, bu yüzden kübit olarak değil aktarıcı olarak kullanıyoruz.</aside>
+</section>
+
+<!-- 21 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Magnon</div><h2>Tek spinden dalgaya: Fourier</h2><p class="dek">Komşular birbirine bağlı olduğundan çevrilen spin yerinde durmaz, yayılır. Fourier dönüşümü bu düğümü çözer.</p><div class="eq">$$\textcolor{#4a7a49}{\hat m_{\mathbf k}}=\frac1{\sqrt N}\sum_i e^{-i\mathbf k\cdot\mathbf r_i}\,\hat a_i$$</div><div class="eq">$$\hbar\textcolor{#4a7a49}{\omega_k}=\hbar\gamma B+2JS(1-\cos k\ell)$$</div><p class="explain">Her k bağımsız bir LC’dir. k = 0’da komşular hep paraleldir, ek enerji sıfırdır.</p><p class="try">k’yı büyütün: dalga kısalır, enerji artar.</p></div><div class="vis"><div data-sim="dalga:dagilim"></div></div>
+<aside class="notes">Bobinlerle bağlı eş LC'lerden bir ızgara düşünün. Fourier, birbirine bağlı milyarlarca devreyi birbirinden habersiz devrelere ayırıyor. Düzgün mikrodalga alanı yalnız k eşit sıfırı görür.</aside>
+</section>
+
+<!-- 22 -->
+<section class="slide split"  data-time="100">
+<div><div class="kicker">Magnon</div><h2>Anti-crossing: iki çizgi kesişmez</h2><p class="dek">Alanı tararken magnon çizgisi kavitenin üstünden geçmek ister. Bağ varsa geçemez; iki kol birbirinden kaçar.</p><div class="eq">$$\omega_\pm=\frac{\textcolor{#a07420}{\omega_c}+\textcolor{#4a7a49}{\omega_m}}2\pm\sqrt{\frac{(\textcolor{#a07420}{\omega_c}-\textcolor{#4a7a49}{\omega_m})^2}4+g_{mc}^2}$$</div><div class="eq">$$g_{mc}=\gamma B_{\mathrm{sn}}\sqrt{\tfrac{NS}2}$$</div><p class="explain">Ortada uyarım ne fotondur ne magnon, yarı yarıya ikisidir. √N çarpanı, milyarlarca spinin birlikte itmesidir.</p><p class="try">“3B Maxwell benzetimi”ni seçin; sonra g’yi 0 yapıp formüle dönün.</p></div><div class="vis"><div data-sim="dalga:anti"></div></div>
+<aside class="notes">Bu slaytın en önemli anı kaynak düğmesi. Formül iki LC. Benzetim ise devre bilmeden Maxwell denklemlerinden geliyor: bakır kutu, delik, YIG küre. İki sonuç 104 ve 106 MHz. İnce ek çizgiler kürenin öteki modları.</aside>
+</section>
+
+<!-- 23 -->
+<section class="slide full" data-steps data-time="120">
+<div class="over"><div class="kicker">Fonon</div><h2>Kristalin sesi</h2></div><div data-model="fonon"></div>
+<aside class="notes">Atomlar kütle, bağlar yay. İkinci adımda ses yayılıyor. Üçüncü adım bizim modumuz: yüzler karşıt, orta durgun. Altıncı adımda dönen mıknatıslanma sesi döndürüyor. Yedinci adım gerçek sonlu eleman sonucu.</aside>
+</section>
+
+<!-- 24 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Fonon</div><h2>Fourier açılımı: sesi modlara ayırmak</h2><p class="dek">Filmin her biçimi kosinüslerin toplamıdır. Her kosinüs kendi frekansında, ötekilerden habersiz salınır.</p><div class="eq">$$x(z,t)=\sum_n x_n(t)\cos\frac{n\pi z}d,\qquad\textcolor{#8a5a9a}{\omega_n}=\frac{n\pi v}d$$</div><div class="eq">$$\ddot x_n+\textcolor{#8a5a9a}{\omega_n}^2x_n=0$$</div><p class="explain">Düzgün germe yalnız tek modları uyandırır. Enerjinin %81’i birincidedir. Magnonun filme yaptığı da düzgün bir germedir.</p><p class="try">Terim sayısını 1’den 15’e çıkarın.</p></div><div class="vis"><div data-sim="dalga:fourier"></div></div>
+<aside class="notes">Kalın gri eğri gerçek biçim, kırmızı onun Fourier toplamı. İnce mor çizgiler tek tek modlar. Ortadan itince yalnız çift modlar, tek yüzden itince hepsi çıkar: başlangıcın simetrisi hangi seslerin duyulacağını belirler. Kısmi türevli denklem böylece ayrı ayrı LC'lere iniyor.</aside>
+</section>
+
+<!-- 25 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Fonon</div><h2>Magnon ile ses alışverişi</h2><p class="dek">Mıknatıslanma dönünce kristal kayar; kristal kayınca spinlerin gördüğü alan değişir. İki yön de aynı katsayıyla.</p><div class="eq">$$\mathcal F=B_2\,\frac{\textcolor{#4a7a49}{M_x}}{M_s}\,\textcolor{#8a5a9a}{\partial_zx}$$</div><div class="eq">$$\hat H=\hbar g_{mb}(\textcolor{#4a7a49}{\hat m^\dagger}\textcolor{#8a5a9a}{\hat b}+\textcolor{#4a7a49}{\hat m}\textcolor{#8a5a9a}{\hat b^\dagger})$$</div><p class="explain">Tam örtüşmede 51 MHz bulunur; zincirde kaynağın temkinli değeri 10 MHz kullanılır.</p><p class="insight">Dairesel presesyon sesin iki yönünü birden sürer: dilimlenmiş film benzetimi bağı √2 kat, 71,7 MHz bulur.</p><p class="try">Sönümü 40 MHz’in üstüne çıkarın: gidip gelme biter.</p></div><div class="vis"><div data-sim="dalga:mf"></div></div>
+<aside class="notes">4g, sönümden büyükse alışveriş görülür: güçlü bağ. Küçükse uyarım magnonda ölür. Kaynak dediğimiz Engelhardt ve arkadaşlarının 2022 makalesi.</aside>
+</section>
+
+<!-- 26 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Işık</div><h2>Optik kavite</h2></div><div data-model="optik"></div>
+<aside class="notes">Mikrodalga kavitesinin ışık hali. İkinci adımda aynanın katmanları. Dördüncü adımda filmin titremesi kavitenin frekansını oynatıyor. Beşinci adımda yan bantlar: mor anti-Stokes, sarı Stokes.</aside>
+</section>
+
+<!-- 27 -->
+<section class="slide split"  data-time="100">
+<div><div class="kicker">Işık</div><h2>Stokes ve anti-Stokes</h2><p class="dek">Titreşen kavite lazeri frekans modüle eder: iki yan bant doğar. Kavite bir süzgeçtir, birini öne çıkarabiliriz.</p><div class="eq">$$\Delta=-\omega_b:\ \ \textcolor{#da291c}{\hat a^\dagger}\textcolor{#8a5a9a}{\hat b}+\textcolor{#da291c}{\hat a}\textcolor{#8a5a9a}{\hat b^\dagger}\quad\text{(değiş tokuş)}$$</div><div class="eq">$$\Delta=+\omega_b:\ \ \textcolor{#da291c}{\hat a^\dagger}\textcolor{#8a5a9a}{\hat b^\dagger}+\textcolor{#da291c}{\hat a}\textcolor{#8a5a9a}{\hat b}\quad\text{(yükseltme)}$$</div><ul class="oku"><li><b>alta</b><span>ses ışığa boşalır: pozitif direnç</span></li><li><b>üste</b><span>ses büyür: negatif direnç, osilatör</span></li><li><b>tam üstüne</b><span>iki bant eşit: radyodaki FM</span></li></ul><p class="try">Lazeri −10’dan +10 GHz’e sürükleyin.</p></div><div class="vis"><div data-sim="dalga:stokes"></div></div>
+<aside class="notes">Sarı tepe kavitenin rezonansı. Lazer sabit duruyor, kavite kayıyor. Gri noktalar hiçbir terim atılmadan yapılan benzetim. Kuantum durumunu bozmadan taşımak için anti-Stokes'u seçiyoruz; yükselteç mecburen gürültü ekler.</aside>
+</section>
+
+<!-- 28 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Işık</div><h2>Pompa: bağı güçlendirmek</h2><p class="dek">Tek fotonla tek fonon birbirini zor hisseder. Kaviteyi binlerce fotonla doldurunca bağ √n̄ kat büyür.</p><div class="eq">$$G=g_0\sqrt{\bar n},\qquad\Gamma_o=\frac{4G^2}{\textcolor{#da291c}{\kappa_a}}$$</div><ul class="oku"><li><b>g₀</b><span>0,2 MHz: tek foton, tek fonon</span></li><li><b>n̄</b><span>11 240 foton, 0,63 mW</span></li><li><b>G</b><span>21,2 MHz: sinyal değil, bağ güçlenir</span></li></ul><p class="explain">Ders notundaki büyük işaret–küçük işaret ayrımıdır: pompa çalışma noktası, sinyal onun üstündeki küçük kısım.</p><p class="try">Gücü sıfıra indirin: ses ile ışık birbirini görmez.</p></div><div class="vis"><div data-sim="dalga:pompa"></div></div>
+<aside class="notes">Dönüştürücüde çalışırken ayarlanabilen tek bağ bu: lazerin gücü. Ses 142 nanosaniyede ışığa boşalıyor; kendi ömrü 159 mikrosaniye, yani neredeyse hiç yitirmeden.</aside>
+</section>
+
+<!-- 29 -->
+<section class="slide full" data-steps data-time="110">
+<div class="over"><div class="kicker">Fiber</div><h2>Işığı camda tutmak</h2></div><div data-model="fiber"></div>
+<aside class="notes">Gerçek çaplar. Dördüncü adımda modun biçimi ve beyaz çemberle çekirdeğin sınırı. Beşinci adımdaki ışın resmi yalnız sezgi için; tek modda ışın zikzak çizmez.</aside>
+</section>
+
+<!-- 30 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Fiber</div><h2>Neden kablo değil, fiber?</h2><p class="dek">Kayıp yalnız sinyali azaltmaz, yerine ortamın gürültüsünü koyar. Asıl fark buradadır.</p><div class="eq">$$\hat a'=\sqrt T\,\textcolor{#da291c}{\hat a}+\sqrt{1-T}\;\hat\xi$$</div><div class="eq">$$n_\Theta=\frac1{e^{\hbar\omega/k_B\Theta}-1}$$</div><ul class="oku"><li><b>10 GHz</b><span>oda sıcaklığında 625 ısıl foton</span></li><li><b>200 THz</b><span>10⁻¹⁴: ortam karanlık</span></li><li><b>1 km</b><span>%95,5 geçer, 4,9 µs sürer</span></li></ul><p class="try">Sıcaklığı 20 mK’e indirin: mikrodalga hattı da temizlenir.</p></div><div class="vis"><div data-sim="dalga:fiber"></div></div>
+<aside class="notes">Kilometrelerce kabloyu 20 milikelvine soğutmak yerine ışığa çeviriyoruz. Bütün zincire girişmemizin nedeni bu slayt.</aside>
+</section>
+
+<!-- 31 -->
+<section class="slide center"  data-time="70">
+<div style="width:100%"><div class="kicker">Fiber</div><h2>Uzun hat, iki yerel kaynağa iner</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center"><div><p class="dek">Hatta gidip gelen iki dalga vardır. Alıcı uçta geri döneni yok edince geriye iç direnci Z₀ olan bir kaynak kalır.</p><div class="eq">$$u+Z_0i=2\sqrt T\,u_A(t-\tau)$$</div><p class="explain">Gerilimi, karşı uçtan τ önce yola çıkan dalganın iki katıdır. Bu, geçici hal programlarındaki Bergeron modelidir ve düğüm denklemlerine doğrudan girer: 1/Z₀ iletkenliği G’ye, akım sağ yana.</p><p class="insight">Kuantum optiğinin giriş–çıkış kuralı ile devredeki Kirchhoff yasası burada aynı denklemdir.</p></div>
+<svg viewBox="0 0 640 360" style="width:100%;font-family:Archivo" fill="none" stroke="#121212" stroke-width="2.4"><g><rect x="20" y="60" width="96" height="96" rx="12" fill="#fff" stroke="#c4c4bd"/><text x="68" y="115" text-anchor="middle" font-size="22" font-weight="600" fill="#121212" stroke="none">Uç A</text><path d="M116 108H524" stroke="#d9b13a" stroke-width="9"/><circle r="9" fill="#da291c" stroke="none"><animateMotion dur="2.6s" repeatCount="indefinite" path="M116 108H524"/></circle><text x="320" y="84" text-anchor="middle" font-size="19" fill="#5c5c57" stroke="none">fiber: gecikme τ, geçirgenlik T</text><rect x="524" y="60" width="96" height="96" rx="12" fill="#fff" stroke="#c4c4bd"/><text x="572" y="115" text-anchor="middle" font-size="22" font-weight="600" fill="#121212" stroke="none">Uç B</text></g><text x="320" y="196" text-anchor="middle" font-size="28" fill="#da291c" stroke="none">⇓</text><g><circle cx="200" cy="286" r="30" fill="#fff" stroke="#da291c"/><path d="M185 286q8 -16 15 0t15 0" stroke="#da291c"/><path d="M200 256V228H290M370 228H470V252M200 316V340H470V322"/><path d="M290 228l7 -9 13 18 13 -18 13 18 13 -18 13 18 8 -9"/><rect x="446" y="252" width="48" height="70" rx="6" fill="#fff"/><text x="330" y="262" text-anchor="middle" font-size="21" fill="#121212" stroke="none">Z₀</text><text x="156" y="292" text-anchor="end" font-size="20" fill="#da291c" stroke="none">2√T u<tspan font-size="14" dy="5">A</tspan><tspan dy="-5">(t−τ)</tspan></text><text x="510" y="294" font-size="20" fill="#121212" stroke="none">ışık düğümü</text></g></svg></div></div>
+<aside class="notes">Ders notlarındaki iletim hattı modelinin aynısı. Bir kilometrelik fiber, bilgisayar için iki sayı: ne kadar geçirdiği ve ne kadar geciktirdiği.</aside>
+</section>
+
+<!-- 32 -->
+<section class="slide split"  data-time="110">
+<div><div class="kicker">Birleştirme</div><h2>Bütün uç tek devre, tek matris</h2><p class="dek">Aynı matrise iki yoldan varılır: Hamiltonyenden ve düğüm denklemlerinden. Zayıf bağda ikisi aynıdır.</p><div class="eq">$$\mathbf G\mathbf X+\mathbf C\dot{\mathbf X}=\mathbf j\ \ \Longleftrightarrow\ \ \dot{\mathbf x}=-\mathbf M\mathbf x$$</div><ul class="oku"><li><b>köşegen</b><span>her düğümün direnci, κ/2</span></li><li><b>köşegen dışı</b><span>karşılıklı endüktans, i·g</span></li><li><b>kesikli</b><span>pompalı kapasite: ses–ışık bağı</span></li></ul><p class="insight">Çalışmanın ana sonucu budur. Kuantum optiğinin matrisi, devre mühendisinin düğüm matrisidir.</p><p class="try">Bir elemanın üstüne gelin: matristeki yeri yanar.</p></div><div class="vis"><div data-sim="devre:gdd"></div></div>
+<aside class="notes">Ders notundaki GDD, yani genelleştirilmiş düğüm denklemleri. Her elemanın bir mührü var. Beş düğüm, dört bağ. Sayılar megahertz, 2 pi'ye bölünmüş. İkinci uç bunun aynası.</aside>
+</section>
+
+<!-- 33 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Çözüm</div><h2>Tek dönüştürücünün verimi</h2><p class="dek">Işıktan geriye doğru dirençleri yansıtın. En iyi nokta, iki yanın yansıttığı direncin eşit olduğu yerdir.</p><div class="eq">$$\xi=\eta_a\eta_c\frac{4C_{ab}C_{mb}C_{mc}}{\big[(1+C_{ab})(1+C_{mc})+C_{mb}\big]^2}$$</div><div class="eq">$$C_{kl}=\frac{4g_{kl}^2}{\kappa_k\kappa_l}$$</div><p class="explain">C, bağın kayıplara oranıdır. Fazla pompa da zarar verir: ışık sesi magnondan koparır.</p><p class="try">Pompayı artırın: verim önce yükselir, sonra düşer.</p></div><div class="vis"><div data-sim="devre:verimS"></div></div>
+<aside class="notes">Formül Engelhardt ve arkadaşlarının 12 numaralı denklemi; biz onu art arda Norton indirgemesiyle bulduk. Örnek değerlerle 0,624. Bu sayılar kuramsal örnek değerlerdir, ölçülmüş bir aygıtın verimi değil.</aside>
+</section>
+
+<!-- 34 -->
+<section class="slide split"  data-time="120">
+<div><div class="kicker">Çözüm</div><h2>Uçtan uca: canlı</h2><p class="dek">On bağlı denklem ve bir gecikme, tarayıcıda o anda çözülüyor.</p><div class="eq">$$q_B(s)=\sqrt T\,\kappa_{a,e}\,e^{-s\tau}\,\frac{\mathcal G^2}{P(s)^2}$$</div><p class="explain">P(s), matrisin karakteristik polinomudur. Karesi, aynı süzgeçten iki kez geçildiğini söyler: bir A’da, bir B’de.</p><ul class="oku"><li><b>%72,6</b><span>örnek değerlerle karşıya ulaşan</span></li><li><b>8,7 MHz</b><span>en iyi kuplör ayarı</span></li><li><b>5,8 µs</b><span>4,9’u fiberde geçer</span></li></ul><p class="try">Kuplörü 20 MHz yapın: hızlı ama kötü. Fiberi 15 km yapın.</p></div><div class="vis"><div data-sim="devre:ucuca"></div></div>
+<aside class="notes">Sunumun doruğu. Kuplörü oynat ve yüzdeyi izle: en iyisi 8,7 civarında. Hızlı boşaltmak darbeyi alıcının yutamayacağı biçime sokuyor. Kavite, magnon ve ışık halkaları bağıl ölçekte parlıyor; gerçekte binde birkaçtan fazla dolmuyorlar.</aside>
+</section>
+
+<!-- 35 -->
+<section class="slide split"  data-time="80">
+<div><div class="kicker">Sayısal yöntem</div><h2>Hangi adımlama kuantumu korur?</h2><p class="dek">Kayıpsız titreşende enerji değişmemelidir. Üç yöntemden yalnız yamuk bunu sağlar.</p><div class="eq">$$\begin{gathered}A_{\text{FE}}=1+h\mu\\ A_{\text{BE}}=\frac1{1-h\mu},\quad A_{\text{Y}}=\frac{1+h\mu/2}{1-h\mu/2}\end{gathered}$$</div><div class="eq">$$\mu=-i\omega\ \Rightarrow\ |A_{\text Y}|=1$$</div><p class="insight">[a, a†] her adımda |A|² ile çarpılır. Yamuk onu 1’de tutar: kuantum kuralını koruyan yöntem odur.</p><p class="try">Periyot başına 10 adıma inin.</p></div><div class="vis"><div data-sim="devre:yontem"></div></div>
+<aside class="notes">Dersin asıl konusu. Forward Euler enerjiyi büyütür, Backward Euler söndürür. Yamukta yalnız küçük bir frekans kayması kalır. Uçtan uca benzetimi yamukla yaptık; ilk dört adım Backward Euler ki hızlı modlar çınlamasın.</aside>
+</section>
+
+<!-- 36 -->
+<section class="slide center"  data-time="70">
+<div style="width:100%"><div class="kicker">Sağlama</div><h2>Formül ile benzetim yan yana</h2><table class="kar"><thead><tr><th>Olay</th><th>Benzetim</th><th>Formül</th><th>Benzetim sonucu</th></tr></thead><tbody>
+<tr><td>Kavite modu TE₁₀₂</td><td>3B sonlu eleman (NGSolve)</td><td>15,81 GHz</td><td>15,81 GHz</td></tr><tr><td>Bakır kaybı, Q</td><td>aynı alanlardan</td><td>7786</td><td>7785</td></tr><tr><td>Halkanın endüktansı</td><td>3B sonlu eleman, kalın şerit</td><td>7,2 pH (ince şerit)</td><td>6,31 pH</td></tr><tr><td>Kittel modu, film dik, 550 mT</td><td>mikromanyetik (magnum.np)</td><td>10,48 GHz</td><td>10,48 GHz</td></tr><tr><td>YIG küre–kavite bağı</td><td>3B Maxwell, Polder tensörü</td><td>106 MHz</td><td>104 MHz</td></tr><tr><td>Magnon–fonon bağı (dairesel)</td><td>48 dilimli film</td><td>71,7 MHz</td><td>71,7 MHz</td></tr><tr><td>Stokes / anti-Stokes oranı</td><td>doğrusallaştırmasız, zamanda</td><td>%0,16</td><td>%0,16</td></tr><tr><td><b>Uçtan uca aktarım</b></td><td>GDD, yamuk yöntemi</td><td><b>0,7259</b></td><td><b>0,7258</b></td></tr></tbody></table>
+<p class="explain" style="margin-top:.9em">Halkadaki fark hata değildir: formül sonsuz ince şerit içindir, kalınlık endüktansı düşürür.</p></div>
+<aside class="notes">Her satırda formülü bilmeyen bağımsız bir hesap var. Üç boyutlu çözümler açık kaynaklı NGSolve ile; HFSS kullanılmadı.</aside>
+</section>
+
+<!-- 37 -->
+<section class="slide center"  data-time="60">
+<div style="width:100%"><div class="kicker">Sınırlar</div><h2>Neyi göstermedik?</h2><div class="cards c3"><div class="card"><h3>Sayılar örnektir</h3><p>Bağ katsayıları yayımlanmış kuramsal kestirimlerdir. %72,6 bir aygıtın ölçülmüş verimi değildir.</p></div><div class="card"><h3>Isı yok</h3><p>Pompa ışığı kristali ısıtır, ısıl magnon ve fonon üretir. Hesaba katılmadı; durumun ne kadar bozulmadan vardığı söylenmedi.</p></div><div class="card"><h3>Tek mod</h3><p>Her katmanda bir mod ve sesin tek yönü alındı. Komşu modlar yeni düğüm olarak eklenebilir.</p></div><div class="card"><h3>Mıknatıs ve süperiletken</h3><p>Yüzlerce mT, eklemi bozabilir. Kalkanlama ve uzaklık ayrı bir tasarım sorunudur.</p></div><div class="card"><h3>Fibere giriş kusursuz</h3><p>Mercek ve pompa süzgecinin kaybı sayılmadı. İkisi de geçirgenliği düşürür.</p></div><div class="card"><h3>Ayrı örnekler</h3><p>Kavite, küre, halka ve disk formülleri göstermek içindir; birlikte çalışan tek bir aygıtın parçaları değildir.</p></div></div></div>
+<aside class="notes">Bu slaytı atlama. Çalışma bir yöntem gösterimi: işin nasıl kurulduğunu anlatıyor, yeni aygıt iddia etmiyor.</aside>
+</section>
+
+<!-- 38 -->
+<section class="slide center"  data-time="50">
+<div style="width:100%"><div class="kicker">Sonuç</div><h2>Beş dünya, tek devre dili</h2><div class="yol"><div style="--k:#3d6a99"><b>Faz</b><span>sarkaç denklemi</span></div><div style="--k:#a07420"><b>Alan</b><span>Maxwell denklemleri</span></div><div style="--k:#4a7a49"><b>Spin</b><span>presesyon + Holstein–Primakoff</span></div><div style="--k:#8a5a9a"><b>Ses</b><span>dalga denklemi + Fourier</span></div><div style="--k:#da291c"><b>Işık</b><span>pompa + yan bant</span></div></div><div class="eq">$$\text{hepsi}\ \longrightarrow\ \dot a=-\Big(i\omega+\frac\kappa2\Big)a-i\sum g\,a_{\text{komşu}}$$</div><p class="insight" style="font-size:.86em">Kuantum hattının hareket matrisi ile devrenin düğüm denklemleri aynıdır. Bu yüzden bir elektrik mühendisi, kuantum hattını kendi yöntemleriyle çözebilir.</p></div>
+<aside class="notes">Tek cümle kalsın akılda: beş farklı fizik aynı devre denklemine iniyor, onu da düğüm denklemleriyle yamuk yöntemiyle çözebiliyoruz.</aside>
+</section>
+
+<!-- 39 -->
+<section class="slide center"  data-time="40">
+<div style="width:100%"><div class="kicker">Kaynaklar</div><h2>Dayandığımız çalışmalar</h2><ol class="refs"><li>F. Engelhardt vd., “Optimal broadband frequency conversion via a magnetomechanical transducer”, <i>Phys. Rev. Applied</i> 18, 044059 (2022). <b>Dönüştürücünün Hamiltonyeni ve örnek değerler.</b></li><li>X. Han vd., “Microwave-optical quantum frequency conversion”, <i>Optica</i> 8, 1050 (2021).</li><li>A. B. Yıldız, <i>Elektrik Devrelerinin Sayısal Yöntemlerle Analizi</i>, ders notları, Kocaeli Üniversitesi (2024).</li><li>J. Koch vd., “Charge-insensitive qubit design derived from the Cooper pair box”, <i>Phys. Rev. A</i> 76, 042319 (2007).</li><li>C. Kittel, “On the theory of ferromagnetic resonance absorption”, <i>Phys. Rev.</i> 73, 155 (1948).</li><li>T. Holstein, H. Primakoff, <i>Phys. Rev.</i> 58, 1098 (1940).</li><li>X. Zhang vd., “Strongly coupled magnons and cavity microwave photons”, <i>Phys. Rev. Lett.</i> 113, 156401 (2014).</li><li>M. Aspelmeyer vd., “Cavity optomechanics”, <i>Rev. Mod. Phys.</i> 86, 1391 (2014).</li><li>C.-W. Ho vd., “The modified nodal approach to network analysis”, <i>IEEE Trans. Circuits Syst.</i> 22, 504 (1975).</li><li>Araçlar: NGSolve/Netgen (J. Schöberl), magnum.np (F. Bruckner vd., <i>Sci. Rep.</i> 13, 12054, 2023), three.js, KaTeX.</li></ol><p class="src">Metin, programlar ve bu sunum hazırlanırken yapay zekâ aracı (Claude, Anthropic) kullanıldı; içeriğin sorumluluğu yazara aittir.</p><p class="by" style="border:0;margin-top:1em"><b>Teşekkürler. Sorular?</b></p></div>
+<aside class="notes">Teşekkür ve sorular. O tuşu bütün slaytları açar; soru gelen konuya oradan dönülebilir.</aside>
+</section>
+</div>
+<script type="module" src="lib/deck.js"></script>
+</body>
+</html>
