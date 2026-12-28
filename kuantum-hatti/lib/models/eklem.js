@@ -32,15 +32,15 @@ export default function build(K) {
     { title: 'Kübitin tamamı', meta: 'iki plaka + bir eklem', text: 'Silisyum üstünde iki alüminyum plaka. Plakalar kondansatördür (77,5 fF). Aralarındaki incecik köprünün ortasında, çıplak gözle görülmeyen eklem durur.', cam: { tgt: [0, 0, -40], d: 1250, az: 22, el: 38 } },
     { title: 'Ekleme yaklaş', meta: '325 nm × 325 nm', text: 'İki alüminyum şerit üst üste biner; aralarında birkaç nanometrelik yalıtkan vardır. Üst üste binen kare, bir bakteriden küçüktür. Kritik akımı 106 nA’dir.', cam: { tgt: [0, 0.05, 0], d: 3.0, az: 28, el: 30 } },
     { title: 'Katmanları ayır', meta: 'Al / AlOₓ / Al', text: 'Altta alüminyum, ortada oksit, üstte yine alüminyum. Oksit gerçekte 1–2 nm’dir; görünsün diye yaklaşık 15 kat kalın çizildi. Elektronların onu aşması için tünellemesi gerekir.', cam: { tgt: [0, 0.3, 0], d: 3.2, az: 34, el: 16 } },
-    { title: 'Çiftler tüneller', meta: 'i = I_c sin φ', text: 'Süperiletkende elektronlar çift gezer ve hepsi tek dalga gibi davranır. İki saat, iki dalganın fazıdır. Akımı gerilim değil, fazların farkı sürer.', cam: { tgt: [-0.1, 0.22, 0], d: 3.2, az: 6, el: 9 } },
-    { title: 'Elektriksel sarkaç', meta: 'φ ↔ açı, C ↔ kütle', text: 'Eklem ile kondansatörün denklemi sarkacınkiyle aynıdır. Büyük salınımda yavaşlar. Bu küçük kusur, basamakları eşitsiz yapar ve kübiti mümkün kılar.', cam: { tgt: [-0.35, 0.55, 0], d: 4.5, az: 0, el: 6 } },
+    { title: 'Çiftler tüneller', meta: 'i = I_c sin θ', text: 'Süperiletkende elektronlar çift gezer ve hepsi tek dalga gibi davranır. İki saat, iki dalganın fazıdır. Akımı gerilim değil, fazların farkı sürer.', cam: { tgt: [-0.1, 0.22, 0], d: 3.2, az: 6, el: 9 } },
+    { title: 'Elektriksel sarkaç', meta: 'θ ↔ açı, C ↔ kütle', text: 'Eklem ile kondansatörün denklemi sarkacınkiyle aynıdır. Büyük salınımda yavaşlar. Bu küçük kusur, basamakları eşitsiz yapar ve kübiti mümkün kılar.', cam: { tgt: [-0.35, 0.55, 0], d: 4.5, az: 0, el: 6 } },
     { title: 'Kaviteye bağla', meta: 'g_q / 2π = 8,7 MHz', text: 'Akımla ayarlanan küçük bir halka (kuplör) açılınca uyarım rezonatör hattına geçer. Kapalıyken kübit bilgisini saklar. Hattın yolculuğu burada başlar.', cam: { tgt: [40, 0, -260], d: 1150, az: -18, el: 40 } }
   ];
   const labels = [
     { at: [-170, 0.3, 120], text: 'Plaka 1', k0: 0, k1: 0, dx: -50, dy: 40 }, { at: [170, 0.3, 120], text: 'Plaka 2', k0: 0, k1: 0, dx: 60, dy: 40 }, { at: [0, 0.2, 0], text: 'Eklem burada', k0: 0, k1: 0, dx: 60, dy: -80, value: true },
     { at: [-0.8, 0.05, 0.1], text: 'Alt alüminyum', k0: 1, k1: 2, dx: -70, dy: 50 }, { at: worldOf(ust, 0.8, 0.09, 0.05), text: 'Üst alüminyum', k0: 1, k1: 2, dx: 70, dy: -40 }, { at: worldOf(oks, 0.02, a + ox, w / 2), text: 'Yalıtkan (AlOₓ)', k0: 2, k1: 2, dx: 90, dy: 60, value: true },
     { at: [-0.45, 0.8, 0], text: 'faz θ₁', k0: 3, k1: 3, dx: -50, dy: -30 }, { at: [0.55, 0.8, 0], text: 'faz θ₂', k0: 3, k1: 3, dx: 50, dy: -30 }, { at: [-0.7, 0.06, 0.17], text: 'Cooper çiftleri', k0: 3, k1: 3, dx: -60, dy: 60 },
-    { at: worldOf(kol, 0, -0.76, 0), text: 'φ', k0: 4, k1: 4, dx: 60, dy: 10, value: true }, { at: [165, 1, -288], text: 'Kuplör', k0: 5, k1: 5, dx: 70, dy: 40 }, { at: [-300, 1, -430], text: 'Mikrodalga rezonatörü', k0: 5, k1: 5, dx: 70, dy: -70 }, { at: [0, 0.3, 0], text: 'Kübit', k0: 5, k1: 5, dx: 50, dy: 60 }];
+    { at: worldOf(kol, 0, -0.76, 0), text: 'θ', k0: 4, k1: 4, dx: 60, dy: 10, value: true }, { at: [165, 1, -288], text: 'Kuplör', k0: 5, k1: 5, dx: 70, dy: 40 }, { at: [-300, 1, -430], text: 'Mikrodalga rezonatörü', k0: 5, k1: 5, dx: 70, dy: -70 }, { at: [0, 0.3, 0], text: 'Kübit', k0: 5, k1: 5, dx: 50, dy: 60 }];
   let phi = 0, yer = 0, son = null;
   function apply(s, time) {
     const dt = son === null ? 0 : clamp(time - son, 0, 0.1); son = time;
@@ -54,6 +54,6 @@ export default function build(K) {
     const w5 = U.arasi(s, 5, 5); hat.visible = s < 0.6 || s > 4.5; dalga.im.visible = w5 > 0.05;
     if (w5 > 0.05) { const top = yol.length - 1; for (let i = 0; i < 40; i++) { const u = ((time * 0.055 + i * 0.0035) % 1) * top, k = Math.floor(u), p = yol[k], q = yol[Math.min(k + 1, top)]; dalga.set(i, p.x + (q.x - p.x) * (u - k), 3, p.z + (q.z - p.z) * (u - k), w5 * (i / 40)); } dalga.bitti(); }
   }
-  const live = s => s > 2.5 && s < 4.6 ? [{ k: 'φ', v: say(phi * 180 / Math.PI, 0) + '°' }, { k: 'i', v: say(106 * Math.sin(phi), 0) + ' nA' }] : [{ k: 'ω/2π', v: '10 GHz' }, { k: 'E_J/h', v: '52,6 GHz' }, { k: 'E_C/h', v: '250 MHz' }];
+  const live = s => s > 2.5 && s < 4.6 ? [{ k: 'θ', v: say(phi * 180 / Math.PI, 0) + '°' }, { k: 'i', v: say(106 * Math.sin(phi), 0) + ' nA' }] : [{ k: 'ω/2π', v: '10 GHz' }, { k: 'E_J/h', v: '52,6 GHz' }, { k: 'E_C/h', v: '250 MHz' }];
   return { title: 'Josephson eklemi', unit: 1e-6, root, steps, labels, apply, animated: () => true, live };
 }
