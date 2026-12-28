@@ -9,6 +9,9 @@ import { Esle } from './esle.js';
 
 const slides = [...document.querySelectorAll('.slide')];
 const N = slides.length;
+/** ana sunumun slayt sayısı: data-ayirici'den sonrakiler ek slaytlardır, sayaca ve süreye girmez */
+const AY = slides.findIndex(s => s.dataset.ayirici != null), ANA = AY < 0 ? N : AY;
+const etiket = i => i < ANA ? `${i + 1} / ${ANA}` : i === AY ? 'Ekler' : `Ek · ${i + 1}`;
 const chan = 'BroadcastChannel' in window ? new BroadcastChannel('kh-deck') : null;
 const PRESENTER = new URLSearchParams(location.search).has('presenter');
 /** inside a fixed 16:9 frame (index.html scales a 1600×900 iframe): the frame page owns full screen, arrows and the address bar */
@@ -23,7 +26,7 @@ const yay = m => { if (FRAMED) parent.postMessage({ deck: 'yay', m }, location.o
 const title = s => { const h = s.querySelector(`h1 [lang="${lang()}"], h2 [lang="${lang()}"]`) || s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; };
 const notesOf = s => { const n = s.querySelector(`.notes[lang="${lang()}"]`) || s.querySelector('.notes'); return n ? n.innerHTML : ''; };
 const budget = slides.map(s => +(s.dataset.time || 60));
-const total = budget.reduce((a, b) => a + b, 0);
+const total = budget.slice(0, ANA).reduce((a, b) => a + b, 0);
 
 function chrome() {
   const add = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; document.body.append(d); return d; };
@@ -62,12 +65,12 @@ function show(i, from) {
   document.documentElement.classList.toggle('dark', slides[i].classList.contains('full') || slides[i].classList.contains('section'));
   document.documentElement.classList.toggle('td3d', slides[i].classList.contains('full'));
   if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
-  if (FRAMED) parent.postMessage({ deck: 'slide', i: i + 1, n: N }, location.origin);
+  if (FRAMED) parent.postMessage({ deck: 'slide', i: i + 1, n: N, ad: etiket(i) }, location.origin);
   mountAround(i);
   if (cizim) { cizim.slaytaGit(i + 1); esle.slaytaGit(i + 1); }
   if (C) {
-    C.bar.style.width = (N > 1 ? i / (N - 1) * 100 : 100) + '%';
-    C.num.textContent = `${i + 1} / ${N}`;
+    C.bar.style.width = (ANA > 1 ? Math.min(1, i / (ANA - 1)) * 100 : 100) + '%';
+    C.num.textContent = etiket(i);
     C.notes.innerHTML = `<div class="k">${t({ tr: 'Sunucu notu', en: 'Speaker notes' })} · ${budget[i]} s</div>` + notesOf(slides[i]);
     C.over.querySelectorAll('button').forEach((b, j) => b.classList.toggle('cur', j === i));
   }
@@ -149,7 +152,7 @@ if (PRESENTER) {
   let i = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1), start = null;
   const draw = () => {
     const el = start ? (Date.now() - start) / 1000 : 0, plan = planned(i);
-    P.innerHTML = `<div class="pt"><div><div class="now">${t({ tr: 'Slayt', en: 'Slide' })} ${i + 1} / ${N}</div><h3>${title(slides[i])}</h3></div>
+    P.innerHTML = `<div class="pt"><div><div class="now">${t({ tr: 'Slayt', en: 'Slide' })} ${etiket(i)}</div><h3>${title(slides[i])}</h3></div>
       <div style="text-align:right"><div class="clock">${fmtT(el)}</div><div class="pace">${t({ tr: 'plan', en: 'plan' })} ${fmtT(plan)} · ${t({ tr: 'toplam', en: 'total' })} ${fmtT(total)} · ${el - plan > 30 ? t({ tr: 'geride', en: 'behind' }) : el - plan < -30 ? t({ tr: 'önde', en: 'ahead' }) : t({ tr: 'zamanında', en: 'on time' })}</div></div></div>
       <div>${notesOf(slides[i]) || '—'}</div>
       <div class="nx">${t({ tr: 'Sonraki', en: 'Next' })}: <b>${slides[i + 1] ? title(slides[i + 1]) : '—'}</b></div>
@@ -189,5 +192,5 @@ if (PRESENTER) {
   cizim = new Cizim({ gonder: yay, degisti: () => { if (FRAMED) parent.postMessage({ deck: 'cizim' }, location.origin); } }); esle = new Esle({ slaytlar: slides, gonder: yay });
   show((parseInt(location.hash.slice(1)) || 1) - 1);
   if (FRAMED) document.querySelectorAll('.top a').forEach(a => { if (!a.getAttribute('href').startsWith('#')) a.target = '_top'; });
-  window.deck = { get i() { return cur + 1; }, cizim, esle, al: m => m.t === 'cz' ? cizim.al(m) : esle.al(m), next, prev, show: i => show(i - 1), key: k => keys({ key: k, target: document.body, preventDefault() { } }) };
+  window.deck = { get i() { return cur + 1; }, ad: i => etiket(i - 1), cizim, esle, al: m => m.t === 'cz' ? cizim.al(m) : esle.al(m), next, prev, show: i => show(i - 1), key: k => keys({ key: k, target: document.body, preventDefault() { } }) };
 }

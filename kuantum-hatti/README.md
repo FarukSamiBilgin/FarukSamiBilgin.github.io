@@ -1,6 +1,6 @@
 # Josephson ekleminden Josephson eklemine bir kuantum hattı: etkileşimli sunum
 
-44 slayt (36 ana, 8 ek), 9 adım adım açılan 3B model, 23 etkileşimli şekil. Derleme adımı yoktur; three.js ve KaTeX CDN'den gelir.
+45 slayt (36 ana, 1 ayırıcı, 8 ek), 9 adım adım açılan 3B model, 23 etkileşimli şekil. Derleme adımı yoktur; three.js ve KaTeX CDN'den gelir.
 
 - `index.html`: 16:9 çerçeve, telefon ve tablet eşleştirme (Q). `deck.html`: slaytlar.
 - `kumanda.html`: telefonda notlar ve kumanda; tablette canlı slayt, parmakla etkileşim, kalemle çizim ve tahta.

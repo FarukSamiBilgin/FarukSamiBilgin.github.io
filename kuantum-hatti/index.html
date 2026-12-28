@@ -69,7 +69,7 @@ function toggleFs() {
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || !e.data.deck) return;
   if (e.data.deck === 'fs') toggleFs();
-  if (e.data.deck === 'slide') { num.textContent = `${e.data.i} / ${e.data.n}`; if (location.hash !== '#' + e.data.i) history.replaceState(null, '', '#' + e.data.i); }
+  if (e.data.deck === 'slide') { num.textContent = e.data.ad || `${e.data.i} / ${e.data.n}`; if (location.hash !== '#' + e.data.i) history.replaceState(null, '', '#' + e.data.i); }
 });
 addEventListener('hashchange', () => { const d = D(), i = parseInt(location.hash.slice(1)); if (d && i) d.show(i); });
 

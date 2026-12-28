@@ -124,6 +124,7 @@ export class Plot {
     if (leg.length && cfg.legend !== false) {
       c.font = `400 11.5px ${FONT}`; let lx_ = L + 10, ly = T + 10;
       if (cfg.legendPos === 'right') { const w = Math.max(...leg.map(s => c.measureText(t(s.label)).width)) + 30; lx_ = L + pw - w; }
+      if (cfg.legendPos === 'center') { const w = Math.max(...leg.map(s => c.measureText(t(s.label)).width)) + 24; lx_ = L + (pw - w) / 2; }
       for (const s of leg) {
         const col = s.color || COLORS[series.indexOf(s) % COLORS.length];
         c.strokeStyle = col; c.lineWidth = s.width || 2; c.setLineDash(s.dash || []); c.beginPath(); c.moveTo(lx_, ly); c.lineTo(lx_ + 18, ly); c.stroke(); c.setLineDash([]);

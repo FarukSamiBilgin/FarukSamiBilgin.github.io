@@ -134,7 +134,7 @@ function onMessage(m) {
     if (t0 === null) t0 = Date.now();
     const first = !state || state.i !== m.i;
     state = { ...(state || {}), ...m };
-    $('meta').textContent = `SLAYT ${m.i} / ${m.n}`;
+    $('meta').textContent = 'SLAYT ' + (m.ad || `${m.i} / ${m.n}`);
     $('title').textContent = m.title || '—';
     $('note').textContent = m.note || 'Bu slayt için not yok.';
     $('note').classList.toggle('empty', !m.note);
@@ -143,7 +143,7 @@ function onMessage(m) {
     if (m.titles) {
       $('jump').innerHTML = '<option value="">Slayta git…</option>' + m.titles.map((t, i) => `<option value="${i + 1}">${i + 1}. ${t.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</option>`).join('');
     }
-    $('tmeta').textContent = `${m.i} / ${m.n}`; $('tad').textContent = (m.title || '') + (m.next ? '  ·  sıradaki: ' + m.next : ''); $('tnot').textContent = m.note || ''; $('tblack').classList.toggle('on', !!m.black);
+    $('tmeta').textContent = m.ad || `${m.i} / ${m.n}`; $('tad').textContent = (m.title || '') + (m.next ? '  ·  sıradaki: ' + m.next : ''); $('tnot').textContent = m.note || ''; $('tblack').classList.toggle('on', !!m.black);
     if (first) { scrollTo(0, 0); $('tnot').scrollTop = 0; }
     izle();
   }

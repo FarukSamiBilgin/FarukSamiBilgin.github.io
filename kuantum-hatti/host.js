@@ -97,7 +97,7 @@ function slideInfo(i) {
     const title = el => { const h = el.querySelector('h1, h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const note = s.querySelector('aside.notes');
     const black = !!doc.querySelector('.dk-black.on');
-    return { i, n: all.length, title: title(s), note: note ? (note.querySelector('p') ? [...note.querySelectorAll('p')] : [note]).map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('\n\n') : '', next: all[i] ? title(all[i]) : '', black, titles: all.map(title) };
+    return { i, n: all.length, ad: D() && D().ad ? D().ad(i) : '', title: title(s), note: note ? (note.querySelector('p') ? [...note.querySelectorAll('p')] : [note]).map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('\n\n') : '', next: all[i] ? title(all[i]) : '', black, titles: all.map(title) };
   } catch (e) { return null; }
 }
 function sendState(withTitles = false) {
