@@ -71,7 +71,7 @@ function show(i, from) {
   if (C) {
     C.bar.style.width = (ANA > 1 ? Math.min(1, i / (ANA - 1)) * 100 : 100) + '%';
     C.num.textContent = etiket(i);
-    C.notes.innerHTML = `<div class="k">${t({ tr: 'Sunucu notu', en: 'Speaker notes' })} · ${budget[i]} s</div>` + notesOf(slides[i]);
+    C.notes.innerHTML = `<div class="k">${t({ tr: 'Sunucu notu', en: 'Speaker notes' })} · ${budget[i]} s</div>` + notesOf(slides[i]); C.notes.scrollTop = 0;
     C.over.querySelectorAll('button').forEach((b, j) => b.classList.toggle('cur', j === i));
   }
   if (chan && from !== 'remote') chan.postMessage({ i, lang: lang() });
@@ -162,7 +162,7 @@ if (PRESENTER) {
       else chan && chan.postMessage({ cmd: b.dataset.a });
     });
   };
-  chan && (chan.onmessage = e => { if (e.data.i != null) { i = e.data.i; if (!start) start = Date.now(); if (e.data.lang) setLang(e.data.lang); draw(); } });
+  chan && (chan.onmessage = e => { if (e.data.i != null) { if (e.data.i !== i) scrollTo(0, 0); i = e.data.i; if (!start) start = Date.now(); if (e.data.lang) setLang(e.data.lang); draw(); } });
   document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') chan.postMessage({ cmd: 'n' }); if (e.key === 'ArrowLeft') chan.postMessage({ cmd: 'p' }); });
   setInterval(draw, 1000); draw(); onLang(draw);
 } else {
