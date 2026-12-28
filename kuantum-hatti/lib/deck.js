@@ -4,6 +4,8 @@
 // number + Enter jumps to that slide. The address keeps the slide (#3) so a reload stays put.
 import { t, lang, setLang, onLang } from './i18n.js';
 import { mountModel, mountSim } from './page.js';
+import { Cizim } from './cizim.js';
+import { Esle } from './esle.js';
 
 const slides = [...document.querySelectorAll('.slide')];
 const N = slides.length;
@@ -12,7 +14,11 @@ const PRESENTER = new URLSearchParams(location.search).has('presenter');
 /** inside a fixed 16:9 frame (index.html scales a 1600×900 iframe): the frame page owns full screen, arrows and the address bar */
 const FRAMED = (() => { try { return window.parent !== window && !!window.parent.document; } catch (e) { return false; } })();
 if (FRAMED) document.documentElement.classList.add('framed');
-let cur = -1, typed = '', t0 = null;
+let cur = -1, typed = '', t0 = null, cizim = null, esle = null;
+/** tabletteki kopya: kumanda.html içinde açılır, sunumu bilgisayar yönetir */
+const TABLET = new URLSearchParams(location.search).has('tablet');
+if (TABLET) document.documentElement.classList.add('tablet');
+const yay = m => { if (FRAMED) parent.postMessage({ deck: 'yay', m }, location.origin); };
 
 const title = s => { const h = s.querySelector(`h1 [lang="${lang()}"], h2 [lang="${lang()}"]`) || s.querySelector('h1, h2'); return h ? h.textContent.trim() : ''; };
 const notesOf = s => { const n = s.querySelector(`.notes[lang="${lang()}"]`) || s.querySelector('.notes'); return n ? n.innerHTML : ''; };
@@ -25,7 +31,7 @@ function chrome() {
     bar: add('dk-bar'), num: add('dk-num'), timer: add('dk-timer'), notes: add('dk-notes'), over: add('dk-over', '<ol></ol>'), black: add('dk-black'),
     help: add('dk-help')
   };
-  const helpTxt = { tr: '→ ileri · ← geri · F tam ekran · N notlar · P sunucu penceresi · O genel bakış', en: '→ next · ← back · F full screen · N notes · P presenter window · O overview' };
+  const helpTxt = { tr: '→ ileri · ← geri · F tam ekran · N notlar · P sunucu penceresi · O genel bakış · D fareyle çiz · W tahta', en: '→ next · ← back · F full screen · N notes · P presenter window · O overview' };
   const up = () => { C.help.textContent = t(helpTxt); };
   up(); onLang(up);
   setTimeout(() => C.help.style.opacity = 0, 9000);
@@ -58,6 +64,7 @@ function show(i, from) {
   if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
   if (FRAMED) parent.postMessage({ deck: 'slide', i: i + 1, n: N }, location.origin);
   mountAround(i);
+  if (cizim) { cizim.slaytaGit(i + 1); esle.slaytaGit(i + 1); }
   if (C) {
     C.bar.style.width = (N > 1 ? i / (N - 1) * 100 : 100) + '%';
     C.num.textContent = `${i + 1} / ${N}`;
@@ -125,6 +132,9 @@ function keys(e) {
   else if (k === 'o' || k === 'O') { overview(); C.over.classList.toggle('on'); }
   else if (k === 't' || k === 'T') { C.timer.classList.toggle('on'); }
   else if (k === 'b' || k === 'B' || k === '.') C.black.classList.toggle('on');
+  else if (k === 'd' || k === 'D') { cizim.arac.fare = !cizim.arac.fare; document.documentElement.classList.toggle('cizer', cizim.arac.fare); }
+  else if (k === 'w' || k === 'W') cizim.tahtaAc(cizim.tahta ? 0 : cizim.tahtaN);
+  else if (k === 'z' || k === 'Z') cizim.geri();
   else if (k === 'p' || k === 'P') window.open(location.pathname + '?presenter&lang=' + lang() + '#' + (cur + 1), 'kh-presenter', 'width=900,height=700');
   else if (k === 'Escape') { C.over.classList.remove('on'); C.notes.classList.remove('on'); C.black.classList.remove('on'); }
 }
@@ -176,7 +186,8 @@ if (PRESENTER) {
     if (e.clientX > innerWidth * 0.85) next(); else if (e.clientX < innerWidth * 0.1) prev();
   });
   onLang(() => { if (C.notes) show(cur, 'lang'); const c = cur; cur = -1; show(c); });
+  cizim = new Cizim({ gonder: yay, degisti: () => { if (FRAMED) parent.postMessage({ deck: 'cizim' }, location.origin); } }); esle = new Esle({ slaytlar: slides, gonder: yay });
   show((parseInt(location.hash.slice(1)) || 1) - 1);
   if (FRAMED) document.querySelectorAll('.top a').forEach(a => { if (!a.getAttribute('href').startsWith('#')) a.target = '_top'; });
-  window.deck = { next, prev, show: i => show(i - 1), key: k => keys({ key: k, target: document.body, preventDefault() { } }) };
+  window.deck = { get i() { return cur + 1; }, cizim, esle, al: m => m.t === 'cz' ? cizim.al(m) : esle.al(m), next, prev, show: i => show(i - 1), key: k => keys({ key: k, target: document.body, preventDefault() { } }) };
 }

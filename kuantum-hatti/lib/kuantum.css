@@ -78,3 +78,14 @@
 @media (max-width:820px){.yol{grid-template-columns:1fr}.yol div::after{display:none}.slide.split{grid-template-columns:1fr}}
 .slide .td.inl :is(.ctl,.ov,.scale,.ttl){display:none}
 .slide sub{font-size:.72em;line-height:0}
+
+/* elektrik mühendisleri için: sözlük tablosu ve devre karşılığı satırı */
+.slide table.soz{font-size:.78em;margin-top:.5em}
+.slide table.soz td{padding:.46em .6em}.slide table.soz td b{font-weight:600;color:#1d4f86}
+.slide .explain>b:first-child{color:#1d4f86}
+.slide.center .explain{max-width:none}
+.slide .iki h3{font-size:.86em;margin-top:.2em}
+.slide .iki .eq{font-size:.95em;padding:.4em .2em;margin:.45em 0}
+.slide .iki .explain,.slide .iki .insight{font-size:.78em}
+.slide .iki table.kar{font-size:.8em}
+.slide table.kar+.explain{margin-top:.9em}

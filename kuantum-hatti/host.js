@@ -2,6 +2,7 @@
  * Loaded by index.html, which holds the deck (deck.html) in a scaled 16:9 frame. */
 import { Relay, newKey, brokersFrom } from './relay.js';
 import { qrSvg } from './qr.js';
+import { AnaKanal } from './kanal.js';
 
 const frame = document.getElementById('deck');
 const D = () => { try { return frame.contentWindow.deck; } catch (e) { return null; } };
@@ -9,7 +10,7 @@ const params = new URLSearchParams(location.search);
 const relayParam = params.get('relay') || '';
 const STORE = 'kh-remote-key';
 
-let relay = null, key = null, cur = 1, lastSeen = 0, autoClose = false;
+let relay = null, kanal = null, key = null, cur = 1, lastSeen = 0, autoClose = false;
 
 /* ---------- UI: a phone button in the margin, a pairing panel, a small status chip ---------- */
 const css = document.createElement('style');
@@ -35,14 +36,14 @@ css.textContent = `
 `;
 document.head.append(css);
 const btn = document.createElement('button');
-btn.id = 'rbtn'; btn.type = 'button'; btn.title = 'Telefonu kumanda olarak bağla (Q)';
-btn.innerHTML = '<i></i><span>Telefon kumandası</span>';
+btn.id = 'rbtn'; btn.type = 'button'; btn.title = 'Telefonu ya da tableti bağla (Q)';
+btn.innerHTML = '<i></i><span>Telefon / tablet</span>';
 document.body.append(btn);
 const panel = document.createElement('div');
 panel.id = 'rpanel';
-panel.innerHTML = `<div class="box" role="dialog" aria-label="Telefon kumandası">
-  <small>TELEFON KUMANDASI</small><h3>Telefonla eşleştir</h3>
-  <p>Telefon kamerasıyla QR kodunu okutun. Telefonda konuşmacı notları görünür ve slaytlar oradan ilerler. Wi-Fi aynı olmak zorunda değil; iki cihazın da internete bağlı olması yeter.</p>
+panel.innerHTML = `<div class="box" role="dialog" aria-label="Telefon ve tablet">
+  <small>TELEFON · TABLET</small><h3>Telefon ya da tabletle eşleştir</h3>
+  <p>Kamerayla QR kodunu okutun. Telefonda notlar ve kumanda açılır; tablette slayt da canlı görünür, parmakla oynatılır, kalemle üstüne çizilir. Wi-Fi aynı olmak zorunda değil; iki cihazın da internete bağlı olması yeter.</p>
   <div class="qr" id="rqr"></div>
   <div class="link" id="rlink"></div>
   <div class="st wait" id="rst">Bağlantı hazırlanıyor…</div>
@@ -62,27 +63,29 @@ function showPanel(on) {
   if (on) { ensureRelay(); autoClose = !connected(); render(); }
   else try { frame.contentWindow.focus(); } catch (e) { }
 }
+const tablet = () => !!kanal && kanal.canli.some(u => u.tur === 'tablet');
 const connected = () => Date.now() - lastSeen < 12000;
 function render() {
   const ok = connected(), up = relay ? relay.list.filter(b => b.up).length : 0, n = relay ? relay.list.length : 0;
   btn.classList.toggle('on', ok);
-  btn.querySelector('span').textContent = ok ? 'Telefon bağlı' : 'Telefon kumandası';
+  btn.querySelector('span').textContent = ok ? (tablet() ? 'Tablet bağlı' : 'Telefon bağlı') : 'Telefon / tablet';
   const st = $('rst');
   if (!relay) { st.className = 'st wait'; st.textContent = 'Bağlantı hazırlanıyor…'; }
-  else if (ok) { st.className = 'st ok'; st.textContent = '● Telefon bağlı'; }
-  else if (up) { st.className = 'st wait'; st.textContent = `Telefon bekleniyor… (${up}/${n} aktarım sunucusu hazır)`; }
+  else if (ok) { st.className = 'st ok'; st.textContent = tablet() ? '● Tablet bağlı' : '● Telefon bağlı'; }
+  else if (up) { st.className = 'st wait'; st.textContent = `Cihaz bekleniyor… (${up}/${n} aktarım sunucusu hazır)`; }
   else { st.className = 'st bad'; st.textContent = 'Aktarım sunucularına ulaşılamıyor, yeniden deneniyor… İnternet bağlantısını kontrol edin.'; }
 }
 
 /* ---------- link ---------- */
 async function ensureRelay(fresh = false) {
   if (relay && !fresh) return;
-  if (relay) relay.close();
+  if (relay) { relay.close(); if (kanal) kanal.kapat(); }
   if (fresh || !key) { try { key = fresh ? null : localStorage.getItem(STORE); } catch (e) { } }
   if (!key) { key = newKey(); try { localStorage.setItem(STORE, key); } catch (e) { } }
   $('rqr').innerHTML = qrSvg(remoteUrl());
   $('rlink').textContent = remoteUrl();
-  relay = new Relay({ key, role: 'host', brokers: brokersFrom(relayParam), onMessage, onStatus: render });
+  relay = new Relay({ key, role: 'host', brokers: brokersFrom(relayParam), onMessage: m => m.t === 'rtc' ? kanal.rtc(m) : onMessage(m), onStatus: render });
+  kanal = new AnaKanal({ relay, onMessage });
   await relay.start();
   render();
 }
@@ -94,20 +97,22 @@ function slideInfo(i) {
     const title = el => { const h = el.querySelector('h1, h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const note = s.querySelector('aside.notes');
     const black = !!doc.querySelector('.dk-black.on');
-    return { i, n: all.length, title: title(s), note: note ? note.textContent.replace(/\s+/g, ' ').trim() : '', next: all[i] ? title(all[i]) : '', black, titles: all.map(title) };
+    return { i, n: all.length, title: title(s), note: note ? (note.querySelector('p') ? [...note.querySelectorAll('p')] : [note]).map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('\n\n') : '', next: all[i] ? title(all[i]) : '', black, titles: all.map(title) };
   } catch (e) { return null; }
 }
 function sendState(withTitles = false) {
   if (!relay) return;
   const s = slideInfo(cur); if (!s) return;
   if (!withTitles) delete s.titles;
-  relay.send({ t: 'state', ...s });
+  kanal.send({ t: 'state', ...s });
 }
 function onMessage(m) {
-  lastSeen = Date.now(); render();
+  lastSeen = Date.now(); kanal.gordu(m); render();
   const d = D();
-  if (m.t === 'hello') sendState(true);
-  else if (m.t === 'ping') relay.send({ t: 'pong', i: cur });
+  if (m.t === 'hello') { sendState(true); if (d && d.esle && m.tur === 'tablet') { kanal.send(d.esle.tam()); kanal.send({ t: 'cz', a: 'g', n: d.cizim.tahta, m: d.cizim.tahtaN }); d.cizim.esle(); } }
+  else if (m.t === 'ping') kanal.send({ t: 'pong', i: cur });
+  else if (m.t === 'iste' && d) kanal.send(d.esle.tam());
+  else if ((m.t === 'cz' || m.t === 'ui' || m.t === 'td') && d && d.al) { d.al(m); if (kanal.canli.length > 1 && m.a !== 'v') kanal.send(m, m.kim); }
   else if (m.t === 'cmd' && d) {
     if (m.c === 'next') d.next();
     else if (m.c === 'prev') d.prev();
@@ -121,6 +126,7 @@ function onMessage(m) {
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.deck === 'slide') { cur = e.data.i; if (relay && connected()) sendState(); }
+  if (e.data.deck === 'yay' && relay && tablet()) kanal.send(e.data.m);
   if (e.data.deck === 'remote') showPanel(!panel.classList.contains('on'));
 });
 addEventListener('keydown', e => {
@@ -136,4 +142,4 @@ setInterval(render, 2000);
 
 /* a phone paired earlier reconnects by itself: open the link at once when a key is already stored */
 try { if (localStorage.getItem(STORE)) ensureRelay(); } catch (e) { }
-window.__khRemote = { url: () => key && remoteUrl(), connected, relay: () => relay };
+window.__khRemote = { url: () => key && remoteUrl(), connected, relay: () => relay, kanal: () => kanal };
